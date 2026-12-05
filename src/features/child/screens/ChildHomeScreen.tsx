@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useCallback, useEffect, useReducer } from 'react';
 import {
   Coins,
   Heart,
@@ -32,7 +32,7 @@ type ChildHomeState =
   | { status: 'error'; data: ChildHomeData | null; error: string };
 
 type ChildHomeAction =
-  | { type: 'LOAD_START'; preserve: ChildHomeData | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: ChildHomeData }
   | { type: 'LOAD_ERROR'; error: string };
 
@@ -45,7 +45,7 @@ const initialState: ChildHomeState = {
 function reducer(state: ChildHomeState, action: ChildHomeAction): ChildHomeState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -60,19 +60,21 @@ const ChildHomeScreen: React.FC = () => {
   const { user } = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const loadScreen = async () => {
-    if (!user?.familyId || !user?.childProfileId) {
+  const familyId = user?.familyId;
+  const childProfileId = user?.childProfileId;
+  const loadScreen = useCallback(async () => {
+    if (!familyId || !childProfileId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Child details are not available right now.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
       const today = toLocalIsoDate();
       const [completions, history] = await Promise.all([
-        TaskCompletionRepository.getCompletions(user.familyId, user.childProfileId, today),
-        RewardRepository.getCoinHistory(user.childProfileId),
+        TaskCompletionRepository.getCompletions(familyId, childProfileId, today),
+        RewardRepository.getCoinHistory(childProfileId),
       ]);
 
       const coins = history.reduce(
@@ -85,11 +87,11 @@ const ChildHomeScreen: React.FC = () => {
       logger.error('Failed to load child home', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load your day right now.' });
     }
-  };
+  }, [familyId, childProfileId]);
 
   useEffect(() => {
     void loadScreen();
-  }, [user?.familyId, user?.childProfileId]);
+  }, [loadScreen]);
 
   const screenData = state.data;
   const completions = screenData?.completions ?? [];

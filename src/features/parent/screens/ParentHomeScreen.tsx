@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useCallback, useEffect, useReducer } from 'react';
 import { CalendarDays, ChevronRight, ClipboardCheck, Flame, RefreshCw, ShieldAlert, Star, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
@@ -18,7 +18,7 @@ type ParentHomeState =
   | { status: 'error'; data: DashboardData | null; error: string };
 
 type ParentHomeAction =
-  | { type: 'LOAD_START'; preserve: DashboardData | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: DashboardData }
   | { type: 'LOAD_ERROR'; error: string };
 
@@ -31,7 +31,7 @@ const initialState: ParentHomeState = {
 function reducer(state: ParentHomeState, action: ParentHomeAction): ParentHomeState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -47,26 +47,28 @@ const ParentHomeScreen: React.FC = () => {
   const [state, dispatch] = useReducer(reducer, initialState);
   const canReviewTasks = user?.role === UserRole.PARENT || user?.role === UserRole.FAMILY_ADMIN;
 
-  const loadDashboard = async () => {
-    if (!user?.familyId) {
+  const familyId = user?.familyId;
+  const role = user?.role;
+  const loadDashboard = useCallback(async () => {
+    if (!familyId || !role) {
       dispatch({ type: 'LOAD_ERROR', error: 'Family details are not available for this account.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
-      const data = await DashboardRepository.getDashboard(user.familyId, user.role);
+      const data = await DashboardRepository.getDashboard(familyId, role);
       dispatch({ type: 'LOAD_SUCCESS', payload: data });
     } catch (error) {
       logger.error('Failed to load parent dashboard', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load the parent dashboard right now.' });
     }
-  };
+  }, [familyId, role]);
 
   useEffect(() => {
     void loadDashboard();
-  }, [user?.familyId, user?.role]);
+  }, [loadDashboard]);
 
   const dashboard = state.data;
 

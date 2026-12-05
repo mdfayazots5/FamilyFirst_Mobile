@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useCallback, useEffect, useReducer } from 'react';
 import {
   Award,
   BarChart3,
@@ -29,7 +29,7 @@ type ScoresState =
   | { status: 'error'; data: ScoresData | null; error: string };
 
 type ScoresAction =
-  | { type: 'LOAD_START'; preserve: ScoresData | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: ScoresData }
   | { type: 'LOAD_ERROR'; error: string };
 
@@ -42,7 +42,7 @@ const initialState: ScoresState = {
 function reducer(state: ScoresState, action: ScoresAction): ScoresState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -56,19 +56,21 @@ const MyScoresScreen: React.FC = () => {
   const { user } = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const loadScreen = async () => {
-    if (!user?.familyId || !user?.childProfileId) {
+  const familyId = user?.familyId;
+  const childProfileId = user?.childProfileId;
+  const loadScreen = useCallback(async () => {
+    if (!familyId || !childProfileId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Your score details are not available right now.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
       const today = toLocalIsoDate();
       const [child, completions] = await Promise.all([
-        ChildRepository.getChildDetail(user.familyId, user.childProfileId),
-        TaskCompletionRepository.getCompletions(user.familyId, user.childProfileId, today),
+        ChildRepository.getChildDetail(familyId, childProfileId),
+        TaskCompletionRepository.getCompletions(familyId, childProfileId, today),
       ]);
 
       dispatch({ type: 'LOAD_SUCCESS', payload: { child, completions } });
@@ -76,11 +78,11 @@ const MyScoresScreen: React.FC = () => {
       logger.error('Failed to load child scores', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load your scores right now.' });
     }
-  };
+  }, [familyId, childProfileId]);
 
   useEffect(() => {
     void loadScreen();
-  }, [user?.familyId, user?.childProfileId]);
+  }, [loadScreen]);
 
   const screenData = state.data;
   const completions = screenData?.completions ?? [];

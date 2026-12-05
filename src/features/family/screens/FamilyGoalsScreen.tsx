@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useCallback, useEffect, useReducer } from 'react';
 import { Calendar, Plus, Target, Trophy, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -88,8 +88,9 @@ const FamilyGoalsScreen: React.FC = () => {
   const { user } = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const loadGoals = async () => {
-    if (!user?.familyId) {
+  const familyId = user?.familyId;
+  const loadGoals = useCallback(async () => {
+    if (!familyId) {
       dispatch({ type: 'SET_LOADING', isLoading: false });
       dispatch({ type: 'SET_ERROR', error: 'Family membership is required to view goals.' });
       return;
@@ -99,7 +100,7 @@ const FamilyGoalsScreen: React.FC = () => {
     dispatch({ type: 'SET_ERROR', error: null });
 
     try {
-      const goals = await FamilyGoalRepository.getGoals(user.familyId);
+      const goals = await FamilyGoalRepository.getGoals(familyId);
       dispatch({ type: 'SET_GOALS', goals });
     } catch (caughtError: unknown) {
       const message =
@@ -108,11 +109,11 @@ const FamilyGoalsScreen: React.FC = () => {
     } finally {
       dispatch({ type: 'SET_LOADING', isLoading: false });
     }
-  };
+  }, [familyId]);
 
   useEffect(() => {
     void loadGoals();
-  }, [user?.familyId]);
+  }, [loadGoals]);
 
   const handleCreateGoal = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

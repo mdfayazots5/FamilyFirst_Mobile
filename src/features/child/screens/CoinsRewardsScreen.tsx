@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import { Gift, History, RefreshCw, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFButton from '../../../shared/components/FFButton';
@@ -25,7 +25,7 @@ type CoinsRewardsState =
   | { status: 'error'; data: CoinsRewardsData | null; error: string };
 
 type CoinsRewardsAction =
-  | { type: 'LOAD_START'; preserve: CoinsRewardsData | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: CoinsRewardsData }
   | { type: 'LOAD_ERROR'; error: string }
   | { type: 'REDEMPTIONS_UPDATED'; payload: Redemption[] };
@@ -39,7 +39,7 @@ const initialState: CoinsRewardsState = {
 function reducer(state: CoinsRewardsState, action: CoinsRewardsAction): CoinsRewardsState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -59,19 +59,21 @@ const CoinsRewardsScreen: React.FC = () => {
   const [tab, setTab] = useState<'shop' | 'history'>('shop');
   const [selectedRewardId, setSelectedRewardId] = useState<string | null>(null);
 
-  const loadScreen = async () => {
-    if (!user?.familyId || !user?.childProfileId) {
+  const familyId = user?.familyId;
+  const childProfileId = user?.childProfileId;
+  const loadScreen = useCallback(async () => {
+    if (!familyId || !childProfileId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Coins and rewards are not available right now.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
       const [rewards, history, redemptions] = await Promise.all([
-        RewardRepository.getRewards(user.familyId),
-        RewardRepository.getCoinHistory(user.childProfileId),
-        RewardRepository.getPendingRedemptions(user.familyId),
+        RewardRepository.getRewards(familyId),
+        RewardRepository.getCoinHistory(childProfileId),
+        RewardRepository.getPendingRedemptions(familyId),
       ]);
 
       dispatch({ type: 'LOAD_SUCCESS', payload: { rewards, history, redemptions } });
@@ -79,11 +81,11 @@ const CoinsRewardsScreen: React.FC = () => {
       logger.error('Failed to load child coins and rewards', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load coins and rewards right now.' });
     }
-  };
+  }, [familyId, childProfileId]);
 
   useEffect(() => {
     void loadScreen();
-  }, [user?.familyId, user?.childProfileId]);
+  }, [loadScreen]);
 
   const screenData = state.data;
   const history = screenData?.history ?? [];

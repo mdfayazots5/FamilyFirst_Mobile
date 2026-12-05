@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import { Camera, CheckCircle2, Eye, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFButton from '../../../shared/components/FFButton';
@@ -18,7 +18,7 @@ type QueueState =
   | { status: 'error'; data: TaskCompletion[] | null; error: string };
 
 type QueueAction =
-  | { type: 'LOAD_START'; preserve: TaskCompletion[] | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: TaskCompletion[] }
   | { type: 'LOAD_ERROR'; error: string }
   | { type: 'QUEUE_UPDATED'; payload: TaskCompletion[] };
@@ -32,7 +32,7 @@ const initialState: QueueState = {
 function reducer(state: QueueState, action: QueueAction): QueueState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -50,26 +50,27 @@ const VerificationQueueScreen: React.FC = () => {
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const [isApprovingAll, setIsApprovingAll] = useState(false);
 
-  const loadQueue = async () => {
-    if (!user?.familyId) {
+  const familyId = user?.familyId;
+  const loadQueue = useCallback(async () => {
+    if (!familyId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Family details are not available for verification.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
-      const data = await TaskCompletionRepository.getVerificationQueue(user.familyId);
+      const data = await TaskCompletionRepository.getVerificationQueue(familyId);
       dispatch({ type: 'LOAD_SUCCESS', payload: data });
     } catch (error) {
       logger.error('Failed to load verification queue', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load verification requests right now.' });
     }
-  };
+  }, [familyId]);
 
   useEffect(() => {
     void loadQueue();
-  }, [user?.familyId]);
+  }, [loadQueue]);
 
   const queue = state.data ?? [];
 

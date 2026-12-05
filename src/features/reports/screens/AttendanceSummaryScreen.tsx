@@ -18,6 +18,7 @@ import FFEmptyState from '../../../shared/components/FFEmptyState';
 import { toLocalIsoDate } from '../../../core/utils/format';
 
 const PERIOD_DAYS = 30;
+const EMPTY_HEATMAP: AttendanceHeatmapEntry[] = [];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const toIsoDate = (d: Date) => toLocalIsoDate(d);
@@ -78,7 +79,7 @@ const AttendanceSummaryScreen: React.FC = () => {
     'Unable to load attendance for this period.',
   );
 
-  const heatmap = summary.data?.heatmap ?? [];
+  const heatmap = summary.data?.heatmap ?? EMPTY_HEATMAP;
   const streak = useMemo(() => bestPresentStreak(heatmap), [heatmap]);
   const pattern = useMemo(() => weekdayPattern(heatmap), [heatmap]);
 

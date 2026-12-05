@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useCallback, useEffect, useReducer } from 'react';
 import {
   CalendarDays,
   Heart,
@@ -34,7 +34,7 @@ type ChildFamilyState =
   | { status: 'error'; data: ChildFamilyData | null; error: string };
 
 type ChildFamilyAction =
-  | { type: 'LOAD_START'; preserve: ChildFamilyData | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: ChildFamilyData }
   | { type: 'LOAD_ERROR'; error: string };
 
@@ -47,7 +47,7 @@ const initialState: ChildFamilyState = {
 function reducer(state: ChildFamilyState, action: ChildFamilyAction): ChildFamilyState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -62,21 +62,23 @@ const ChildFamilyScreen: React.FC = () => {
   const { user } = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const loadScreen = async () => {
-    if (!user?.familyId) {
+  const familyId = user?.familyId;
+  const childProfileId = user?.childProfileId;
+  const loadScreen = useCallback(async () => {
+    if (!familyId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Family details are not available right now.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
       // Each section loads independently: one unavailable section must not blank the whole screen.
       const results = await Promise.allSettled([
-        FamilyGoalRepository.getGoals(user.familyId),
-        ElderRepository.getAppreciations(user.familyId),
-        ElderRepository.getGrandchildren(user.familyId),
-        CalendarRepository.getUpcomingEvents(user.familyId, 7),
+        FamilyGoalRepository.getGoals(familyId),
+        ElderRepository.getAppreciations(familyId),
+        ElderRepository.getGrandchildren(familyId),
+        CalendarRepository.getUpcomingEvents(familyId, 7),
       ] as const);
       if (results.every((result) => result.status === 'rejected')) {
         throw new Error('All family sections failed to load.');
@@ -95,7 +97,7 @@ const ChildFamilyScreen: React.FC = () => {
         payload: {
           goals,
           appreciations,
-          siblings: siblings.filter((item) => item.id !== user.childProfileId),
+          siblings: siblings.filter((item) => item.id !== childProfileId),
           events,
         },
       });
@@ -103,11 +105,11 @@ const ChildFamilyScreen: React.FC = () => {
       logger.error('Failed to load child family screen', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load your family space right now.' });
     }
-  };
+  }, [familyId, childProfileId]);
 
   useEffect(() => {
     void loadScreen();
-  }, [user?.familyId, user?.id]);
+  }, [loadScreen, user?.id]);
 
   const screenData = state.data;
 

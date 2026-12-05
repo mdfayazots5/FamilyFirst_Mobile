@@ -53,27 +53,27 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const loadDashboard  = useCallback(() => withLoad(async (familyId) => {
     const data = await FinanceRepository.getDashboard(familyId);
     setDashboard(data);
-  }), [withLoad, user?.familyId]);
+  }), [withLoad]);
 
   const loadBudgets    = useCallback(() => withLoad(async (familyId) => {
     const data = await FinanceRepository.getBudgets(familyId);
     setBudgets(data);
-  }), [withLoad, user?.familyId]);
+  }), [withLoad]);
 
   const loadCategories = useCallback(() => withLoad(async (familyId) => {
     const data = await FinanceRepository.getCategoryBreakdown(familyId);
     setCategories(data);
-  }), [withLoad, user?.familyId]);
+  }), [withLoad]);
 
   const loadCommitments = useCallback(() => withLoad(async (familyId) => {
     const data = await FinanceRepository.listCommitments(familyId);
     setCommitments(data);
-  }), [withLoad, user?.familyId]);
+  }), [withLoad]);
 
   const loadSettings   = useCallback(() => withLoad(async (familyId) => {
     const data = await FinanceRepository.getSettings(familyId);
     setSettings(data);
-  }), [withLoad, user?.familyId]);
+  }), [withLoad]);
 
   const clearError = useCallback(() => setError(null), []);
 

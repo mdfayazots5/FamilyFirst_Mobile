@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   CalendarDays,
   Heart,
@@ -34,7 +34,7 @@ type ElderHomeState =
   | { status: 'error'; data: ElderHomeData | null; error: string };
 
 type ElderHomeAction =
-  | { type: 'LOAD_START'; preserve: ElderHomeData | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: ElderHomeData }
   | { type: 'LOAD_ERROR'; error: string };
 
@@ -47,7 +47,7 @@ const initialState: ElderHomeState = {
 function reducer(state: ElderHomeState, action: ElderHomeAction): ElderHomeState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -63,19 +63,20 @@ const ElderHomeScreen: React.FC = () => {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [selectedEventType, setSelectedEventType] = useState<ElderTimelineFilter>('All');
 
-  const loadScreen = async () => {
-    if (!user?.familyId) {
+  const familyId = user?.familyId;
+  const loadScreen = useCallback(async () => {
+    if (!familyId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Family details are not available right now.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
       // Each section loads independently: one unavailable section must not blank the whole screen.
       const results = await Promise.allSettled([
-        ElderRepository.getGrandchildren(user.familyId),
-        CalendarRepository.getUpcomingEvents(user.familyId, 30),
+        ElderRepository.getGrandchildren(familyId),
+        CalendarRepository.getUpcomingEvents(familyId, 30),
         ElderRepository.getCalendarEventTypes(),
       ] as const);
       if (results.every((result) => result.status === 'rejected')) {
@@ -101,11 +102,11 @@ const ElderHomeScreen: React.FC = () => {
       logger.error('Failed to load elder home screen', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load elder updates right now.' });
     }
-  };
+  }, [familyId]);
 
   useEffect(() => {
     void loadScreen();
-  }, [user?.familyId]);
+  }, [loadScreen]);
 
   const screenData = state.data;
   const filteredEvents = (screenData?.events ?? []).filter(

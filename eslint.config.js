@@ -20,7 +20,7 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],
       // All logging goes through core/services/logger.ts (R8).
-      'no-console': ['error', { allow: [] }],
+      'no-console': 'error',
     },
   },
   {

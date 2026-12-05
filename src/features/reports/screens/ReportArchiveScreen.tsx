@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { RefreshCw, ChevronRight, Calendar } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
@@ -16,21 +16,22 @@ const ReportArchiveScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
-    if (!user?.familyId) return;
+  const familyId = user?.familyId;
+  const load = useCallback(async () => {
+    if (!familyId) return;
     setIsLoading(true);
     setError(null);
     try {
-      const data = await ReportsRepository.getDigestArchive(user.familyId);
+      const data = await ReportsRepository.getDigestArchive(familyId);
       setEntries(data);
     } catch {
       setError('Could not load archive. Please try again.');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [familyId]);
 
-  useEffect(() => { load(); }, [user?.familyId]);
+  useEffect(() => { load(); }, [load]);
 
   const handleOpen = (weekStartDate: string) => {
     navigate(`/reports/weekly?weekStartDate=${weekStartDate}`);

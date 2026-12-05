@@ -18,28 +18,6 @@ const SOSButton: React.FC = () => {
   const HOLD_MS = 2000;
   const CANCEL_MS = 2000;
 
-  const startHold = useCallback(() => {
-    if (state !== 'idle') return;
-    setState('holding');
-    setHoldProgress(0);
-    const startTime = Date.now();
-
-    holdTimerRef.current = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min((elapsed / HOLD_MS) * 100, 100);
-      setHoldProgress(progress);
-
-      if (elapsed >= HOLD_MS) {
-        clearInterval(holdTimerRef.current!);
-        holdTimerRef.current = null;
-        setState('confirming');
-
-        // 2-second cancel window before dispatch
-        cancelTimerRef.current = setTimeout(() => dispatch(), CANCEL_MS);
-      }
-    }, 50);
-  }, [state]);
-
   const cancelHold = useCallback(() => {
     if (holdTimerRef.current) { clearInterval(holdTimerRef.current); holdTimerRef.current = null; }
     if (cancelTimerRef.current) { clearTimeout(cancelTimerRef.current); cancelTimerRef.current = null; }
@@ -79,6 +57,28 @@ const SOSButton: React.FC = () => {
       void send(0, 0);
     }
   }, [user?.familyId]);
+
+  const startHold = useCallback(() => {
+    if (state !== 'idle') return;
+    setState('holding');
+    setHoldProgress(0);
+    const startTime = Date.now();
+
+    holdTimerRef.current = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min((elapsed / HOLD_MS) * 100, 100);
+      setHoldProgress(progress);
+
+      if (elapsed >= HOLD_MS) {
+        clearInterval(holdTimerRef.current!);
+        holdTimerRef.current = null;
+        setState('confirming');
+
+        // 2-second cancel window before dispatch
+        cancelTimerRef.current = setTimeout(() => dispatch(), CANCEL_MS);
+      }
+    }, 50);
+  }, [state, dispatch]);
 
   if (state === 'dispatched') {
     return (

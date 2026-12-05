@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import { BookOpen, CheckCircle2, Filter, MessageSquare, RefreshCw, Sparkles, Target } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
@@ -36,7 +36,7 @@ type ChildDetailState =
   | { status: 'error'; data: ChildDetailPayload | null; error: string };
 
 type ChildDetailAction =
-  | { type: 'LOAD_START'; preserve: ChildDetailPayload | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: ChildDetailPayload }
   | { type: 'LOAD_ERROR'; error: string }
   | { type: 'TASK_UPDATED'; payload: TaskCompletion[] }
@@ -51,7 +51,7 @@ const initialState: ChildDetailState = {
 function reducer(state: ChildDetailState, action: ChildDetailAction): ChildDetailState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -86,19 +86,20 @@ const ChildDetailScreen: React.FC = () => {
   const [selectedTaskType, setSelectedTaskType] = useState<string>('All');
   const [selectedTaskStatus, setSelectedTaskStatus] = useState<string>('All');
 
-  const loadScreen = async () => {
-    if (!user?.familyId || !childId) {
+  const familyId = user?.familyId;
+  const loadScreen = useCallback(async () => {
+    if (!familyId || !childId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Child details are not available.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
       const [child, tasks, feedback, taskTypes, taskStatuses] = await Promise.all([
-        ChildRepository.getChildDetail(user.familyId, childId),
-        ChildRepository.getTaskCompletions(user.familyId, childId),
-        ChildRepository.getFeedback(user.familyId, childId),
+        ChildRepository.getChildDetail(familyId, childId),
+        ChildRepository.getTaskCompletions(familyId, childId),
+        ChildRepository.getFeedback(familyId, childId),
         ChildRepository.getTaskTypes(),
         ChildRepository.getTaskStatuses(),
       ]);
@@ -111,11 +112,11 @@ const ChildDetailScreen: React.FC = () => {
       logger.error('Failed to load child detail screen', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load this child profile right now.' });
     }
-  };
+  }, [familyId, childId]);
 
   useEffect(() => {
     void loadScreen();
-  }, [user?.familyId, childId]);
+  }, [loadScreen]);
 
   const payload = state.data;
 

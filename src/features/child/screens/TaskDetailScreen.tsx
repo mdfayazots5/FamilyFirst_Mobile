@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import {
   Camera,
   CheckCircle2,
@@ -27,7 +27,7 @@ type TaskDetailState =
   | { status: 'error'; data: TaskCompletion | null; error: string };
 
 type TaskDetailAction =
-  | { type: 'LOAD_START'; preserve: TaskCompletion | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: TaskCompletion }
   | { type: 'LOAD_ERROR'; error: string }
   | { type: 'TASK_UPDATED'; payload: TaskCompletion };
@@ -41,7 +41,7 @@ const initialState: TaskDetailState = {
 function reducer(state: TaskDetailState, action: TaskDetailAction): TaskDetailState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -64,17 +64,19 @@ const TaskDetailScreen: React.FC = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const loadTask = async () => {
-    if (!user?.familyId || !user?.childProfileId || !completionId) {
+  const familyId = user?.familyId;
+  const childProfileId = user?.childProfileId;
+  const loadTask = useCallback(async () => {
+    if (!familyId || !childProfileId || !completionId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Task details are not available right now.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
       const today = toLocalIsoDate();
-      const completions = await TaskCompletionRepository.getCompletions(user.familyId, user.childProfileId, today);
+      const completions = await TaskCompletionRepository.getCompletions(familyId, childProfileId, today);
       const task = completions.find((item) => item.id === completionId);
 
       if (!task) {
@@ -87,11 +89,11 @@ const TaskDetailScreen: React.FC = () => {
       logger.error('Failed to load child task detail', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load this task right now.' });
     }
-  };
+  }, [familyId, childProfileId, completionId]);
 
   useEffect(() => {
     void loadTask();
-  }, [user?.familyId, user?.childProfileId, completionId]);
+  }, [loadTask]);
 
   const task = state.data;
   const isComplete = task?.status === 'approved' || task?.status === 'submitted';

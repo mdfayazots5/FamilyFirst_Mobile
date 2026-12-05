@@ -12,7 +12,7 @@ export interface AppNotification {
   isRead: boolean;
   createdAt: string;
   deepLinkPath: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface NotificationPreferences {

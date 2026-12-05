@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import { Baby, GraduationCap, Heart, KeyRound, Shield, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -77,8 +77,9 @@ const FamilyMembersScreen: React.FC = () => {
   // Parents and FamilyAdmins set Child / Elder sign-in PINs (PUT …/members/{memberId}/pin).
   const canManagePins = isFamilyAdmin || user?.role === UserRole.PARENT;
 
-  const loadMembers = async () => {
-    if (!user?.familyId) {
+  const familyId = user?.familyId;
+  const loadMembers = useCallback(async () => {
+    if (!familyId) {
       dispatch({ type: 'SET_LOADING', isLoading: false });
       dispatch({ type: 'SET_ERROR', error: 'Family membership is required to view this screen.' });
       return;
@@ -88,7 +89,7 @@ const FamilyMembersScreen: React.FC = () => {
     dispatch({ type: 'SET_ERROR', error: null });
 
     try {
-      const members = await FamilyRepository.getMembers(user.familyId);
+      const members = await FamilyRepository.getMembers(familyId);
       dispatch({ type: 'SET_MEMBERS', members });
     } catch (caughtError: unknown) {
       const message =
@@ -97,11 +98,11 @@ const FamilyMembersScreen: React.FC = () => {
     } finally {
       dispatch({ type: 'SET_LOADING', isLoading: false });
     }
-  };
+  }, [familyId]);
 
   useEffect(() => {
     void loadMembers();
-  }, [user?.familyId]);
+  }, [loadMembers]);
 
   const childCount = state.members.filter((member) => member.role === UserRole.CHILD).length;
   const parentCount = state.members.filter((member) => member.role === UserRole.PARENT || member.role === UserRole.FAMILY_ADMIN).length;

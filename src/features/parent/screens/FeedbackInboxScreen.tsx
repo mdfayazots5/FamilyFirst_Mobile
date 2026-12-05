@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   Bell,
   BookOpen,
@@ -28,7 +28,7 @@ type InboxState =
   | { status: 'error'; data: Feedback[] | null; error: string };
 
 type InboxAction =
-  | { type: 'LOAD_START'; preserve: Feedback[] | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: Feedback[] }
   | { type: 'LOAD_ERROR'; error: string };
 
@@ -41,7 +41,7 @@ const initialState: InboxState = {
 function reducer(state: InboxState, action: InboxAction): InboxState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -86,26 +86,27 @@ const FeedbackInboxScreen: React.FC = () => {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [filter, setFilter] = useState<InboxFilter>('All');
 
-  const loadInbox = async () => {
-    if (!user?.familyId) {
+  const familyId = user?.familyId;
+  const loadInbox = useCallback(async () => {
+    if (!familyId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Family details are not available for the feedback inbox.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
-      const data = await FeedbackRepository.getFeedbackInbox(user.familyId);
+      const data = await FeedbackRepository.getFeedbackInbox(familyId);
       dispatch({ type: 'LOAD_SUCCESS', payload: data });
     } catch (error) {
       logger.error('Failed to load feedback inbox', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load feedback right now.' });
     }
-  };
+  }, [familyId]);
 
   useEffect(() => {
     void loadInbox();
-  }, [user?.familyId]);
+  }, [loadInbox]);
 
   const inbox = state.data ?? [];
   const unreadCount = inbox.filter((item) => !item.isRead).length;

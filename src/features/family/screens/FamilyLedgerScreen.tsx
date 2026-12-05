@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useCallback, useEffect, useReducer } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Calendar, Coins, Download, Filter, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -69,8 +69,9 @@ const FamilyLedgerScreen: React.FC = () => {
   const { user } = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const loadLedger = async () => {
-    if (!user?.familyId) {
+  const familyId = user?.familyId;
+  const loadLedger = useCallback(async () => {
+    if (!familyId) {
       dispatch({ type: 'SET_LOADING', isLoading: false });
       dispatch({ type: 'SET_ERROR', error: 'Family membership is required to view the ledger.' });
       return;
@@ -80,7 +81,7 @@ const FamilyLedgerScreen: React.FC = () => {
     dispatch({ type: 'SET_ERROR', error: null });
 
     try {
-      const members = await FamilyRepository.getMembers(user.familyId);
+      const members = await FamilyRepository.getMembers(familyId);
       const children = members.filter((member) => member.role === 'CHILD');
       dispatch({ type: 'SET_CHILDREN', children });
 
@@ -103,11 +104,11 @@ const FamilyLedgerScreen: React.FC = () => {
     } finally {
       dispatch({ type: 'SET_LOADING', isLoading: false });
     }
-  };
+  }, [familyId]);
 
   useEffect(() => {
     void loadLedger();
-  }, [user?.familyId]);
+  }, [loadLedger]);
 
   const filteredTransactions = state.transactions.filter((transaction) => {
     const matchesSearch =

@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   Bell,
   BookOpen,
@@ -28,7 +28,7 @@ type DetailState =
   | { status: 'error'; data: Feedback | null; error: string };
 
 type DetailAction =
-  | { type: 'LOAD_START'; preserve: Feedback | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: Feedback }
   | { type: 'LOAD_ERROR'; error: string }
   | { type: 'ACK_SUCCESS'; payload: Feedback };
@@ -42,7 +42,7 @@ const initialState: DetailState = {
 function reducer(state: DetailState, action: DetailAction): DetailState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -71,27 +71,28 @@ const FeedbackDetailScreen: React.FC = () => {
   const [responseText, setResponseText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const loadDetail = async () => {
-    if (!user?.familyId || !feedbackId) {
+  const familyId = user?.familyId;
+  const loadDetail = useCallback(async () => {
+    if (!familyId || !feedbackId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Feedback details are not available.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
-      const detail = await FeedbackRepository.getFeedback(user.familyId, feedbackId);
+      const detail = await FeedbackRepository.getFeedback(familyId, feedbackId);
       dispatch({ type: 'LOAD_SUCCESS', payload: detail });
       setResponseText(detail.parentResponse ?? '');
     } catch (error) {
       logger.error('Failed to load feedback detail', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load this feedback item right now.' });
     }
-  };
+  }, [familyId, feedbackId]);
 
   useEffect(() => {
     void loadDetail();
-  }, [user?.familyId, feedbackId]);
+  }, [loadDetail]);
 
   const feedback = state.data;
 

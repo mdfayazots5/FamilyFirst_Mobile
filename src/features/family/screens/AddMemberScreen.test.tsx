@@ -50,7 +50,7 @@ it('serializes the selected Elder role and a local phone number in the invite re
   const submit = screen.getByRole('button', { name: 'Send invite' });
   fireEvent.change(phone, { target: { value: '+91 1234' } });
   fireEvent.click(submit);
-  expect(await screen.findByText(/Enter a 10-digit Indian phone number/)).toBeInTheDocument();
+  expect(await screen.findByText('Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.')).toBeInTheDocument();
   expect(adapter.mock.calls.some(([config]) => config.url?.endsWith('/members'))).toBe(false);
 
   fireEvent.change(phone, { target: { value: '90000 00099' } });

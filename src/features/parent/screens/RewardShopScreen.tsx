@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   Coins,
   RefreshCw,
@@ -33,7 +33,7 @@ type RewardShopState =
   | { status: 'error'; data: RewardShopData | null; error: string };
 
 type RewardShopAction =
-  | { type: 'LOAD_START'; preserve: RewardShopData | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: RewardShopData }
   | { type: 'LOAD_ERROR'; error: string }
   | { type: 'REWARDS_UPDATED'; payload: Reward[] }
@@ -48,7 +48,7 @@ const initialState: RewardShopState = {
 function reducer(state: RewardShopState, action: RewardShopAction): RewardShopState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -71,18 +71,19 @@ const RewardShopScreen: React.FC = () => {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [tab, setTab] = useState<RewardTab>('active');
 
-  const loadRewards = async () => {
-    if (!user?.familyId) {
+  const familyId = user?.familyId;
+  const loadRewards = useCallback(async () => {
+    if (!familyId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Family details are not available for rewards.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
       const [rewards, pending] = await Promise.all([
-        RewardRepository.getRewards(user.familyId, false),
-        RewardRepository.getPendingRedemptions(user.familyId),
+        RewardRepository.getRewards(familyId, false),
+        RewardRepository.getPendingRedemptions(familyId),
       ]);
 
       dispatch({ type: 'LOAD_SUCCESS', payload: { rewards, pending } });
@@ -90,11 +91,11 @@ const RewardShopScreen: React.FC = () => {
       logger.error('Failed to load reward shop', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load rewards right now.' });
     }
-  };
+  }, [familyId]);
 
   useEffect(() => {
     void loadRewards();
-  }, [user?.familyId]);
+  }, [loadRewards]);
 
   const rewardData = state.data;
 

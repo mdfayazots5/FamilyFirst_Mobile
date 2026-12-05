@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   CheckCircle2,
   Heart,
@@ -24,7 +24,7 @@ type ChildLookupState =
   | { status: 'error'; data: GrandchildStatus | null; error: string };
 
 type ChildLookupAction =
-  | { type: 'LOAD_START'; preserve: GrandchildStatus | null }
+  | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: GrandchildStatus }
   | { type: 'LOAD_ERROR'; error: string };
 
@@ -37,7 +37,7 @@ const initialState: ChildLookupState = {
 function reducer(state: ChildLookupState, action: ChildLookupAction): ChildLookupState {
   switch (action.type) {
     case 'LOAD_START':
-      return { status: 'loading', data: action.preserve, error: null };
+      return { status: 'loading', data: state.data, error: null };
     case 'LOAD_SUCCESS':
       return { status: 'ready', data: action.payload, error: null };
     case 'LOAD_ERROR':
@@ -66,16 +66,17 @@ const ElderSendAppreciationScreen: React.FC = () => {
   const [isSending, setIsSending] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const loadChild = async () => {
-    if (!user?.familyId || !childId) {
+  const familyId = user?.familyId;
+  const loadChild = useCallback(async () => {
+    if (!familyId || !childId) {
       dispatch({ type: 'LOAD_ERROR', error: 'Grandchild details are not available right now.' });
       return;
     }
 
-    dispatch({ type: 'LOAD_START', preserve: state.data });
+    dispatch({ type: 'LOAD_START' });
 
     try {
-      const children = await ElderRepository.getGrandchildren(user.familyId);
+      const children = await ElderRepository.getGrandchildren(familyId);
       const child = children.find((item) => item.id === childId);
 
       if (!child) {
@@ -88,11 +89,11 @@ const ElderSendAppreciationScreen: React.FC = () => {
       logger.error('Failed to load appreciation target', error);
       dispatch({ type: 'LOAD_ERROR', error: 'Unable to load this appreciation screen right now.' });
     }
-  };
+  }, [familyId, childId]);
 
   useEffect(() => {
     void loadChild();
-  }, [user?.familyId, childId]);
+  }, [loadChild]);
 
   const child = state.data;
 
