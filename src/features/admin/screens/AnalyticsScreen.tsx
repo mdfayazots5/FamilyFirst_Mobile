@@ -9,7 +9,7 @@ import { useApiResource } from '../../../core/hooks/useApiResource';
 // Platform analytics (R6). GET /api/admin/analytics/overview returns all-time totals only, so the screen shows
 // exactly those. Removed in R6: a static "engagement heatmap", an "activity trend" derived as 25/50/75% of a total,
 // a 7d/30d/90d toggle that changed nothing, and an Export button with no handler.
-// [VERIFY — L1 spec admin analytics] time-series / date-range endpoints are needed before trend charts return.
+// [VERIFY — Tech Spec admin analytics] time-series / date-range endpoints are needed before trend charts return.
 
 const AnalyticsScreen = () => {
   const resource = useApiResource(

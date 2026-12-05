@@ -19,11 +19,11 @@ export const AppConfig = {
   // Feature Flags
   features: {
     aiFamilyAssist: false, // Level 3 - Out of scope for now
-    documentVault: true,   // Level 2 - Phase L2-1 complete
-    medicalRecords: true,  // Level 2 - Phase L2-2 complete
-    safetyLocation: true,  // Level 2 - Phase L2-3 complete
-    medicalVault: false,   // Level 2 - Out of scope for now
-    financeTracker: true,  // Level 2 - Phase L2-5 complete
+    documentVault: true,   // Phase DV-1 complete
+    medicalRecords: true,  // Phase MR-2 complete
+    safetyLocation: true,  // Phase SL-3 complete
+    medicalVault: false,   // Out of scope for now
+    financeTracker: true,  // Phase FF-5 complete
   },
 
   // Localization: English only, India only (founder decision 2026-11-22)

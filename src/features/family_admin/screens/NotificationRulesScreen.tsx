@@ -18,7 +18,7 @@ import { useApiResource } from '../../../core/hooks/useApiResource';
 // AC notification rules (R6). The API persists one `isEnabled` flag per family rule (plus priority / delay), so
 // the screen edits exactly that. Before R6 it showed six hardcoded rules with ids '1'–'6' and per-role recipient
 // and channel toggles that no endpoint stores; saving sent the fake ids and failed silently.
-// [VERIFY — L2 spec AC "notification intelligence"] per-role recipients / channels need a backend contract first.
+// [VERIFY — Product Document AC "notification intelligence"] per-role recipients / channels need a backend contract first.
 
 const NotificationRulesScreen: React.FC = () => {
   const { user } = useAuth();

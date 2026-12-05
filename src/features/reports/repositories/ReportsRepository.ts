@@ -4,7 +4,7 @@ import type { ApiResponse, MasterDataItem } from '../../../core/network/apiTypes
 import { requireApiData } from '../../../core/network/apiTypes';
 import { getMasters } from '../../../core/repositories/MasterDataRepository';
 
-// ── Level 2 interfaces ────────────────────────────────────────────────────────
+// ── Vault/Medical/Safety/Finance/Reports interfaces ────────────────────────────────────────────────────────
 
 export interface MonthlyChildSummaryItem {
   childProfileId: string;
@@ -88,7 +88,7 @@ export interface ChildMonthlySummary {
   narrativeSummary: string;
 }
 
-// ── Existing Level 1 interfaces ───────────────────────────────────────────────
+// ── Existing core interfaces ───────────────────────────────────────────────
 
 export interface DigestEntry {
   archiveId: string;
@@ -249,7 +249,7 @@ export const ReportsRepository = {
     );
   },
 
-  // ── Level 2 extensions ──────────────────────────────────────────────────────
+  // ── Vault/Medical/Safety/Finance/Reports extensions ──────────────────────────────────────────────────────
 
   exportMonthlyReport: async (familyId: string, request: MonthlyReportExportRequest): Promise<ReportExport> => {
     const response = await apiClient.post<ApiResponse<ReportExport>>(

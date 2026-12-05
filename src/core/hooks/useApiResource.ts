@@ -5,7 +5,7 @@ import type { DependencyList } from 'react';
  * Shared loader for API data in screens — the CLAUDE.md "no useState for API data" rule.
  *
  * Wraps one repository call in a useReducer state machine using the same
- * LOAD_START / LOAD_SUCCESS / LOAD_ERROR actions as the Level 1 screens
+ * LOAD_START / LOAD_SUCCESS / LOAD_ERROR actions as the core screens
  * (e.g. ChildDetailScreen), so every screen gets loading → success → error-with-retry.
  *
  * - Pass `loader = null` to skip loading (e.g. no familyId yet); `isLoading` is then false.
