@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, KeyRound, Phone } from 'lucide-react';
+import axios from 'axios';
+import { CircleAlert, Eye, EyeOff, KeyRound, Phone } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import FFButton from '../../shared/components/FFButton';
 import FFCard from '../../shared/components/FFCard';
-import FFErrorState from '../../shared/components/FFErrorState';
 import FFPageHeader from '../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../shared/components/FFSectionHeader';
 import FFShimmer from '../../shared/components/FFShimmer';
 import { AuthRepository } from '../../core/repositories/AuthRepository';
+import type { ApiResponse } from '../../core/network/apiTypes';
 import {
   INDIA_COUNTRY_CODE,
   INDIAN_MOBILE_ERROR,
@@ -48,8 +49,12 @@ const PhoneLoginScreen: React.FC = () => {
       handleAuthResponse(authResponse);
       navigate('/', { replace: true });
     } catch (caughtError: unknown) {
-      const message =
-        caughtError instanceof Error ? caughtError.message : 'Unable to sign in right now.';
+      const apiError = axios.isAxiosError<ApiResponse<unknown>>(caughtError)
+        ? caughtError.response?.data
+        : undefined;
+      const message = apiError?.errors?.[0]?.message
+        || apiError?.message
+        || 'Unable to sign in right now. Please try again.';
       setError(message);
     } finally {
       setIsLoading(false);
@@ -93,7 +98,10 @@ const PhoneLoginScreen: React.FC = () => {
                     maxLength={INDIAN_MOBILE_LENGTH}
                     placeholder="98765 43210"
                     value={phoneNumber}
-                    onChange={(event) => setPhoneNumber(toIndianMobileDigits(event.target.value))}
+                    onChange={(event) => {
+                      setPhoneNumber(toIndianMobileDigits(event.target.value));
+                      setError(null);
+                    }}
                     className="min-h-12 w-full rounded-r-xl bg-transparent px-4 py-3 text-sm text-primary outline-none"
                   />
                 </div>
@@ -110,7 +118,10 @@ const PhoneLoginScreen: React.FC = () => {
                     autoComplete="current-password"
                     placeholder="Enter your password"
                     value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      setError(null);
+                    }}
                     className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 py-3 pr-14 text-sm text-primary outline-none transition focus:border-accent"
                   />
                   <button
@@ -124,9 +135,17 @@ const PhoneLoginScreen: React.FC = () => {
                 </div>
               </div>
 
-              <FFButton type="submit" className="w-full" isLoading={isLoading}>
-                Sign in
-              </FFButton>
+              <div className="space-y-2">
+                <FFButton type="submit" className="w-full" isLoading={isLoading}>
+                  Sign in
+                </FFButton>
+                {error && (
+                  <p role="alert" className="flex items-start gap-2 rounded-ff-sm border border-alert/20 bg-alert/5 px-3 py-2 text-sm leading-5 text-alert">
+                    <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{error}</span>
+                  </p>
+                )}
+              </div>
             </form>
 
             {isLoading ? (
@@ -134,14 +153,6 @@ const PhoneLoginScreen: React.FC = () => {
                 <FFShimmer height="3rem" borderRadius="0.75rem" className="shimmer" />
                 <FFShimmer height="5rem" borderRadius="1rem" className="shimmer" />
               </div>
-            ) : null}
-
-            {error ? (
-              <FFErrorState
-                title="Sign-in failed"
-                message={error}
-                onRetry={() => setError(null)}
-              />
             ) : null}
           </FFCard>
 
