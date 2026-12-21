@@ -4,7 +4,7 @@
 
 const resolveApiBaseUrl = (): string => {
   const configuredUrl = import.meta.env.VITE_API_BASE_URL?.trim();
-  if (!configuredUrl) return 'https://api.familyfirst.app/api';
+  if (!configuredUrl) return 'https://familyfirst-api.onrender.com/api';
   return configuredUrl.endsWith('/') ? configuredUrl.slice(0, -1) : configuredUrl;
 };
 
