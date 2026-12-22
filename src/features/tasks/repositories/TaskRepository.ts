@@ -6,14 +6,6 @@ import { toLocalIsoDate } from '../../../core/utils/format';
 export type TimeBlock = 'Morning' | 'School' | 'Evening' | 'Night';
 export type PillarTag = 'Study' | 'Cleanliness' | 'Discipline' | 'ScreenControl' | 'Responsibility';
 
-// [VERIFY - candidate master data]
-export const PILLAR_TAG_OPTIONS: readonly PillarTag[] = [
-  'Study',
-  'Cleanliness',
-  'Discipline',
-  'ScreenControl',
-  'Responsibility',
-];
 
 export interface TaskItem {
   id: string;
@@ -284,6 +276,10 @@ export const TaskRepository = {
   getTaskTypes: async (): Promise<TaskLookupOption[]> => {
     return mapLookupItems(await getMasters('TaskType'));
   },
+
+  /** Task focus areas from GetMasters 'PillarTag' (live table tblPillarTag, FF-078); codes equal the API's allowed pillars. */
+  getPillarTags: async (): Promise<Array<{ code: PillarTag; label: string }>> =>
+    (await getMasters('PillarTag')).map((item) => ({ code: item.code as PillarTag, label: item.name })),
 
   getTaskStatuses: async (): Promise<TaskLookupOption[]> => {
     return mapLookupItems(await getMasters('TaskStatus'));

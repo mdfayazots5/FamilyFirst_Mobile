@@ -11,6 +11,7 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { CoinTransaction, Redemption, Reward, RewardRepository, rewardCategoryLabel } from '../../parent/repositories/RewardRepository';
+import { useRewardCategories } from '../../parent/hooks/useRewardCategories';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE, toLocalIsoDate } from '../../../core/utils/format';
@@ -57,6 +58,7 @@ function reducer(state: CoinsRewardsState, action: CoinsRewardsAction): CoinsRew
 
 const CoinsRewardsScreen: React.FC = () => {
   const { user } = useAuth();
+  const rewardCategories = useRewardCategories();
   const [state, dispatch] = useReducer(reducer, initialState);
   const [tab, setTab] = useState<'shop' | 'history'>('shop');
   const [selectedRewardId, setSelectedRewardId] = useState<string | null>(null);
@@ -214,7 +216,7 @@ const CoinsRewardsScreen: React.FC = () => {
                               </span>
                               <div className="min-w-0">
                                 <p className="break-words font-display text-base font-semibold text-primary">{reward.name}</p>
-                                <p className="font-body text-sm text-slate-500">{rewardCategoryLabel(reward.category)}</p>
+                                <p className="font-body text-sm text-slate-500">{rewardCategoryLabel(reward.category, rewardCategories)}</p>
                               </div>
                             </div>
                             <span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">

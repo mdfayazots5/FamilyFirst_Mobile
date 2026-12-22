@@ -10,9 +10,6 @@ export interface SafetyLookupOption {
   code: string;
 }
 
-// [VERIFY - candidate master data]
-export const SAFETY_ALERT_FILTER_OPTIONS: readonly string[] =
-  ['All', 'ZoneArrival', 'ZoneDeparture', 'LateAlert', 'SOS', 'BatteryWarning'];
 
 const mapLookupItems = (items: MasterDataItem[]): SafetyLookupOption[] =>
   items.map((item) => ({ id: item.id, label: item.name, code: item.code }));
@@ -131,6 +128,9 @@ export interface LocationSettings {
 }
 
 export const SafetyRepository = {
+  /** Alert types from the live SafetyAlertType lookup (FF-087); codes equal the API's LocationAlertType values. */
+  getAlertTypes: async (): Promise<SafetyLookupOption[]> => mapLookupItems(await getMasters('SafetyAlertType')),
+
   getSafeZoneTypes: async (): Promise<SafetyLookupOption[]> => {
     return mapLookupItems(await getMasters('SafeZoneType'));
   },

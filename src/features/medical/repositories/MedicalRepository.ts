@@ -14,20 +14,12 @@ export interface MedicalLookupOption {
   code: string;
 }
 
-// [VERIFY - candidate master data]
-export const BLOOD_GROUP_OPTIONS: readonly string[] =
-  ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-// [VERIFY - candidate master data]
-export const ALLERGY_CATEGORY_OPTIONS: readonly ('Food' | 'Medication' | 'Environmental')[] =
-  ['Food', 'Medication', 'Environmental'];
-// [VERIFY - candidate master data]
-export const CHRONIC_CONDITION_OPTIONS: readonly string[] =
-  ['Asthma', 'Diabetes', 'Epilepsy', 'Heart condition', 'Other'];
 
 const mapLookupItems = (items: MasterDataItem[]): MedicalLookupOption[] =>
   items.map((item) => ({ id: item.id, label: item.name, code: item.code }));
 
-export interface AllergyEntry { text: string; category: 'Food' | 'Medication' | 'Environmental'; }
+/** category is an AllergyCategory lookup code (Food, Medication, Environmental). */
+export interface AllergyEntry { text: string; category: string; }
 
 export interface HealthProfileSummary {
   memberId: string;
@@ -117,6 +109,11 @@ export interface HeightWeightEntry {
 }
 
 export const MedicalRepository = {
+  /** Health-profile choices from the live lookups (FF-086): BloodGroup, AllergyCategory, ChronicCondition. */
+  getBloodGroups: async (): Promise<MedicalLookupOption[]> => mapLookupItems(await getMasters('BloodGroup')),
+  getAllergyCategories: async (): Promise<MedicalLookupOption[]> => mapLookupItems(await getMasters('AllergyCategory')),
+  getChronicConditions: async (): Promise<MedicalLookupOption[]> => mapLookupItems(await getMasters('ChronicCondition')),
+
   getHealthRecordTypes: async (): Promise<MedicalLookupOption[]> => {
     return mapLookupItems(await getMasters('HealthRecordType'));
   },

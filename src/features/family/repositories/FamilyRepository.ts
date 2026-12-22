@@ -52,21 +52,6 @@ const assignableRoleValues = new Map<string, AssignableFamilyRole>([
   ['EL', 6], // Elder
 ]);
 
-// [VERIFY - candidate master data]
-export const FAMILY_LINK_TYPE_OPTIONS: readonly string[] = [
-  'Father',
-  'Mother',
-  'Son',
-  'Daughter',
-  'Grandfather',
-  'Grandmother',
-  'Tutor',
-  'ArabicTeacher',
-  'Driver',
-  'Caregiver',
-  'Uncle',
-  'Aunt',
-];
 
 interface FamilyMemberDto {
   FamilyMemberId?: string;
@@ -152,6 +137,10 @@ const mapMemberDto = (member: FamilyMemberDto): FamilyMember => ({
 export const familyMemberIdOf = (member: Pick<FamilyMember, 'id' | 'memberId'>): string => member.memberId ?? member.id;
 
 export const FamilyRepository = {
+  /** Relationships from GetMasters 'FamilyLinkType' (live table tblFamilyLinkType, FF-075); codes equal the API's LinkTypeValidator. */
+  getLinkTypes: async (): Promise<Array<{ code: string; label: string }>> =>
+    (await getMasters('FamilyLinkType')).map((item) => ({ code: item.code, label: item.name })),
+
   createFamily: async (name: string, city: string): Promise<Family> => {
     const response = await apiClient.post<ApiResponse<Family>>(MasterApiReference.Families.Root, { familyName: name, city });
     return requireApiData(response.data, 'FamilyRepository.createFamily');

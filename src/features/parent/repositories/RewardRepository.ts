@@ -2,21 +2,11 @@ import apiClient from '../../../core/network/apiClient';
 import { MasterApiReference, resolvePath } from '../../../core/api/MasterApiReference';
 import type { ApiResponse, MasterDataItem } from '../../../core/network/apiTypes';
 import { getMasters } from '../../../core/repositories/MasterDataRepository';
-/**
- * Reward categories the API accepts (RewardCatalog.AllowedCategories in RewardService.cs).
- * The API has no master-data lookup for these yet [VERIFY: add one to GetMasters], so this is the single mobile copy.
- */
-export const REWARD_CATEGORIES: Record<string, string> = {
-  FamilyActivity: 'Family activity',
-  FoodTreat: 'Food treat',
-  Outing: 'Outing',
-  Purchase: 'Purchase',
-  ScreenTime: 'Screen time',
-};
+export type RewardCategoryOption = { code: string; label: string };
 
-/** Human label for a reward category code (FF-144 / UX-14); unknown codes are split into words. */
-export const rewardCategoryLabel = (code: string | null | undefined): string =>
-  REWARD_CATEGORIES[code ?? ''] ?? (code ?? '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ');
+/** Human label for a reward category code, from the RewardCategory lookup (FF-144 / FF-080); unknown codes are split into words. */
+export const rewardCategoryLabel = (code: string | null | undefined, options: readonly RewardCategoryOption[] = []): string =>
+  options.find((option) => option.code === code)?.label ?? (code ?? '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ');
 
 export interface Reward {
   id: string;
@@ -166,6 +156,10 @@ const mapLookupItems = (items: MasterDataItem[]): RewardLookupOption[] =>
   }));
 
 export const RewardRepository = {
+  /** Reward categories from GetMasters 'RewardCategory' (live, FF-080); codes equal RewardCatalog.AllowedCategories. */
+  getRewardCategories: async (): Promise<RewardCategoryOption[]> =>
+    (await getMasters('RewardCategory')).map((item) => ({ code: item.code, label: item.name })),
+
   getRewards: async (familyId: string, enabledOnly = true): Promise<Reward[]> => {
     const response = await apiClient.get<ApiResponse<RewardDto[]>>(
       resolvePath(MasterApiReference.Rewards.FamilyRewards, { familyId }),

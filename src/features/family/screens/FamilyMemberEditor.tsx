@@ -4,7 +4,7 @@ import { useApiResource } from '../../../core/hooks/useApiResource';
 import type { ApiResponse } from '../../../core/network/apiTypes';
 import FFButton from '../../../shared/components/FFButton';
 import FFErrorState from '../../../shared/components/FFErrorState';
-import { FAMILY_LINK_TYPE_OPTIONS, FamilyRepository, type FamilyMember, mapRoleValue } from '../repositories/FamilyRepository';
+import { FamilyRepository, type FamilyMember, mapRoleValue } from '../repositories/FamilyRepository';
 
 interface Props {
   familyId: string;
@@ -23,6 +23,8 @@ export default function FamilyMemberEditor({ familyId, member, memberId, canChan
   const [roleId, setRoleId] = useState<string>();
   const [displayName, setDisplayName] = useState(member.displayName ?? '');
   const [linkType, setLinkType] = useState(member.linkType);
+  // Relationships come from the live FamilyLinkType lookup (FF-075).
+  const linkTypes = useApiResource(FamilyRepository.getLinkTypes, [], 'Could not load relationships.');
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [pending, setPending] = useState<'save' | 'remove' | null>(null);
   const [error, setError] = useState('');
@@ -71,10 +73,10 @@ export default function FamilyMemberEditor({ familyId, member, memberId, canChan
         <label className="text-sm font-semibold text-primary">
           Relationship
           <select className={fieldClass} value={linkType} onChange={event => setLinkType(event.target.value)}>
-            {!FAMILY_LINK_TYPE_OPTIONS.includes(member.linkType) && (
+            {!(linkTypes.data ?? []).some(type => type.code === member.linkType) && (
               <option value={member.linkType}>{member.linkType || 'Unspecified'}</option>
             )}
-            {FAMILY_LINK_TYPE_OPTIONS.map(type => <option key={type} value={type}>{type}</option>)}
+            {(linkTypes.data ?? []).map(type => <option key={type.code} value={type.code}>{type.label}</option>)}
           </select>
         </label>
         <label className="text-sm font-semibold text-primary">

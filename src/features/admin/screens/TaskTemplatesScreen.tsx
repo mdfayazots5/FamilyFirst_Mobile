@@ -9,7 +9,7 @@ import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
-import { PILLAR_TAG_OPTIONS } from '../../tasks/repositories/TaskRepository';
+import { TaskRepository, type PillarTag } from '../../tasks/repositories/TaskRepository';
 import { AdminRepository, type TaskTemplate } from '../repositories/AdminRepository';
 import { toLocalIsoDate } from '../../../core/utils/format';
 
@@ -101,6 +101,8 @@ export default function TaskTemplatesScreen() {
 
 function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated: (template: TaskTemplate) => void }) {
   const [isRecurring, setIsRecurring] = useState(true);
+  // Focus areas come from the live PillarTag lookup (FF-078).
+  const pillars = useApiResource(TaskRepository.getPillarTags, [], 'Could not load focus areas.');
   const [recurringDays, setRecurringDays] = useState(() => weekdays.map((_, index) => index + 1));
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
@@ -130,7 +132,7 @@ function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated
         timeBlock: timeBlocks.find(block => String(block.value) === value('timeBlock'))?.value ?? 1,
         durationMinutes: Number(value('duration')),
         coinValue: Number(value('coins')),
-        pillarTag: PILLAR_TAG_OPTIONS.find(tag => tag === value('pillar')),
+        pillarTag: (value('pillar') || undefined) as PillarTag | undefined,
         isPhotoRequired: fields.has('photo'),
         isRecurring,
         recurringDays: isRecurring ? [...recurringDays].sort((a, b) => a - b) : [],
@@ -181,7 +183,7 @@ function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated
             Pillar
             <select name="pillar" className={inputClass}>
               <option value="">None</option>
-              {PILLAR_TAG_OPTIONS.map(tag => <option key={tag} value={tag}>{tag === 'ScreenControl' ? 'Screen control' : tag}</option>)}
+              {(pillars.data ?? []).map(tag => <option key={tag.code} value={tag.code}>{tag.label}</option>)}
             </select>
           </label>
           <label className="text-sm font-semibold text-primary">

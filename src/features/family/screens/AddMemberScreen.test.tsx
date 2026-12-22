@@ -24,8 +24,17 @@ it('serializes the selected Elder role and a local phone number in the invite re
     { id: 'teacher', name: 'Teacher', code: 'TE' },
     { id: 'elder', name: 'Elder', code: 'EL' },
   ];
+  const linkTypes = [
+    { id: 'l1', name: 'Mother', code: 'Mother' },
+    { id: 'l2', name: 'Grandmother', code: 'Grandmother' },
+  ];
   const adapter = vi.fn<AxiosAdapter>(async (config) => ({
-    data: { data: config.url === '/GetMasters' ? { items: roles } : { role: 6 } },
+    data: {
+      data: config.url !== '/GetMasters'
+        ? { role: 6 }
+        // Relationships come from the live FamilyLinkType lookup (FF-075).
+        : { items: JSON.parse(String(config.data)).masterDataCode === 'FamilyLinkType' ? linkTypes : roles },
+    },
     status: 200,
     statusText: 'OK',
     headers: {},

@@ -4,7 +4,6 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import { FamilyRepository } from '../../family/repositories/FamilyRepository';
 import {
-  PILLAR_TAG_OPTIONS,
   PillarTag,
   TaskItem,
   TaskLookupOption,
@@ -26,6 +25,8 @@ import { classifyApiError } from '../../../core/network/apiError';
 const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const timeBlocks: Array<{ value: TimeBlock; label: string; detail: string }> = [
   { value: 'Morning', label: 'Morning', detail: 'Start the day well' },
+  // FF-166: School was missing, so a School task opened as Morning and could not be created for School.
+  { value: 'School', label: 'School', detail: 'During or straight after school' },
   { value: 'Evening', label: 'Evening', detail: 'After-school routines' },
   { value: 'Night', label: 'Night', detail: 'Wrap up before bed' },
 ];
@@ -108,6 +109,7 @@ const AddTaskScreen: React.FC = () => {
   const [showTemplateSheet, setShowTemplateSheet] = useState(false);
   const [taskTypes, setTaskTypes] = useState<TaskLookupOption[]>([]);
   const [taskStatuses, setTaskStatuses] = useState<TaskLookupOption[]>([]);
+  const [pillarOptions, setPillarOptions] = useState<Array<{ code: PillarTag; label: string }>>([]);
   const [selectedTaskTypeCode, setSelectedTaskTypeCode] = useState('');
   const [selectedTaskStatusCode, setSelectedTaskStatusCode] = useState('');
 
@@ -115,8 +117,10 @@ const AddTaskScreen: React.FC = () => {
     void Promise.all([
       TaskRepository.getTaskTypes(),
       TaskRepository.getTaskStatuses(),
-    ]).then(([types, statuses]) => {
+      TaskRepository.getPillarTags(),
+    ]).then(([types, statuses, pillars]) => {
       setTaskTypes(types);
+      setPillarOptions(pillars);
       setTaskStatuses(statuses);
       setSelectedTaskTypeCode(types[0]?.code ?? '');
       setSelectedTaskStatusCode(statuses[0]?.code ?? '');
@@ -440,16 +444,16 @@ const AddTaskScreen: React.FC = () => {
             <section className="space-y-3">
               <FFSectionHeader icon={<Tag />} title="Focus area" />
               <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-                {PILLAR_TAG_OPTIONS.map((tag) => {
-                  const selected = pillarTag === tag;
+                {pillarOptions.map(({ code, label }) => {
+                  const selected = pillarTag === code;
                   return (
                     <FFButton
-                      key={tag}
+                      key={code}
                       type="button"
                       variant={selected ? 'primary' : 'outline'}
-                      onClick={() => setPillarTag(tag)}
+                      onClick={() => setPillarTag(code)}
                     >
-                      {tag}
+                      {label}
                     </FFButton>
                   );
                 })}

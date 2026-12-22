@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, Users, Calendar, UserCheck } from 'lucide-react';
 import {
-  ADMIN_FAMILY_STATUS_OPTIONS,
   AdminRepository,
   type AdminFamilyFilter,
 } from '../repositories/AdminRepository';
@@ -19,7 +18,9 @@ import { APP_LOCALE } from '../../../core/utils/format';
 const FamilyManagementScreen: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = (searchParams.get('query') ?? '').slice(0, 100);
-  const filterStatus = ADMIN_FAMILY_STATUS_OPTIONS.find(status => status === searchParams.get('status')) ?? 'All';
+  // Statuses come from the live AdminFamilyStatus lookup (FF-083); 'All' is the screen's no-filter choice.
+  const statusOptions = ['All', ...(useApiResource(AdminRepository.getFamilyStatusOptions, [], 'Could not load statuses.').data ?? []).map(option => option.code)];
+  const filterStatus = statusOptions.find(status => status === searchParams.get('status')) ?? 'All';
   const [query, setQuery] = useState(searchQuery.trim());
 
   useEffect(() => {
@@ -53,7 +54,7 @@ const FamilyManagementScreen: React.FC = () => {
 
       {/* Status Filters */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        {ADMIN_FAMILY_STATUS_OPTIONS.map(s => (
+        {statusOptions.map(s => (
           <button
             key={s}
             type="button"

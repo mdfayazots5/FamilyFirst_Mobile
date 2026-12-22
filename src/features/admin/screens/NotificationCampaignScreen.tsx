@@ -2,18 +2,16 @@ import { useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import { Send, MessageSquare } from 'lucide-react';
 import type { ApiResponse } from '../../../core/network/apiTypes';
-import {
-  ADMIN_CAMPAIGN_ROLE_OPTIONS,
-  ADMIN_CAMPAIGN_SCHEDULE_OPTIONS,
-  AdminRepository,
-} from '../repositories/AdminRepository';
+import { AdminRepository } from '../repositories/AdminRepository';
+import { useApiResource } from '../../../core/hooks/useApiResource';
 import FFCard from '../../../shared/components/FFCard';
 import FFButton from '../../../shared/components/FFButton';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { APP_LOCALE } from '../../../core/utils/format';
 
-const emptyCampaign = { title: '', body: '', targetRole: 'All', scheduledFor: 'Immediate' };
+// scheduledFor holds the CampaignSchedule lookup code: minutes from now, '0' = immediately (FF-083).
+const emptyCampaign = { title: '', body: '', targetRole: 'All', scheduledFor: '0' };
 const roleLabels: Record<string, string> = { All: 'All users', Child: 'Children' };
 
 const NotificationCampaignScreen = () => {
@@ -35,12 +33,8 @@ const NotificationCampaignScreen = () => {
       return;
     }
 
-    const now = new Date();
-    const tomorrow = new Date(now);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const scheduledFor = campaign.scheduledFor === 'In 1 Hour'
-      ? new Date(now.getTime() + 3_600_000)
-      : campaign.scheduledFor === 'Tomorrow' ? tomorrow : null;
+    const offsetMinutes = Number(campaign.scheduledFor) || 0;
+    const scheduledFor = offsetMinutes > 0 ? new Date(Date.now() + offsetMinutes * 60_000) : null;
     sending.current = true;
     setIsSending(true);
     try {
@@ -69,7 +63,9 @@ const NotificationCampaignScreen = () => {
     }
   };
 
-  const roles = ADMIN_CAMPAIGN_ROLE_OPTIONS;
+  // Audiences and send times come from the live Role and CampaignSchedule lookups (FF-083).
+  const roles = ['All', ...(useApiResource(AdminRepository.getCampaignRoleOptions, [], 'Could not load audiences.').data ?? [])];
+  const schedules = useApiResource(AdminRepository.getCampaignScheduleOptions, [], 'Could not load send times.').data ?? [];
 
   return (
     <div>
@@ -142,8 +138,8 @@ const NotificationCampaignScreen = () => {
                     value={campaign.scheduledFor}
                     onChange={e => setCampaign({ ...campaign, scheduledFor: e.target.value })}
                   >
-                    {ADMIN_CAMPAIGN_SCHEDULE_OPTIONS.map((option) => (
-                      <option key={option} value={option}>{option}</option>
+                    {schedules.map((option) => (
+                      <option key={option.minutes} value={String(option.minutes)}>{option.label}</option>
                     ))}
                   </select>
                 </div>
@@ -156,7 +152,7 @@ const NotificationCampaignScreen = () => {
               icon={<Send className="w-4 h-4" />}
               isLoading={isSending}
             >
-              {campaign.scheduledFor === 'Immediate' ? 'Send campaign' : 'Schedule campaign'}
+              {Number(campaign.scheduledFor) > 0 ? 'Schedule campaign' : 'Send campaign'}
             </FFButton>
 
             {notice && <p role="status" className="rounded-ff bg-success/10 p-3 text-sm font-semibold text-success">{notice}</p>}

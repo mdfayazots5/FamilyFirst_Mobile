@@ -12,13 +12,14 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import RewardIcon from '../../../shared/components/RewardIcon';
 import { AdminRepository, type RewardCatalogItem } from '../repositories/AdminRepository';
-import { REWARD_CATEGORIES } from '../../parent/repositories/RewardRepository';
+import { useRewardCategories } from '../../parent/hooks/useRewardCategories';
+import { rewardCategoryLabel } from '../../parent/repositories/RewardRepository';
 
-const categories = REWARD_CATEGORIES;
 const fieldClass = 'mt-1 min-h-12 w-full rounded-xl border border-primary/20 bg-white px-3 text-sm text-primary';
 
 export default function RewardCatalogScreen() {
   const catalog = useApiResource(AdminRepository.getRewardCatalog, [], 'Could not load the reward catalog. Please try again.');
+  const categories = useRewardCategories();
   const [editor, setEditor] = useState<{ reward?: RewardCatalogItem } | null>(null);
   const [notice, setNotice] = useState('');
   const openEditor = (reward?: RewardCatalogItem) => {
@@ -57,7 +58,7 @@ export default function RewardCatalogScreen() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h2 className="break-words font-display text-sm font-semibold text-primary">{reward.title}</h2>
-                    <p className="text-xs text-slate-600">{categories[reward.category] ?? reward.category}</p>
+                    <p className="text-xs text-slate-600">{rewardCategoryLabel(reward.category, categories)}</p>
                   </div>
                   <FFButton size="sm" variant="outline" disabled={editor !== null} aria-label={`Edit ${reward.title}`}
                     onClick={() => openEditor(reward)}>Edit</FFButton>
@@ -88,6 +89,7 @@ function RewardForm({ reward, onSaved, onCancel }: {
   onCancel: () => void;
 }) {
   const [isSaving, setIsSaving] = useState(false);
+  const categories = useRewardCategories();
   const [error, setError] = useState('');
   const pending = useRef(false);
 
@@ -150,7 +152,7 @@ function RewardForm({ reward, onSaved, onCancel }: {
                 Category
                 <select name="category" defaultValue="" required className={fieldClass}>
                   <option value="" disabled>Select a category</option>
-                  {Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  {categories.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
                 </select>
               </label>
               <label className="text-sm font-semibold text-primary sm:col-span-2">

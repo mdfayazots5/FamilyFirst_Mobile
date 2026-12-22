@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { CheckCircle, Filter, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import {
-  SAFETY_ALERT_FILTER_OPTIONS,
   SafetyRepository,
   LocationAlert,
 } from '../repositories/SafetyRepository';
@@ -24,12 +23,14 @@ const ALERT_META: Record<string, { label: string; badge: string }> = {
   LocationSharingPaused: { label: 'Sharing Paused', badge: 'text-gray-500 bg-black/5 border-black/10' },
 };
 
-const FILTER_OPTIONS = SAFETY_ALERT_FILTER_OPTIONS;
 
 const LocationAlertHistoryScreen: React.FC = () => {
   const { user } = useAuth();
   const familyId = user?.familyId;
   const [filterType, setFilterType] = useState<string>('All');
+  // Filter chips come from the live SafetyAlertType lookup (FF-087), shown by name, never by code.
+  const alertTypes = useApiResource(SafetyRepository.getAlertTypes, [], 'Could not load alert types.').data ?? [];
+  const filterOptions = [{ code: 'All', label: 'All' }, ...alertTypes];
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -99,15 +100,15 @@ const LocationAlertHistoryScreen: React.FC = () => {
       {/* Filter chips — inside header extension */}
       {showFilters && (
         <div className="mb-3 flex flex-wrap gap-2">
-          {FILTER_OPTIONS.map(opt => (
+          {filterOptions.map(opt => (
             <button
-              key={opt}
-              onClick={() => handleFilterChange(opt)}
+              key={opt.code}
+              onClick={() => handleFilterChange(opt.code)}
               className={`min-h-10 px-4 rounded-full font-body text-sm font-semibold transition-colors ${
-                filterType === opt ? 'bg-primary text-white' : 'border border-black/10 bg-white text-slate-600'
+                filterType === opt.code ? 'bg-primary text-white' : 'border border-black/10 bg-white text-slate-600'
               }`}
             >
-              {opt}
+              {opt.label}
             </button>
           ))}
         </div>

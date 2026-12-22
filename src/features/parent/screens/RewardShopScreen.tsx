@@ -15,7 +15,8 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import RewardIcon from '../../../shared/components/RewardIcon';
-import { REWARD_CATEGORIES, Redemption, Reward, RewardRepository, rewardCategoryLabel } from '../repositories/RewardRepository';
+import { Redemption, Reward, RewardRepository, rewardCategoryLabel } from '../repositories/RewardRepository';
+import { useRewardCategories } from '../hooks/useRewardCategories';
 import type { ApiResponse } from '../../../core/network/apiTypes';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
@@ -73,6 +74,7 @@ const RewardShopScreen: React.FC = () => {
   const { user } = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
   const [tab, setTab] = useState<RewardTab>('active');
+  const rewardCategories = useRewardCategories();
   const [isAdding, setIsAdding] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -210,7 +212,7 @@ const RewardShopScreen: React.FC = () => {
                 ) : (
                   <div className={rewardGrid}>
                     {rewardData.rewards.map((reward) => {
-                      const category = rewardCategoryLabel(reward.category);
+                      const category = rewardCategoryLabel(reward.category, rewardCategories);
                       return (
                         <FFCard key={reward.id} className="shadow-card flex min-w-0 flex-col p-4">
                           <div className="flex items-start justify-between gap-3">
@@ -303,6 +305,7 @@ function CustomRewardForm({ familyId, onSaved, onCancel }: {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
   const pending = useRef(false);
+  const categories = useRewardCategories();
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -361,7 +364,7 @@ function CustomRewardForm({ familyId, onSaved, onCancel }: {
             Category
             <select name="category" defaultValue="" required className={fieldClass}>
               <option value="" disabled>Select a category</option>
-              {Object.entries(REWARD_CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              {categories.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
             </select>
           </label>
           <label className="font-body text-sm font-semibold text-primary sm:col-span-2">

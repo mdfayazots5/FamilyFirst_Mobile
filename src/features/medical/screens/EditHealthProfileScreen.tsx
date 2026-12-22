@@ -4,9 +4,6 @@ import { Plus, Trash2, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { FamilyRepository, familyMemberIdOf, type FamilyMember } from '../../family/repositories/FamilyRepository';
 import {
-  ALLERGY_CATEGORY_OPTIONS,
-  BLOOD_GROUP_OPTIONS,
-  CHRONIC_CONDITION_OPTIONS,
   MedicalRepository,
   AllergyEntry,
 } from '../repositories/MedicalRepository';
@@ -15,6 +12,7 @@ import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFShimmer from '../../../shared/components/FFShimmer';
+import { useApiResource } from '../../../core/hooks/useApiResource';
 import { INDIA_COUNTRY_CODE, INDIAN_MOBILE_ERROR, INDIAN_MOBILE_LENGTH, isValidIndianMobile, toIndianE164, toIndianMobileDigits } from '../../../core/utils/indianPhone';
 
 const inputClass = "w-full h-12 px-3 bg-bg-cream rounded-xl border border-black/5 font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20";
@@ -43,7 +41,11 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
   const [bloodGroup, setBloodGroup] = useState('');
   const [allergies, setAllergies] = useState<AllergyEntry[]>([]);
   const [newAllergyText, setNewAllergyText] = useState('');
-  const [newAllergyCategory, setNewAllergyCategory] = useState<(typeof ALLERGY_CATEGORY_OPTIONS)[number]>('Food');
+  const [newAllergyCategory, setNewAllergyCategory] = useState('Food');
+  // Choices come from the live BloodGroup, AllergyCategory and ChronicCondition lookups (FF-086).
+  const bloodGroups = useApiResource(MedicalRepository.getBloodGroups, [], 'Could not load blood groups.').data ?? [];
+  const allergyCategories = useApiResource(MedicalRepository.getAllergyCategories, [], 'Could not load allergy types.').data ?? [];
+  const conditionOptions = useApiResource(MedicalRepository.getChronicConditions, [], 'Could not load conditions.').data ?? [];
   const [chronicConditions, setChronicConditions] = useState<string[]>([]);
   const [doctorName, setDoctorName] = useState('');
   const [doctorPhone, setDoctorPhone] = useState('');
@@ -175,7 +177,7 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
             Blood Group *
           </label>
           <div className="grid grid-cols-4 gap-2">
-            {BLOOD_GROUP_OPTIONS.map(bg => (
+            {bloodGroups.map(({ code: bg }) => (
               <button
                 key={bg}
                 onClick={() => setBloodGroup(bg)}
@@ -220,10 +222,10 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
             />
             <select
               value={newAllergyCategory}
-              onChange={e => setNewAllergyCategory(e.target.value as (typeof ALLERGY_CATEGORY_OPTIONS)[number])}
+              onChange={e => setNewAllergyCategory(e.target.value)}
               className="px-2 py-2.5 bg-white rounded-xl border border-black/5 font-body text-xs focus:outline-none"
             >
-              {ALLERGY_CATEGORY_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
+              {allergyCategories.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
             </select>
             <button
               onClick={addAllergy}
@@ -241,7 +243,7 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
             Chronic Conditions
           </label>
           <div className="flex flex-wrap gap-2">
-            {CHRONIC_CONDITION_OPTIONS.map(c => (
+            {conditionOptions.map(({ code: c }) => (
               <button
                 key={c}
                 onClick={() => toggleCondition(c)}

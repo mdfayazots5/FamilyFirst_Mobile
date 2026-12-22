@@ -14,8 +14,6 @@ import { useAuth } from '../../../core/auth/AuthContext';
 import {
   CalendarEvent,
   CalendarRepository,
-  CALENDAR_REMINDER_OPTIONS,
-  CALENDAR_VISIBILITY_OPTIONS,
   EventTypeOption,
 } from '../repositories/CalendarRepository';
 import FFButton from '../../../shared/components/FFButton';
@@ -25,6 +23,7 @@ import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
+import { useApiResource } from '../../../core/hooks/useApiResource';
 import { localInputToUtcIso } from '../../../core/utils/format';
 
 type BootstrapState =
@@ -91,6 +90,9 @@ const CreateEventScreen: React.FC = () => {
   });
   const [reloadToken, reloadBootstrap] = useReducer((value: number) => value + 1, 0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Audiences and reminder times come from the live CalendarVisibility / CalendarReminder lookups (FF-081).
+  const visibilityOptions = useApiResource(CalendarRepository.getVisibilityOptions, [], 'Could not load audiences.').data ?? [];
+  const reminderOptions = useApiResource(CalendarRepository.getReminderOptions, [], 'Could not load reminder times.').data ?? [];
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState<Partial<CalendarEvent>>(buildDefaultFormState);
 
@@ -388,14 +390,14 @@ const CreateEventScreen: React.FC = () => {
                   visibility selection per event.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {CALENDAR_VISIBILITY_OPTIONS.map((option) => (
+                  {visibilityOptions.map(({ code, label }) => (
                     <FFButton
-                      key={option}
+                      key={code}
                       type="button"
-                      variant={selectedVisibility === option ? 'accent' : 'outline'}
-                      onClick={() => updateFormField('visibilityScope', [option])}
+                      variant={selectedVisibility === code ? 'accent' : 'outline'}
+                      onClick={() => updateFormField('visibilityScope', [code])}
                     >
-                      {option}
+                      {label}
                     </FFButton>
                   ))}
                 </div>
@@ -406,17 +408,17 @@ const CreateEventScreen: React.FC = () => {
               <FFSectionHeader icon={<Bell />} title="Reminders" />
               <FFCard className="space-y-3 p-4 shadow-card">
                 <div className="grid gap-3 sm:grid-cols-3">
-                  {CALENDAR_REMINDER_OPTIONS.map((option) => {
-                    const selected = formData.reminders?.includes(option) ?? false;
+                  {reminderOptions.map(({ value, label }) => {
+                    const selected = formData.reminders?.includes(value) ?? false;
 
                     return (
                       <FFButton
-                        key={option}
+                        key={value}
                         type="button"
                         variant={selected ? 'primary' : 'outline'}
-                        onClick={() => handleReminderToggle(option)}
+                        onClick={() => handleReminderToggle(value)}
                       >
-                        {option}
+                        {label}
                       </FFButton>
                     );
                   })}

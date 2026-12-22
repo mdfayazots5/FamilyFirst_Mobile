@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useEffect, useReducer, useState } from 'react';
 import { CheckCircle2, UserPlus, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -9,7 +9,6 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import {
-  FAMILY_LINK_TYPE_OPTIONS,
   type FamilyInviteRoleOption,
   FamilyRepository,
 } from '../repositories/FamilyRepository';
@@ -73,14 +72,17 @@ const AddMemberScreen: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
+  // Relationships come from the live FamilyLinkType lookup (FF-075), not a list in the app.
+  const [linkTypes, setLinkTypes] = useState<Array<{ code: string; label: string }>>([]);
 
   const loadRoleOptions = async () => {
     dispatch({ type: 'SET_OPTIONS_LOADING', isOptionsLoading: true });
     dispatch({ type: 'SET_ERROR', error: null });
 
     try {
-      const roleOptions = await FamilyRepository.getRoleOptions();
+      const [roleOptions, relationshipOptions] = await Promise.all([FamilyRepository.getRoleOptions(), FamilyRepository.getLinkTypes()]);
       dispatch({ type: 'SET_ROLE_OPTIONS', roleOptions });
+      setLinkTypes(relationshipOptions);
     } catch (caughtError: unknown) {
       const message =
         caughtError instanceof Error ? caughtError.message : 'We could not load the role list.';
@@ -255,9 +257,9 @@ const AddMemberScreen: React.FC = () => {
                       onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'linkType', value: event.target.value })}
                       className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-primary outline-none transition focus:border-accent"
                     >
-                      {FAMILY_LINK_TYPE_OPTIONS.map((linkType) => (
-                        <option key={linkType} value={linkType}>
-                          {linkType}
+                      {linkTypes.map((linkType) => (
+                        <option key={linkType.code} value={linkType.code}>
+                          {linkType.label}
                         </option>
                       ))}
                     </select>

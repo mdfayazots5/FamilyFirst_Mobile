@@ -1,3 +1,4 @@
+import { getMasters } from '../../../core/repositories/MasterDataRepository';
 import apiClient from '../../../core/network/apiClient';
 import { MasterApiReference, resolvePath } from '../../../core/api/MasterApiReference';
 import type { ApiResponse } from '../../../core/network/apiTypes';
@@ -106,13 +107,8 @@ export interface AdminContentItem {
   status: 'active' | 'draft';
 }
 
-// [VERIFY - candidate master data]
-export const ADMIN_FAMILY_STATUS_OPTIONS = ['All', 'Active', 'Flagged'] as const;
-export type AdminFamilyFilter = typeof ADMIN_FAMILY_STATUS_OPTIONS[number];
-// [VERIFY - candidate master data]
-export const ADMIN_CAMPAIGN_ROLE_OPTIONS: readonly string[] = ['All', 'Parent', 'Child', 'Teacher', 'Elder'];
-// [VERIFY - candidate master data]
-export const ADMIN_CAMPAIGN_SCHEDULE_OPTIONS: readonly string[] = ['Immediate', 'In 1 Hour', 'Tomorrow'];
+/** 'All' is the screen's "no filter" choice; the statuses themselves come from the AdminFamilyStatus lookup (FF-083). */
+export type AdminFamilyFilter = 'All' | string;
 
 interface RewardCatalogDto {
   RewardId?: string;
@@ -195,6 +191,18 @@ const mapRewardCatalogDto = (reward: RewardCatalogDto): RewardCatalogItem => ({
 });
 
 export const AdminRepository = {
+  /** Family status filter values from GetMasters 'AdminFamilyStatus' (live, FF-083): Active, Flagged. */
+  getFamilyStatusOptions: async (): Promise<Array<{ code: string; label: string }>> =>
+    (await getMasters('AdminFamilyStatus')).map((item) => ({ code: item.code, label: item.name })),
+
+  /** Campaign audiences: every role except SuperAdmin, from GetMasters 'Role' (FF-083). */
+  getCampaignRoleOptions: async (): Promise<string[]> =>
+    (await getMasters('Role')).map((item) => item.name).filter((name) => name !== 'SuperAdmin'),
+
+  /** Campaign send times from GetMasters 'CampaignSchedule' (live, FF-083): code = minutes from now (0 = immediately). */
+  getCampaignScheduleOptions: async (): Promise<Array<{ minutes: number; label: string }>> =>
+    (await getMasters('CampaignSchedule')).map((item) => ({ minutes: Number(item.code), label: item.name })),
+
   getDashboardStats: async (): Promise<AdminDashboardStats> => {
     const response = await apiClient.get<ApiResponse<AdminDashboardDto>>(MasterApiReference.Admin.Dashboard);
     const dto = requireApiData(response.data, 'AdminRepository.getDashboardStats');
@@ -228,7 +236,7 @@ export const AdminRepository = {
   },
 
   getFamilies: async (
-    params: { query?: string; status?: Exclude<AdminFamilyFilter, 'All'>; page: number },
+    params: { query?: string; status?: string; page: number },
     signal?: AbortSignal,
   ) => {
     const response = await apiClient.get<ApiResponse<AdminFamilyPage>>(MasterApiReference.Admin.Families, { params, signal });

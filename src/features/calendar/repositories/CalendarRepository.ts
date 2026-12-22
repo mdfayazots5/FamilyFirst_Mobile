@@ -12,18 +12,6 @@ export type EventType =
   | 'Exam' 
   | 'FamilyTravel';
 
-// [VERIFY - candidate master data]
-export const CALENDAR_VISIBILITY_OPTIONS: readonly string[] = ['Family', 'Parent', 'Child', 'Elder'];
-// [VERIFY - candidate master data]
-export const CALENDAR_REMINDER_OPTIONS: readonly string[] = [
-  '5min',
-  '15min',
-  '30min',
-  '1hr',
-  '2hr',
-  '1day',
-  '3days',
-];
 
 export interface CalendarEvent {
   id: string;
@@ -200,6 +188,17 @@ const buildReminderRequests = (reminders: string[]) => {
 };
 
 export const CalendarRepository = {
+  /** Event audiences from GetMasters 'CalendarVisibility' (live, FF-081); codes equal CalendarService visibility scopes. */
+  getVisibilityOptions: async (): Promise<Array<{ code: string; label: string }>> =>
+    (await getMasters('CalendarVisibility')).map((item) => ({ code: item.code, label: item.name })),
+
+  /** Reminder times from GetMasters 'CalendarReminder' (live, FF-081): code = minutes; value = the form's reminder key. */
+  getReminderOptions: async (): Promise<Array<{ value: string; label: string }>> =>
+    (await getMasters('CalendarReminder')).map((item) => ({
+      value: REMINDER_MINUTES_TO_LABEL[Number(item.code)] ?? `${item.code}min`,
+      label: item.name,
+    })),
+
   getEvents: async (familyId: string, fromDate: string, toDate: string): Promise<CalendarEvent[]> => {
     const response = await apiClient.get<ApiResponse<EventDto[]>>(
       resolvePath(MasterApiReference.Calendar.Events, { familyId }),

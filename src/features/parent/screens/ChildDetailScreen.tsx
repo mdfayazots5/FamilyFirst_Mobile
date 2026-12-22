@@ -130,10 +130,13 @@ const ChildDetailScreen: React.FC = () => {
       task.category.toLowerCase() ===
         (payload?.taskTypes.find((item) => item.id === selectedTaskType)?.label ?? '').toLowerCase();
 
-    const matchesStatus =
-      selectedTaskStatus === 'All' ||
-      task.status.toLowerCase() ===
-        (payload?.taskStatuses.find((item) => item.id === selectedTaskStatus)?.code ?? '').toLowerCase();
+    // TaskStatus lookup codes (FF-165: PENDING, INPROGRESS, SUBMITTEDFORREVIEW, APPROVED, FLAGGED, MISSED) mapped onto
+    // the task row's status words; the raw comparison only ever matched "pending".
+    const statusCode = (payload?.taskStatuses.find((item) => item.id === selectedTaskStatus)?.code ?? '').toUpperCase();
+    const codeToRowStatus: Record<string, string> = {
+      PENDING: 'pending', INPROGRESS: 'pending', SUBMITTEDFORREVIEW: 'pending', APPROVED: 'done', FLAGGED: 'flagged', MISSED: 'missed',
+    };
+    const matchesStatus = selectedTaskStatus === 'All' || task.status === (codeToRowStatus[statusCode] ?? statusCode.toLowerCase());
 
     return matchesType && matchesStatus;
   });
