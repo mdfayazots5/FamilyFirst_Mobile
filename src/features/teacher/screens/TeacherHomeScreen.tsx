@@ -8,6 +8,8 @@ import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import FFGreeting from '../../../shared/components/FFGreeting';
+import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
 import { APP_LOCALE } from '../../../core/utils/format';
@@ -35,12 +37,6 @@ const sessionReducer = (state: SessionState, action: SessionAction): SessionStat
   }
 };
 
-const formatDate = (value: Date) =>
-  value.toLocaleDateString(APP_LOCALE, {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  });
 
 const formatSessionDate = (value: string) => {
   const parsed = new Date(value);
@@ -95,7 +91,7 @@ const TeacherHomeScreen: React.FC = () => {
   const studentCount = sessionState.data.reduce((total, session) => total + session.studentCount, 0);
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         variant="home"
         roleLabel="Teacher"
@@ -111,55 +107,28 @@ const TeacherHomeScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-4 p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">
-                My Sessions
-              </p>
-              <h1 className="mt-1 text-xl font-display font-bold text-white sm:text-2xl">
-                Ready for today’s classes
-              </h1>
-              <p className="mt-2 text-sm text-white/80">{formatDate(new Date())}</p>
-            </div>
-            <div className="rounded-full bg-white/10 px-3 py-2 text-right">
-              <p className="font-numbers text-2xl text-white">{pendingSessions.length}</p>
-              <p className="text-[10px] font-body font-semibold uppercase tracking-wider text-white/70">
-                Pending
-              </p>
-            </div>
-          </div>
+      <main className="page-enter flex w-full flex-col gap-4">
+        <FFGreeting
+          name={user?.name}
+          hint={pendingSessions.length > 0 ? `${pendingSessions.length} session${pendingSessions.length === 1 ? '' : 's'} to submit` : 'All sessions submitted'}
+        />
+        <FFButton
+          className="w-full"
+          icon={<CheckCircle2 className="h-4 w-4" />}
+          onClick={() =>
+            activeSession
+              ? navigate(`/teacher/attendance/${activeSession.id}`)
+              : navigate('/teacher/create-session')
+          }
+        >
+          {activeSession ? 'Mark attendance' : 'Create session'}
+        </FFButton>
 
-          <FFButton
-            className="w-full"
-            icon={<CheckCircle2 className="h-4 w-4" />}
-            onClick={() =>
-              activeSession
-                ? navigate(`/teacher/attendance/${activeSession.id}`)
-                : navigate('/teacher/create-session')
-            }
-          >
-            {activeSession ? 'Mark Attendance' : 'Create Session'}
-          </FFButton>
-        </FFCard>
-
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
-          <FFCard className="p-4">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-ff-sm bg-primary/10 text-primary">
-              <Clock className="h-5 w-5" />
-            </div>
-            <p className="font-numbers text-2xl text-primary">{pendingSessions.length}</p>
-            <p className="mt-1 text-xs font-body text-gray-500">Sessions to submit</p>
-          </FFCard>
-          <FFCard className="p-4">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-ff-sm bg-accent/10 text-accent">
-              <Users className="h-5 w-5" />
-            </div>
-            <p className="font-numbers text-2xl text-primary">{studentCount}</p>
-            <p className="mt-1 text-xs font-body text-gray-500">Students today</p>
-          </FFCard>
-        </div>
+        {/* FF-126: compact numbers instead of a large hero card. */}
+        <FFStatRow>
+          <FFStatTile icon={<Clock />} value={pendingSessions.length} label="To submit" tone={pendingSessions.length > 0 ? 'accent' : 'default'} />
+          <FFStatTile icon={<Users />} value={studentCount} label="Students today" />
+        </FFStatRow>
 
         {activeSession ? (
           <FFCard variant="accent" className="space-y-3 p-4">
@@ -253,7 +222,7 @@ const TeacherHomeScreen: React.FC = () => {
                     </div>
                     <div className="flex flex-col items-end gap-2">
                       <span
-                        className={`rounded-full px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider ${
+                        className={`rounded-full px-3 py-1 text-xs font-body font-bold uppercase tracking-wider ${
                           session.isSubmitted
                             ? 'bg-success/10 text-success'
                             : 'bg-accent/10 text-accent'
@@ -309,7 +278,7 @@ const TeacherHomeScreen: React.FC = () => {
                         Submitted {session.submittedAt ? new Date(session.submittedAt).toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit' }) : 'today'}
                       </p>
                     </div>
-                    <span className="rounded-full bg-success/10 px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider text-success">
+                    <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-success">
                       Complete
                     </span>
                   </div>

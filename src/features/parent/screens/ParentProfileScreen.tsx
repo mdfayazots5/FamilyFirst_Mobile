@@ -27,7 +27,7 @@ const ParentProfileScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         title="Parent profile"
         subtitle="Account and family overview"
@@ -45,13 +45,13 @@ const ParentProfileScreen: React.FC = () => {
         }
       />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 pb-24">
-        <FFCard className="shadow-card p-6">
-          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+      <main className="flex w-full flex-col gap-4">
+        <FFCard className="shadow-card p-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-4">
               <FFAvatar name={user?.name ?? 'Parent'} size="xl" />
               <div>
-                <h1 className="font-display text-3xl font-bold text-primary">{user?.name ?? 'Parent'}</h1>
+                <h1 className="font-display text-xl font-bold text-primary">{user?.name ?? 'Parent'}</h1>
                 <p className="mt-1 font-body text-sm text-slate-500">
                   {user?.phoneNumber ?? 'Phone number not available'}
                 </p>
@@ -84,7 +84,7 @@ const ParentProfileScreen: React.FC = () => {
             <FFCard
               hoverable
               onClick={() => navigate('/parent/members')}
-              className="shadow-card p-5"
+              className="shadow-card p-4"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -100,7 +100,7 @@ const ParentProfileScreen: React.FC = () => {
             <FFCard
               hoverable
               onClick={() => navigate('/parent/settings')}
-              className="shadow-card p-5"
+              className="shadow-card p-4"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>

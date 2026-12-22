@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
-import { BookOpen, CheckCircle2, Filter, MessageSquare, RefreshCw, Sparkles, Target } from 'lucide-react';
+import { BookOpen, CheckCircle2, Filter, MessageSquare, Sparkles, Target } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import FFAvatar from '../../../shared/components/FFAvatar';
@@ -18,6 +18,7 @@ import {
 } from '../repositories/ChildRepository';
 import type { Feedback } from '../../teacher/repositories/FeedbackRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE } from '../../../core/utils/format';
 
 type TabKey = 'tasks' | 'feedback';
@@ -114,6 +115,9 @@ const ChildDetailScreen: React.FC = () => {
     }
   }, [familyId, childId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadScreen);
+
   useEffect(() => {
     void loadScreen();
   }, [loadScreen]);
@@ -163,28 +167,17 @@ const ChildDetailScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         title={payload?.child.name ?? 'Child details'}
         subtitle="Parent progress view"
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadScreen()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 pb-24">
+      <main className="flex w-full flex-col gap-4">
         {state.status === 'loading' && !payload ? (
           <div className="space-y-4">
-            <FFCard className="shadow-card p-5">
+            <FFCard className="shadow-card p-4">
               <div className="flex items-center gap-4">
                 <FFShimmer width={72} height={72} borderRadius="9999px" />
                 <div className="flex-1 space-y-3">
@@ -193,9 +186,9 @@ const ChildDetailScreen: React.FC = () => {
                 </div>
               </div>
             </FFCard>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-3 gap-2">
               {Array.from({ length: 3 }).map((_, index) => (
-                <FFCard key={index} className="shadow-card p-5">
+                <FFCard key={index} className="shadow-card p-4">
                   <FFShimmer height={18} width="55%" />
                   <FFShimmer className="mt-4" height={34} width="35%" />
                 </FFCard>
@@ -216,12 +209,12 @@ const ChildDetailScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
-            <FFCard className="shadow-card p-5">
-              <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <FFCard className="shadow-card p-4">
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-center gap-4">
                   <FFAvatar name={payload.child.name} size="xl" />
                   <div>
-                    <h1 className="font-display text-2xl font-bold text-primary">{payload.child.name}</h1>
+                    <h1 className="font-display text-xl font-bold text-primary">{payload.child.name}</h1>
                     <p className="mt-1 font-body text-sm text-slate-500">
                       Daily score {payload.child.todayScore} with a {payload.child.streak}-day streak.
                     </p>

@@ -29,7 +29,7 @@ const VaultHomeContent: React.FC = () => {
   const expiringByCategory = (cat: number) => expiringDocuments.filter(d => d.category === cat).length;
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Document Vault"
         subtitle={user?.familyId ? "Your family's secure document store" : ''}
@@ -45,7 +45,7 @@ const VaultHomeContent: React.FC = () => {
         }
       />
 
-      <main className="px-4 pt-4 space-y-5 pb-24 page-enter">
+      <main className="space-y-4 page-enter">
         {/* Emergency folder shortcut */}
         <motion.button
           initial={{ opacity: 0, y: 8 }}

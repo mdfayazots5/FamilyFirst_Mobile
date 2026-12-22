@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
+import FFPageHeader from '../../../shared/components/FFPageHeader';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { VaultRepository } from '../repositories/VaultRepository';
 import type { VaultDocument } from '../repositories/VaultRepository';
@@ -52,36 +53,30 @@ const DocumentSearchScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
-      {/* Search header — embedded search bar stays in-header for UX */}
-      <div className="bg-primary px-4 pt-12 pb-4 sticky top-0 z-40">
+    <div>
+      {/* FF-126: the app header shows the title and back; the search field sits at the top of the page. */}
+      <FFPageHeader title="Search documents" />
+      <div className="sticky top-[var(--app-header-height)] z-30 -mx-4 bg-bg-cream px-4 pb-3 pt-1">
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate(-1)}
-            className="w-9 h-9 bg-white/10 rounded-xl flex items-center justify-center flex-shrink-0"
-            aria-label="Go back"
-          >
-            <ArrowLeft className="w-5 h-5 text-white" />
-          </button>
-          <div className="flex-1 flex items-center gap-2 bg-white/15 rounded-xl px-3 py-2.5">
-            <Search className="w-4 h-4 text-white/70 flex-shrink-0" />
+          <div className="flex min-h-12 flex-1 items-center gap-2 rounded-ff border border-black/10 bg-white px-3">
+            <Search className="w-4 h-4 text-slate-500 flex-shrink-0" />
             <input
               autoFocus
               value={query}
               onChange={e => handleQueryChange(e.target.value)}
               placeholder="Search documents, members, tags…"
-              className="flex-1 bg-transparent font-body text-white placeholder-white/60 text-sm focus:outline-none"
+              className="flex-1 bg-transparent font-body text-base text-primary placeholder-slate-400 focus:outline-none"
             />
             {query.length > 0 && (
               <button onClick={() => handleQueryChange('')} aria-label="Clear search">
-                <X className="w-4 h-4 text-white/70" />
+                <X className="w-4 h-4 text-slate-500" />
               </button>
             )}
           </div>
         </div>
       </div>
 
-      <main className="px-4 pt-3 pb-24 space-y-4">
+      <main className="space-y-4">
         {/* Filters */}
         <div className="flex gap-2">
           {EXPIRY_FILTERS.map(f => (
@@ -105,7 +100,7 @@ const DocumentSearchScreen: React.FC = () => {
             {[...Array(4)].map((_, i) => <FFShimmer key={i} className="h-16 rounded-ff" />)}
           </div>
         ) : !hasSearched ? (
-          <div className="text-center py-12">
+          <div className="text-center py-8">
             <p className="font-body text-sm text-gray-400">Start typing to search your documents</p>
           </div>
         ) : results.length === 0 ? (

@@ -249,7 +249,7 @@ const AddTaskScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title={taskId ? 'Edit task' : 'Add task'}
         subtitle="Build a clear routine for one child"
@@ -268,20 +268,7 @@ const AddTaskScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-4 p-5 sm:p-6">
-          <div className="min-w-0">
-            <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">
-              Task setup
-            </p>
-            <h1 className="mt-1 text-xl font-display font-bold text-white sm:text-2xl">
-              {taskId ? 'Update a family routine' : 'Create a new family routine'}
-            </h1>
-            <p className="mt-2 text-sm text-white/80">
-              Keep the task simple, specific, and easy for a child to finish without confusion.
-            </p>
-          </div>
-        </FFCard>
+      <main className="page-enter flex w-full flex-col gap-4">
 
         {submitError ? (
           <FFCard variant="warm" className="p-4">
@@ -302,7 +289,7 @@ const AddTaskScreen: React.FC = () => {
         ) : null}
 
         {bootstrapState.status === 'ready' ? (
-          <form onSubmit={handleSave} className="space-y-6">
+          <form onSubmit={handleSave} className="space-y-4">
             <section className="space-y-3">
               <FFSectionHeader icon={<BookOpen />} title="Task details" />
               <FFCard className="space-y-4 p-4">
@@ -408,7 +395,7 @@ const AddTaskScreen: React.FC = () => {
                     <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
                       Coin value
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider text-accent">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-accent">
                       <Coins className="h-3 w-3" />
                       {coinValue} coins
                     </span>
@@ -599,7 +586,7 @@ const AddTaskScreen: React.FC = () => {
                             {template.category} · {template.defaultDuration} min
                           </p>
                         </div>
-                        <span className="text-2xl">{template.icon}</span>
+                        <span className="text-xl">{template.icon}</span>
                       </div>
                     </FFCard>
                   ))}

@@ -49,9 +49,9 @@ const DocumentDetailScreen: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Document" showBack />
-        <div className="px-4 pt-4 space-y-4">
+        <div className="space-y-4">
           <FFShimmer className="h-48 rounded-ff" />
           <FFShimmer className="h-36 rounded-ff" />
           <FFShimmer className="h-24 rounded-ff" />
@@ -62,9 +62,9 @@ const DocumentDetailScreen: React.FC = () => {
 
   if (loadError || !doc) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Document" showBack />
-        <div className="px-4 pt-8">
+        <div>
           <FFErrorState message="Document not found." onRetry={load} />
         </div>
       </div>
@@ -76,7 +76,7 @@ const DocumentDetailScreen: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title={doc.documentName}
         subtitle={doc.categoryName}
@@ -88,13 +88,13 @@ const DocumentDetailScreen: React.FC = () => {
         }
       />
 
-      <main className="px-4 pt-4 pb-24 space-y-4 page-enter">
+      <main className="space-y-4 page-enter">
         {/* Document preview */}
         <FFCard className="overflow-hidden">
           {!doc.fileUrl ? (
             <div className="h-56 flex flex-col items-center justify-center gap-3 bg-black/[0.02]">
               <div className="w-16 h-16 bg-bg-cream rounded-ff flex items-center justify-center">
-                <span className="text-3xl">📄</span>
+                <span className="text-xl">📄</span>
               </div>
               <p className="font-body text-xs text-gray-400">Document preview</p>
             </div>
@@ -168,7 +168,7 @@ const DocumentDetailScreen: React.FC = () => {
               }
             </button>
             {showVersionHistory && (
-              <div className="px-4 pb-4 space-y-2 border-t border-black/5 pt-3">
+              <div className="space-y-2 border-t border-black/5">
                 {doc.versionHistory.map(v => (
                   <div key={v.versionId} className="flex items-center justify-between font-body text-xs">
                     <span className="text-gray-500">Version {v.versionNumber}</span>

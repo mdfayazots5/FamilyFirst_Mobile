@@ -104,7 +104,7 @@ const ModuleVisibilityScreen: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 pb-6">
+    <div className="space-y-4 pb-6">
       <div className="overflow-hidden rounded-ff">
         <FFPageHeader
           title="Module Access"
@@ -157,7 +157,7 @@ const ModuleVisibilityScreen: React.FC = () => {
                 <col />
                 {roles.map(role => <col key={role} className="w-11 min-[400px]:w-13 lg:w-20 xl:w-[15%]" />)}
               </colgroup>
-              <thead className="border-b border-primary/10 bg-primary/[0.04] text-[11px] text-slate-700 sm:text-sm">
+              <thead className="border-b border-primary/10 bg-primary/[0.04] text-xs text-slate-700 sm:text-sm">
                 <tr>
                   <th scope="col" className="px-2 py-3 text-left font-semibold sm:px-5">Module</th>
                   {roles.map(role => <th key={role} scope="col" className="py-3 text-center font-semibold">{roleLabels[role]}</th>)}

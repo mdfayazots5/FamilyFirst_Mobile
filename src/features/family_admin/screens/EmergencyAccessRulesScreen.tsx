@@ -90,7 +90,7 @@ const EmergencyAccessRulesScreen: React.FC = () => {
     : isDirty ? 'Unsaved changes' : 'No unsaved changes';
 
   return (
-    <div className="space-y-5 pb-6">
+    <div className="space-y-4 pb-6">
       <div className="overflow-hidden rounded-ff">
         <FFPageHeader title="Emergency Access" showBack />
       </div>

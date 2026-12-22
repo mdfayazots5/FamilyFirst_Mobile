@@ -4,6 +4,7 @@ import { FinanceProvider, useFinance } from '../providers/FinanceProvider';
 import { FinanceRepository } from '../repositories/FinanceRepository';
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFCard from '../../../shared/components/FFCard';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFErrorState from '../../../shared/components/FFErrorState';
@@ -30,6 +31,7 @@ const FinanceSettingsContent: React.FC = () => {
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => { loadSettings(); }, [loadSettings]);
+  useRefreshOnResume(loadSettings);
 
   const handleInvite = async (memberId: string) => {
     if (!user?.familyId) return;
@@ -60,19 +62,14 @@ const FinanceSettingsContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Finance Settings"
         subtitle="Privacy tiers & consent"
         showBack
-        rightAction={
-          <button onClick={loadSettings} className="p-2 rounded-xl bg-white/10" aria-label="Refresh">
-            <RefreshCw className={`w-4 h-4 text-white ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
-        }
       />
 
-      <div className="px-4 pt-5 pb-24 space-y-4">
+      <div className="space-y-4">
         {actionError && <p role="alert" className="font-body text-sm text-alert">{actionError}</p>}
         {/* Privacy tier legend */}
         <FFCard className="p-4 space-y-3">
@@ -117,15 +114,15 @@ const FinanceSettingsContent: React.FC = () => {
 
         {/* Member consent list */}
         <FFCard className="overflow-hidden">
-          <div className="px-4 pt-4 pb-2">
+          <div>
             <p className="font-display text-sm font-semibold text-primary">Member Consent</p>
           </div>
           {isLoading ? (
-            <div className="px-4 pb-4 space-y-3">
+            <div className="space-y-3">
               {[...Array(3)].map((_, i) => <FFShimmer key={i} className="h-12 rounded-xl" />)}
             </div>
           ) : error ? (
-            <div className="px-4 pb-4">
+            <div>
               <FFErrorState message={error} onRetry={() => void loadSettings()} />
             </div>
           ) : (

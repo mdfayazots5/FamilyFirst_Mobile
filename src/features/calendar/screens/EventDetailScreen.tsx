@@ -152,9 +152,9 @@ const EventDetailScreen: React.FC = () => {
 
   if (state.status === 'loading' && !state.event) {
     return (
-      <div className="min-h-screen bg-bg-cream pb-24">
+      <div>
         <FFPageHeader title="Event Details" subtitle="Loading plan" showBack />
-        <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+        <main className="page-enter flex w-full flex-col gap-4">
           <FFCardSkeleton />
           <FFCardSkeleton />
           <FFCardSkeleton />
@@ -165,9 +165,9 @@ const EventDetailScreen: React.FC = () => {
 
   if (state.status === 'error' && !state.event) {
     return (
-      <div className="min-h-screen bg-bg-cream pb-24">
+      <div>
         <FFPageHeader title="Event Details" subtitle="Shared family plan" showBack />
-        <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+        <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
           <FFErrorState message={state.error} onRetry={() => reloadDetail()} />
         </main>
       </div>
@@ -178,9 +178,9 @@ const EventDetailScreen: React.FC = () => {
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-bg-cream pb-24">
+      <div>
         <FFPageHeader title="Event Details" subtitle="Shared family plan" showBack />
-        <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+        <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
           <FFEmptyState
             title="Event not found"
             message="This calendar item is no longer available."
@@ -194,7 +194,7 @@ const EventDetailScreen: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Event Details"
         subtitle="Shared family plan"
@@ -213,10 +213,10 @@ const EventDetailScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-4 p-5 sm:p-6">
+      <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+        <FFCard variant="primary" className="space-y-4 p-4 sm:p-6">
           <div className="space-y-3">
-            <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[10px] font-body font-bold tracking-wider text-white">
+            <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-body font-bold tracking-wider text-white">
               {formatEventTypeLabel(event.type)}
             </span>
             <h1 className="text-xl font-display font-bold text-white sm:text-2xl">{event.title}</h1>
@@ -268,7 +268,7 @@ const EventDetailScreen: React.FC = () => {
                 {event.visibilityScope.map((role) => (
                   <span
                     key={role}
-                    className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[10px] font-body font-bold tracking-wider text-primary"
+                    className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-body font-bold tracking-wider text-primary"
                   >
                     {role}
                   </span>
@@ -283,7 +283,7 @@ const EventDetailScreen: React.FC = () => {
                   event.reminders.map((reminder) => (
                     <span
                       key={reminder}
-                      className="rounded-full border border-accent/20 bg-accent/10 px-2.5 py-1 text-[10px] font-body font-bold tracking-wider text-accent"
+                      className="rounded-full border border-accent/20 bg-accent/10 px-2.5 py-1 text-xs font-body font-bold tracking-wider text-accent"
                     >
                       {formatReminderLabel(reminder)}
                     </span>

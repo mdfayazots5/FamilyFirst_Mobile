@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock,
   ImagePlus,
-  RefreshCw,
   Send,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -19,6 +18,7 @@ import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { TaskCompletion, TaskCompletionRepository } from '../repositories/TaskCompletionRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { toLocalIsoDate } from '../../../core/utils/format';
 
 type TaskDetailState =
@@ -91,6 +91,9 @@ const TaskDetailScreen: React.FC = () => {
     }
   }, [familyId, childProfileId, completionId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadTask);
+
   useEffect(() => {
     void loadTask();
   }, [loadTask]);
@@ -149,27 +152,16 @@ const TaskDetailScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         title={task?.taskName ?? 'Task detail'}
         subtitle="Finish your task and send proof"
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadTask()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 pb-24">
+      <main className="flex w-full flex-col gap-4">
         {state.status === 'loading' && !task ? (
-          <FFCard className="shadow-card p-5">
+          <FFCard className="shadow-card p-4">
             <FFShimmer width="45%" height={18} />
             <FFShimmer className="mt-4" width="100%" height={14} />
             <FFShimmer className="mt-2" width="70%" height={14} />
@@ -188,26 +180,26 @@ const TaskDetailScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
-            <FFCard variant="primary" className="shadow-card p-5 text-white">
-              <div className="grid gap-4 md:grid-cols-3">
+            <FFCard variant="primary" className="shadow-card p-4 text-white">
+              <div className="grid grid-cols-3 gap-2">
                 <div>
                   <p className="font-body text-xs uppercase tracking-wider text-white/70">Time block</p>
-                  <p className="mt-2 font-display text-2xl font-bold">{task.timeBlock}</p>
+                  <p className="mt-2 font-display text-xl font-bold">{task.timeBlock}</p>
                 </div>
                 <div>
                   <p className="font-body text-xs uppercase tracking-wider text-white/70">Reward</p>
-                  <p className="mt-2 font-display text-2xl font-bold">{task.coinValue} coins</p>
+                  <p className="mt-2 font-display text-xl font-bold">{task.coinValue} coins</p>
                 </div>
                 <div>
                   <p className="font-body text-xs uppercase tracking-wider text-white/70">Status</p>
-                  <p className="mt-2 font-display text-2xl font-bold">{task.status}</p>
+                  <p className="mt-2 font-display text-xl font-bold">{task.status}</p>
                 </div>
               </div>
             </FFCard>
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Clock />} title="What to do" />
-              <FFCard className="shadow-card p-5">
+              <FFCard className="shadow-card p-4">
                 <p className="font-body text-sm leading-6 text-slate-600">
                   Finish the task carefully, take a clear photo if needed, and send it for parent review.
                 </p>
@@ -216,7 +208,7 @@ const TaskDetailScreen: React.FC = () => {
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Camera />} title="Photo proof" />
-              <FFCard className="shadow-card p-5">
+              <FFCard className="shadow-card p-4">
                 <div className="overflow-hidden rounded-ff border border-black/5 bg-slate-50">
                   {capturedImage || task.photoUrl ? (
                     <img

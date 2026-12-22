@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   CheckCircle2,
   Heart,
-  RefreshCw,
   Send,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -16,6 +15,7 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { ElderRepository, GrandchildStatus } from '../repositories/ElderRepository';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { logger } from '../../../core/services/logger';
 
 type ChildLookupState =
@@ -91,6 +91,9 @@ const ElderSendAppreciationScreen: React.FC = () => {
     }
   }, [familyId, childId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadChild);
+
   useEffect(() => {
     void loadChild();
   }, [loadChild]);
@@ -124,27 +127,16 @@ const ElderSendAppreciationScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         title={child ? `Send to ${child.name}` : 'Send appreciation'}
         subtitle="A warm note for your grandchild"
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadChild()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 pb-24">
+      <main className="flex w-full flex-col gap-4">
         {state.status === 'loading' && !child ? (
-          <FFCard className="p-5 shadow-card">
+          <FFCard className="p-4 shadow-card">
             <div className="flex items-center gap-4">
               <FFShimmer width={64} height={64} borderRadius="9999px" />
               <div className="flex-1 space-y-3">
@@ -167,11 +159,11 @@ const ElderSendAppreciationScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
-            <FFCard className="p-5 shadow-card">
+            <FFCard className="p-4 shadow-card">
               <div className="flex items-center gap-4">
                 <FFAvatar name={child.name} size="xl" />
                 <div>
-                  <h1 className="font-display text-2xl font-bold text-primary">{child.name}</h1>
+                  <h1 className="font-display text-xl font-bold text-primary">{child.name}</h1>
                   <p className="mt-1 font-body text-sm text-slate-500">
                     Send a loving message, blessing, or celebration note.
                   </p>
@@ -187,7 +179,7 @@ const ElderSendAppreciationScreen: React.FC = () => {
                     key={sticker.emoji}
                     type="button"
                     onClick={() => setSelectedSticker(sticker.emoji)}
-                    className={`rounded-ff border p-4 text-3xl transition-colors ${
+                    className={`rounded-ff border p-4 text-xl transition-colors ${
                       selectedSticker === sticker.emoji
                         ? 'border-accent bg-accent/10'
                         : 'border-black/5 bg-white'
@@ -204,7 +196,7 @@ const ElderSendAppreciationScreen: React.FC = () => {
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Send />} title="Write a note" />
-              <FFCard className="p-5 shadow-card">
+              <FFCard className="p-4 shadow-card">
                 <textarea
                   rows={5}
                   value={message}
@@ -231,11 +223,11 @@ const ElderSendAppreciationScreen: React.FC = () => {
 
       {isSuccess ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/80 p-4">
-          <FFCard className="max-w-md p-6 text-center shadow-card">
+          <FFCard className="max-w-md p-4 text-center shadow-card">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
               <CheckCircle2 size={32} />
             </div>
-            <h2 className="mt-4 font-display text-2xl font-bold text-primary">Sent with love</h2>
+            <h2 className="mt-4 font-display text-xl font-bold text-primary">Sent with love</h2>
             <p className="mt-2 font-body text-sm text-slate-500">
               Your appreciation has been shared with {child?.name}.
             </p>

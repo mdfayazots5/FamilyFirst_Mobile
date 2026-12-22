@@ -29,15 +29,15 @@ const TeacherSettingsScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Teacher settings"
         subtitle="Profile details and classroom preferences"
         showBack
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-4 p-5 sm:p-6">
+      <main className="page-enter flex w-full flex-col gap-4">
+        <FFCard variant="primary" className="space-y-4 p-4 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">

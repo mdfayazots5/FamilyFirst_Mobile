@@ -40,7 +40,7 @@ export default function RewardCatalogScreen() {
         }
       />
 
-      <main className="page-enter space-y-4 px-4 py-5">
+      <main className="page-enter space-y-4">
         {editor && <RewardForm reward={editor.reward} onCancel={() => setEditor(null)} onSaved={reward => {
           setNotice(`${reward.title} ${editor.reward ? 'updated' : 'added to the catalog'}.`);
           setEditor(null);

@@ -72,17 +72,17 @@ const PhoneLoginScreen: React.FC = () => {
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className="space-y-4"
         >
-          <FFCard variant="primary" className="space-y-3 p-6 text-white">
+          <FFCard variant="primary" className="space-y-3 p-4 text-white">
             <p className="font-display text-xl font-bold text-white">Family sign in</p>
             <p className="text-sm text-white/75">
               Secure access for parents, teachers, family admins, and platform admins.
             </p>
           </FFCard>
 
-          <FFCard className="space-y-5 p-4 sm:p-5 lg:p-6">
+          <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
             <FFSectionHeader icon={<Phone />} title="Phone sign in" />
 
-            <form className="space-y-5" onSubmit={handleLogin}>
+            <form className="space-y-4" onSubmit={handleLogin}>
               <div className="space-y-2">
                 <label htmlFor="phoneNumber" className="block text-xs font-semibold text-gray-500">
                   Mobile number

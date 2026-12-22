@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useReducer, useState } from 'react';
+import React, { useEffect, useReducer, useState } from 'react';
 import {
   Bell,
   Calendar as CalendarIcon,
@@ -14,7 +14,6 @@ import {
   CalendarRepository,
   CALENDAR_REMINDER_OPTIONS,
   CALENDAR_VISIBILITY_OPTIONS,
-  EventType,
   EventTypeOption,
 } from '../repositories/CalendarRepository';
 import FFButton from '../../../shared/components/FFButton';
@@ -77,9 +76,6 @@ const buildDefaultFormState = (): Partial<CalendarEvent> => {
     location: '',
   };
 };
-
-const formatEventTypeLabel = (value: EventType) =>
-  value.replace(/([A-Z])/g, ' $1').trim().replace('Doctor Appointment', 'Doctor visit');
 
 const CreateEventScreen: React.FC = () => {
   const { eventId } = useParams<{ eventId?: string }>();
@@ -152,10 +148,6 @@ const CreateEventScreen: React.FC = () => {
   const eventTypes = bootstrapState.eventTypes;
   const readyToEdit = !isEditing || bootstrapState.existingEvent;
 
-  const selectedEventTypeLabel = useMemo(() => {
-    const matched = eventTypes.find((item) => item.value === formData.type);
-    return matched ? matched.label : formatEventTypeLabel((formData.type ?? 'FamilyTravel') as EventType);
-  }, [eventTypes, formData.type]);
 
   const updateFormField = <K extends keyof CalendarEvent>(field: K, value: CalendarEvent[K]) => {
     setFormData((current) => ({ ...current, [field]: value }));
@@ -221,22 +213,14 @@ const CreateEventScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title={isEditing ? 'Edit Event' : 'Create Event'}
         subtitle="Plan the details clearly"
         showBack
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-3 p-5 sm:p-6">
-          <p className="text-sm text-white/80">
-            Share the timing, visibility, and reminders once so everyone sees the same plan.
-          </p>
-          <div className="rounded-ff-sm bg-white/10 px-3 py-2 text-sm text-white/90">
-            Selected type: {selectedEventTypeLabel}
-          </div>
-        </FFCard>
+      <main className="page-enter flex w-full flex-col gap-4">
 
         {submitError ? (
           <FFCard variant="warm" className="p-4 shadow-card">
@@ -277,7 +261,7 @@ const CreateEventScreen: React.FC = () => {
         ) : null}
 
         {bootstrapState.status === 'ready' && eventTypes.length > 0 && readyToEdit ? (
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <section className="space-y-3">
               <FFSectionHeader icon={<CalendarIcon />} title="Event Details" />
               <FFCard className="space-y-4 p-4 shadow-card">

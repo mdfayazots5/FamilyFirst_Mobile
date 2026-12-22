@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { RewardRepository } from '../../parent/repositories/RewardRepository';
@@ -10,7 +10,7 @@ vi.mock('../../../core/auth/AuthContext', () => ({
   useAuth: () => ({ user: { familyId: 'test-family', childProfileId } }),
 }));
 
-it('reloads when the child changes or requests a refresh, without refetching after state updates', async () => {
+it('reloads when the child changes or the app comes back to the foreground, without refetching after state updates', async () => {
   const getCompletions = vi.spyOn(TaskCompletionRepository, 'getCompletions').mockResolvedValue([]);
   const getCoinHistory = vi.spyOn(RewardRepository, 'getCoinHistory').mockResolvedValue([]);
   const page = <MemoryRouter><ChildHomeScreen /></MemoryRouter>;
@@ -25,9 +25,13 @@ it('reloads when the child changes or requests a refresh, without refetching aft
   });
   expect(getCoinHistory.mock.calls).toEqual([['first-child'], ['second-child']]);
 
+  // FF-126: no Refresh button; returning to the app (after the 30 s throttle) reloads the data.
+  const realNow = Date.now();
+  const now = vi.spyOn(Date, 'now').mockReturnValue(realNow + 60_000);
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    document.dispatchEvent(new Event('visibilitychange'));
   });
+  now.mockRestore();
   expect(getCoinHistory.mock.calls).toEqual([['first-child'], ['second-child'], ['second-child']]);
   expect(getCompletions.mock.calls.map(([familyId, childId]) => [familyId, childId])).toEqual([
     ['test-family', 'first-child'],

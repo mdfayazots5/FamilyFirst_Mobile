@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { formatZoneType } from '../zoneTypeLabels';
-import { MapPin, Battery, AlertTriangle } from 'lucide-react';
+import { Battery, AlertTriangle } from 'lucide-react';
 import { SafetyProvider, useSafety } from '../providers/SafetyProvider';
 import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
@@ -22,6 +23,8 @@ const FamilyMapContent: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => { loadMapView(); }, [loadMapView]);
+  // FF-126: reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadMapView);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -102,16 +105,11 @@ const FamilyMapContent: React.FC = () => {
   }, [mapView]);
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Family Map"
         subtitle={`${mapView?.memberPins.length ?? 0} member${(mapView?.memberPins.length ?? 0) !== 1 ? 's' : ''} · ${mapView?.safeZones.length ?? 0} zones`}
         showBack
-        rightAction={
-          <button onClick={loadMapView} className="p-2 rounded-xl bg-white/10" aria-label="Refresh">
-            <MapPin className={`w-4 h-4 text-white ${isLoading ? 'animate-pulse' : ''}`} />
-          </button>
-        }
       />
 
       {/* Canvas map */}
@@ -139,7 +137,7 @@ const FamilyMapContent: React.FC = () => {
         </div>
       </div>
 
-      <div className="px-4 pt-4 pb-24 space-y-3">
+      <div className="space-y-3">
         <FFSectionHeader title="Member Locations" />
 
         {mapView?.memberPins.length === 0 && (

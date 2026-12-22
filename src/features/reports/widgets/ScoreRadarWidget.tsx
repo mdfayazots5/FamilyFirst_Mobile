@@ -34,7 +34,8 @@ const ScoreRadarWidget: React.FC<ScoreRadarWidgetProps> = ({ data }) => {
   return (
     <div className="w-full h-64">
       <ResponsiveContainer width="100%" height="100%">
-        <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartData}>
+        {/* outerRadius 55% leaves room for the pillar names on a 360-400 px phone (they were clipped at 80%). */}
+        <RadarChart cx="50%" cy="50%" outerRadius="55%" data={chartData}>
           <PolarGrid stroke="#e5e7eb" />
           <PolarAngleAxis
             dataKey="subject"

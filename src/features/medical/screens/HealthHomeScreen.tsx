@@ -15,7 +15,7 @@ const HealthHomeContent: React.FC = () => {
   useEffect(() => { loadSummaries(); }, [loadSummaries]);
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Health Records"
         subtitle="Family health profiles · Emergency cards"
@@ -30,7 +30,7 @@ const HealthHomeContent: React.FC = () => {
         }
       />
 
-      <div className="px-4 pt-4 pb-24 space-y-3 page-enter">
+      <div className="space-y-3 page-enter">
         {isLoading ? (
           <div className="space-y-3">
             {[...Array(3)].map((_, i) => <FFShimmer key={i} className="h-24 rounded-ff" />)}

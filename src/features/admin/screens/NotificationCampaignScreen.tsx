@@ -72,14 +72,14 @@ const NotificationCampaignScreen = () => {
   const roles = ADMIN_CAMPAIGN_ROLE_OPTIONS;
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Broadcasts"
         subtitle="Send announcements to users"
         showBack
       />
 
-      <main className="px-4 py-5 space-y-6 page-enter">
+      <main className="space-y-4 page-enter">
 
         {/* Campaign Form */}
         <FFCard className="p-4">
@@ -175,7 +175,7 @@ const NotificationCampaignScreen = () => {
               <div className="bg-white rounded-xl p-3 shadow-card">
                 <div className="flex items-center gap-2 mb-1.5">
                   <div className="w-6 h-6 bg-primary rounded-lg flex items-center justify-center flex-shrink-0">
-                    <span className="font-body font-bold text-[9px] text-white">FF</span>
+                    <span className="font-body font-bold text-xs text-white">FF</span>
                   </div>
                   <span className="font-body font-semibold text-xs text-gray-500">FamilyFirst</span>
                   <span className="font-body text-xs text-gray-500 ml-auto">{campaign.scheduledFor}</span>

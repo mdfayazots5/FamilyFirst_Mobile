@@ -109,7 +109,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
 
   if (cardState.status === 'error') {
     return (
-      <div className="min-h-screen bg-bg-cream flex flex-col items-center justify-center px-8 gap-5">
+      <div className="min-h-screen bg-bg-cream flex flex-col items-center justify-center px-8 gap-4">
         <FFErrorState
           title="Emergency card unavailable"
           message={cardState.message}
@@ -149,16 +149,16 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
 
       <div className="px-4 pt-4 pb-24 space-y-4">
         {/* Blood Group — prominent */}
-        <div className="bg-alert rounded-ff p-5 flex items-center gap-4">
+        <div className="bg-alert rounded-ff p-4 flex items-center gap-4">
           <div className="w-20 h-20 bg-white rounded-ff flex flex-col items-center justify-center">
             <Heart className="w-6 h-6 text-alert mb-1" fill="currentColor" />
-            <span className="font-numbers font-bold text-2xl text-alert">
+            <span className="font-numbers font-bold text-xl text-alert">
               {card.bloodGroup || '?'}
             </span>
           </div>
           <div>
             <p className="font-body text-xs text-white/60 font-semibold uppercase tracking-wide">Blood Group</p>
-            <p className="font-numbers font-bold text-3xl text-white">
+            <p className="font-numbers font-bold text-xl text-white">
               {card.bloodGroup || 'Unknown'}
             </p>
             {card.organDonor && (
@@ -241,7 +241,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
 
         {/* Share panel */}
         {showShareActions && showSharePanel && shareData && (
-          <FFCard className="p-5 space-y-4">
+          <FFCard className="p-4 space-y-4">
             <p className="font-display font-semibold text-sm text-primary">Share Options</p>
 
             <div className="flex justify-center">

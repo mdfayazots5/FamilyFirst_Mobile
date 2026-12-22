@@ -24,14 +24,14 @@ const ParentSettingsScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader title="Parent settings" subtitle="Household controls and preferences" showBack />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 pb-24">
+      <main className="flex w-full flex-col gap-4">
         <section className="space-y-4">
           <FFSectionHeader icon={<Users />} title="Family access" />
 
-          <FFCard hoverable onClick={() => navigate('/parent/admin')} className="shadow-card p-5">
+          <FFCard hoverable onClick={() => navigate('/parent/admin')} className="shadow-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-display text-xl font-semibold text-primary">Role and permissions</p>
@@ -43,7 +43,7 @@ const ParentSettingsScreen: React.FC = () => {
             </div>
           </FFCard>
 
-          <FFCard hoverable onClick={() => navigate('/child-login')} className="shadow-card p-5">
+          <FFCard hoverable onClick={() => navigate('/child-login')} className="shadow-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
                 <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
@@ -64,7 +64,7 @@ const ParentSettingsScreen: React.FC = () => {
         <section className="space-y-4">
           <FFSectionHeader icon={<Bell />} title="Preferences" />
 
-          <FFCard hoverable onClick={() => navigate('/notifications/preferences')} className="shadow-card p-5">
+          <FFCard hoverable onClick={() => navigate('/notifications/preferences')} className="shadow-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-display text-xl font-semibold text-primary">Notifications</p>

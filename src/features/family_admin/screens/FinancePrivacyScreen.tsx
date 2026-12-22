@@ -63,14 +63,14 @@ const FinancePrivacyScreen: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Finance Privacy"
         subtitle="Default sharing tiers for new members"
         showBack
       />
 
-      <main className="px-4 py-5 space-y-4 page-enter">
+      <main className="space-y-4 page-enter">
 
         {/* Privacy notice */}
         <FFCard className="p-3 flex items-start gap-3">

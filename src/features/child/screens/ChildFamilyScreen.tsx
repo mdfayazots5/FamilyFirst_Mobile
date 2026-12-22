@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useReducer } from 'react';
 import {
   CalendarDays,
   Heart,
-  RefreshCw,
   Target,
   Users,
 } from 'lucide-react';
@@ -19,6 +18,7 @@ import { CalendarEvent, CalendarRepository } from '../../calendar/repositories/C
 import { FamilyGoal, FamilyGoalRepository } from '../../family/repositories/FamilyGoalRepository';
 import { Appreciation, ElderRepository, GrandchildStatus } from '../../elder/repositories/ElderRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE, formatEventTypeLabel } from '../../../core/utils/format';
 
 interface ChildFamilyData {
@@ -110,6 +110,9 @@ const ChildFamilyScreen: React.FC = () => {
     }
   }, [familyId, childProfileId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadScreen);
+
   useEffect(() => {
     void loadScreen();
   }, [loadScreen, user?.id]);
@@ -117,36 +120,18 @@ const ChildFamilyScreen: React.FC = () => {
   const screenData = state.data;
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         title="Family space"
         subtitle="Goals, love, and plans together"
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadScreen()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 pb-24">
-        <FFCard variant="primary" className="shadow-card p-5 text-white">
-          <p className="font-body text-sm text-white/75">This is your family team board</p>
-          <h1 className="mt-1 font-display text-3xl font-bold">Cheer each other on</h1>
-          <p className="mt-3 font-body text-sm leading-6 text-white/80">
-            See family goals, special messages, and the plans everyone is working toward together.
-          </p>
-        </FFCard>
+      <main className="flex w-full flex-col gap-4">
 
         {state.status === 'loading' && !screenData ? (
           <div className="space-y-4">
-            <FFCard className="shadow-card p-5">
+            <FFCard className="shadow-card p-4">
               <FFShimmer width="40%" height={18} />
               <FFShimmer className="mt-4" width="100%" height={14} />
               <FFShimmer className="mt-2" width="70%" height={14} />
@@ -169,7 +154,7 @@ const ChildFamilyScreen: React.FC = () => {
             <section className="space-y-4">
               <FFSectionHeader icon={<Target />} title="Family goals" />
               {screenData.goalsFailed ? (
-                <FFCard className="shadow-card p-5">
+                <FFCard className="shadow-card p-4">
                   <p className="font-body text-sm text-slate-600">Family goals could not load right now. Please check again in a moment.</p>
                 </FFCard>
               ) : screenData.goals.length === 0 ? (
@@ -185,7 +170,7 @@ const ChildFamilyScreen: React.FC = () => {
                       : 0;
 
                     return (
-                      <FFCard key={goal.id} className="shadow-card p-5">
+                      <FFCard key={goal.id} className="shadow-card p-4">
                         <p className="font-display text-xl font-semibold text-primary">{goal.title}</p>
                         <p className="mt-2 font-body text-sm text-slate-500">{goal.description}</p>
                         <div className="mt-4 h-3 rounded-full bg-slate-100">
@@ -205,7 +190,7 @@ const ChildFamilyScreen: React.FC = () => {
               )}
             </section>
 
-            <section className="grid gap-6 lg:grid-cols-2">
+            <section className="grid gap-4 lg:grid-cols-2">
               <div className="space-y-4">
                 <FFSectionHeader icon={<Heart />} title="Appreciation" />
                 {screenData.appreciations.length === 0 ? (

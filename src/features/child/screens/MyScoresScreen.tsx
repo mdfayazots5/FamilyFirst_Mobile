@@ -2,20 +2,20 @@ import React, { useCallback, useEffect, useReducer } from 'react';
 import {
   Award,
   BarChart3,
-  RefreshCw,
   Sparkles,
   Trophy,
 } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
-import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { ChildDetail, ChildRepository } from '../../parent/repositories/ChildRepository';
 import { TaskCompletion, TaskCompletionRepository } from '../repositories/TaskCompletionRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { toLocalIsoDate } from '../../../core/utils/format';
 
 interface ScoresData {
@@ -80,6 +80,9 @@ const MyScoresScreen: React.FC = () => {
     }
   }, [familyId, childProfileId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadScreen);
+
   useEffect(() => {
     void loadScreen();
   }, [loadScreen]);
@@ -91,32 +94,18 @@ const MyScoresScreen: React.FC = () => {
   const totalScore = screenData?.child.todayScore ?? 0;
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         title="My scores"
         subtitle="Progress, habits, and streaks"
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadScreen()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 pb-24">
+      <main className="flex w-full flex-col gap-4">
         {state.status === 'loading' && !screenData ? (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2">
             {Array.from({ length: 3 }).map((_, index) => (
-              <FFCard key={index} className="shadow-card p-5">
-                <FFShimmer width="45%" height={16} />
-                <FFShimmer className="mt-4" width="35%" height={32} />
-              </FFCard>
+              <FFShimmer key={index} height={68} borderRadius="1rem" />
             ))}
           </div>
         ) : null}
@@ -133,44 +122,13 @@ const MyScoresScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
-            <FFCard variant="primary" className="shadow-card p-5 text-white">
-              <p className="font-body text-sm text-white/75">Today&apos;s score</p>
-              <h1 className="mt-1 font-display text-4xl font-bold">{totalScore}</h1>
-              <p className="mt-3 font-body text-sm leading-6 text-white/80">
-                Your score grows when you complete routines, stay consistent, and keep building strong habits.
-              </p>
-            </FFCard>
-
-            <section className="grid gap-4 md:grid-cols-3">
-              <FFCard className="shadow-card p-5">
-                <div className="flex items-center justify-between">
-                  <BarChart3 size={20} className="text-primary" />
-                  <span className="font-body text-xs uppercase tracking-wider text-slate-500">Completed</span>
-                </div>
-                <p className="mt-4 font-display text-3xl font-bold text-primary">{approved}</p>
-                <p className="mt-2 font-body text-sm text-slate-500">Tasks finished today.</p>
-              </FFCard>
-
-              <FFCard className="shadow-card p-5">
-                <div className="flex items-center justify-between">
-                  <Trophy size={20} className="text-primary" />
-                  <span className="font-body text-xs uppercase tracking-wider text-slate-500">Streak</span>
-                </div>
-                <p className="mt-4 font-display text-3xl font-bold text-primary">
-                  {screenData.child.streak} days
-                </p>
-                <p className="mt-2 font-body text-sm text-slate-500">Keep it going one day at a time.</p>
-              </FFCard>
-
-              <FFCard className="shadow-card p-5">
-                <div className="flex items-center justify-between">
-                  <Sparkles size={20} className="text-primary" />
-                  <span className="font-body text-xs uppercase tracking-wider text-slate-500">Still to do</span>
-                </div>
-                <p className="mt-4 font-display text-3xl font-bold text-primary">{pending}</p>
-                <p className="mt-2 font-body text-sm text-slate-500">Tasks can still boost your score today.</p>
-              </FFCard>
-            </section>
+            {/* FF-126: today's score and the day's numbers in one compact row. */}
+            <FFStatRow>
+              <FFStatTile icon={<Sparkles />} value={totalScore} label="Today's score" tone="accent" />
+              <FFStatTile icon={<BarChart3 />} value={approved} label="Completed" />
+              <FFStatTile icon={<Trophy />} value={screenData.child.streak} label={screenData.child.streak === 1 ? 'Day streak' : 'Days streak'} />
+            </FFStatRow>
+            {pending > 0 ? <p className="font-body text-sm text-slate-600">{pending} more task{pending === 1 ? '' : 's'} can still raise your score today.</p> : null}
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Award />} title="Focus areas" />
@@ -179,7 +137,7 @@ const MyScoresScreen: React.FC = () => {
                   const percent = Math.round((item.score / item.fullMark) * 100);
 
                   return (
-                    <FFCard key={item.subject} className="shadow-card p-5">
+                    <FFCard key={item.subject} className="shadow-card p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="font-display text-lg font-semibold text-primary">{item.subject}</p>

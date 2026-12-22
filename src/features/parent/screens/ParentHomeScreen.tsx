@@ -1,15 +1,18 @@
 import React, { useCallback, useEffect, useReducer } from 'react';
-import { CalendarDays, ChevronRight, ClipboardCheck, Flame, RefreshCw, ShieldAlert, Star, Users } from 'lucide-react';
+import { CalendarDays, ChevronRight, ClipboardCheck, Flame, ShieldAlert, Star, Users, Gift, Target, Coins, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
-import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFErrorState from '../../../shared/components/FFErrorState';
+import FFLinkList from '../../../shared/components/FFLinkList';
+import FFGreeting from '../../../shared/components/FFGreeting';
+import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { DashboardData, DashboardRepository } from '../repositories/DashboardRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { formatEventTypeLabel } from '../../../core/utils/format';
 
 type ParentHomeState =
@@ -66,6 +69,9 @@ const ParentHomeScreen: React.FC = () => {
     }
   }, [familyId, role]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadDashboard);
+
   useEffect(() => {
     void loadDashboard();
   }, [loadDashboard]);
@@ -73,44 +79,24 @@ const ParentHomeScreen: React.FC = () => {
   const dashboard = state.data;
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         variant="home"
         roleLabel={canReviewTasks ? 'Parent' : 'Family Admin'}
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadDashboard()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 pb-24">
-        <FFCard variant="primary" className="shadow-card p-5 text-white">
-          <p className="font-body text-sm text-white/70">
-            Welcome back, {user?.name?.split(' ')[0] ?? 'Parent'}
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-bold">Family progress at a glance</h1>
-          <p className="mt-3 max-w-2xl font-body text-sm leading-6 text-white/80">
-            {canReviewTasks
-              ? 'Review today’s child progress, pending approvals, and upcoming family events.'
-              : 'Review today’s child progress and upcoming family events.'}
-          </p>
-        </FFCard>
+      <main className="flex w-full flex-col gap-4">
+        <FFGreeting
+          name={user?.name}
+          hint={dashboard && canReviewTasks && dashboard.pendingCount > 0
+            ? `${dashboard.pendingCount} approval${dashboard.pendingCount === 1 ? '' : 's'} waiting for you`
+            : undefined}
+        />
 
         {state.status === 'loading' && !dashboard ? (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2">
             {Array.from({ length: 3 }).map((_, index) => (
-              <FFCard key={index} className="shadow-card p-5">
-                <FFShimmer height={20} width="45%" />
-                <FFShimmer className="mt-4" height={42} width="35%" />
-                <FFShimmer className="mt-3" height={14} width="70%" />
-              </FFCard>
+              <FFShimmer key={index} height={68} borderRadius="1rem" />
             ))}
           </div>
         ) : null}
@@ -127,64 +113,26 @@ const ParentHomeScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
-            <section className={`grid gap-4 ${canReviewTasks ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
-              <FFCard className="shadow-card p-5">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
-                    <Star size={20} />
-                  </span>
-                  <span className="font-body text-xs uppercase tracking-wider text-slate-500">
-                    Family score
-                  </span>
-                </div>
-                <p className="mt-4 font-display text-3xl font-bold text-primary">
-                  {dashboard.familyScore}
-                </p>
-                <p className="mt-2 font-body text-sm text-slate-500">
-                  A combined snapshot of routines, participation, and feedback.
-                </p>
-              </FFCard>
-
+            {/* FF-126: one compact row of numbers instead of one ~430 px card per number. */}
+            <FFStatRow>
+              <FFStatTile icon={<Star />} value={dashboard.familyScore} label="Family score" />
               {canReviewTasks ? (
-                <FFCard hoverable onClick={() => navigate('/parent/verification')} className="shadow-card p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-ff-sm bg-accent/15 p-3 text-accent">
-                      <ClipboardCheck size={20} />
-                    </span>
-                    <ChevronRight size={18} className="text-slate-400" />
-                  </div>
-                  <p className="mt-4 font-display text-3xl font-bold text-primary">
-                    {dashboard.pendingCount}
-                  </p>
-                  <p className="mt-2 font-body text-sm text-slate-500">
-                    approvals are waiting for your review.
-                  </p>
-                </FFCard>
+                <FFStatTile
+                  icon={<ClipboardCheck />}
+                  value={dashboard.pendingCount}
+                  label="To approve"
+                  tone={dashboard.pendingCount > 0 ? 'accent' : 'default'}
+                  onClick={() => navigate('/parent/verification')}
+                />
               ) : null}
-
-              <FFCard className="shadow-card p-5">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-ff-sm bg-success/10 p-3 text-success">
-                    <Flame size={20} />
-                  </span>
-                  <span className="font-body text-xs uppercase tracking-wider text-slate-500">
-                    Current streak
-                  </span>
-                </div>
-                <p className="mt-4 font-display text-3xl font-bold text-primary">
-                  {dashboard.streak} days
-                </p>
-                <p className="mt-2 font-body text-sm text-slate-500">
-                  Consistent family routines are holding steady this week.
-                </p>
-              </FFCard>
-            </section>
+              <FFStatTile icon={<Flame />} value={dashboard.streak} label={dashboard.streak === 1 ? 'Day streak' : 'Days streak'} />
+            </FFStatRow>
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Users />} title="Children" />
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-3 md:grid-cols-2">
                 {dashboard.children.length === 0 ? (
-                  <FFCard className="shadow-card p-5">
+                  <FFCard className="shadow-card p-4">
                     <p className="font-body text-sm text-slate-500">No children added to this family yet.</p>
                   </FFCard>
                 ) : null}
@@ -198,24 +146,24 @@ const ParentHomeScreen: React.FC = () => {
                       key={child.id}
                       hoverable
                       onClick={() => navigate(`/parent/children/${child.id}`)}
-                      className="shadow-card p-5"
+                      className="shadow-card p-4"
                     >
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <p className="font-display text-xl font-semibold text-primary">{child.name}</p>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate font-display text-base font-semibold text-primary">{child.name}</p>
                           <p className="mt-1 font-body text-sm text-slate-500">
                             {child.tasksCompleted} of {child.totalTasks} tasks completed
                           </p>
                         </div>
                         <span className="font-body text-xs text-slate-500">{child.lastActive}</span>
                       </div>
-                      <div className="mt-4 h-3 rounded-full bg-slate-100">
+                      <div className="mt-3 h-2 rounded-full bg-slate-100">
                         <div
-                          className="h-3 rounded-full bg-accent"
+                          className="h-2 rounded-full bg-accent"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
-                      <div className="mt-4 flex items-center justify-between font-body text-sm text-slate-500">
+                      <div className="mt-3 flex items-center justify-between font-body text-sm text-slate-600">
                         <span>{progress}% complete</span>
                         <span className="inline-flex items-center gap-1 text-primary">
                           Open details
@@ -228,7 +176,7 @@ const ParentHomeScreen: React.FC = () => {
               </div>
             </section>
 
-            <section className="grid gap-6 lg:grid-cols-2">
+            <section className="grid gap-4 lg:grid-cols-2">
               <div className="space-y-4">
                 <FFSectionHeader icon={<ShieldAlert />} title="Important alerts" />
                 <div className="space-y-3">
@@ -280,23 +228,17 @@ const ParentHomeScreen: React.FC = () => {
               </div>
             </section>
 
-            <section className="grid gap-4 md:grid-cols-3">
-              <FFButton onClick={() => navigate('/parent/feedback')} className="w-full">
-                Open feedback inbox
-              </FFButton>
-              <FFButton variant="outline" onClick={() => navigate('/parent/rewards')} className="w-full">
-                Review reward shop
-              </FFButton>
-              {/* Goals and the coin ledger had routes but no way in (FF-102 MOB-004/005). */}
-              <FFButton variant="outline" onClick={() => navigate('/parent/goals')} className="w-full">
-                Family goals
-              </FFButton>
-              <FFButton variant="outline" onClick={() => navigate('/parent/ledger')} className="w-full">
-                Coin ledger
-              </FFButton>
-              <FFButton variant="outline" onClick={() => navigate('/parent/settings')} className="w-full">
-                Parent settings
-              </FFButton>
+            {/* FF-126: one compact list instead of five full-width buttons; Feedback is already a tab. */}
+            <section className="space-y-2">
+              <FFSectionHeader icon={<ChevronRight />} title="More" />
+              <FFLinkList
+                items={[
+                  { label: 'Reward shop', description: 'Rewards and pending requests', icon: <Gift />, onClick: () => navigate('/parent/rewards') },
+                  { label: 'Family goals', description: 'Shared targets and progress', icon: <Target />, onClick: () => navigate('/parent/goals') },
+                  { label: 'Coin ledger', description: 'Coins earned and spent', icon: <Coins />, onClick: () => navigate('/parent/ledger') },
+                  { label: 'Parent settings', icon: <Settings />, onClick: () => navigate('/parent/settings') },
+                ]}
+              />
             </section>
           </>
         ) : null}

@@ -85,7 +85,7 @@ export default function AppConfigScreen() {
   };
 
   return (
-    <div className="space-y-6 px-4 py-5 pb-24 page-enter">
+    <div className="space-y-4 px-4 py-5 pb-24 page-enter">
       <h1 className="font-display text-xl font-bold text-primary">Platform configuration</h1>
       {flags.isLoading ? (
         <FFShimmer className="h-40 rounded-ff" />

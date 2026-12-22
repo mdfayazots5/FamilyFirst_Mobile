@@ -255,7 +255,7 @@ const FamilyGoalsScreen: React.FC = () => {
     state.goals.length === 0 ? 0 : Math.round(state.goals.reduce((sum, goal) => sum + progressOf(goal), 0) / state.goals.length);
 
   return (
-    <div className="min-h-screen bg-bg-cream page-enter">
+    <div className="page-enter">
       <FFPageHeader
         title="Family goals"
         subtitle="Shared progress for the whole home"
@@ -274,7 +274,7 @@ const FamilyGoalsScreen: React.FC = () => {
         }
       />
 
-      <main className="mx-auto max-w-4xl px-4 py-6 pb-24 sm:px-6">
+      <main>
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -286,21 +286,21 @@ const FamilyGoalsScreen: React.FC = () => {
             <div className="grid grid-cols-3 gap-3">
               <FFCard className="p-4">
                 <p className="text-xs font-semibold text-slate-600">Active</p>
-                <p className="mt-1 font-numbers text-2xl text-primary">{activeGoals}</p>
+                <p className="mt-1 font-numbers text-xl text-primary">{activeGoals}</p>
               </FFCard>
               <FFCard className="p-4">
                 <p className="text-xs font-semibold text-slate-600">Completed</p>
-                <p className="mt-1 font-numbers text-2xl text-primary">{completedGoals}</p>
+                <p className="mt-1 font-numbers text-xl text-primary">{completedGoals}</p>
               </FFCard>
               <FFCard className="p-4">
                 <p className="text-xs font-semibold text-slate-600">Average</p>
-                <p className="mt-1 font-numbers text-2xl text-primary">{averageProgress}%</p>
+                <p className="mt-1 font-numbers text-xl text-primary">{averageProgress}%</p>
               </FFCard>
             </div>
           )}
 
           {state.showComposer && loaded ? (
-            <FFCard className="space-y-5 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
               <FFSectionHeader icon={<Target />} title="New goal" />
               <form className="space-y-4" onSubmit={handleCreateGoal} noValidate>
                 <div className="space-y-2">
@@ -392,7 +392,7 @@ const FamilyGoalsScreen: React.FC = () => {
             </FFCard>
           ) : null}
 
-          <FFCard className="space-y-5 p-4 sm:p-5 lg:p-6">
+          <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
             <FFSectionHeader icon={<Trophy />} title="Goals" />
 
             {state.isLoading ? (

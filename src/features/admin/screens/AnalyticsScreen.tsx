@@ -39,7 +39,7 @@ const AnalyticsScreen = () => {
   }
 
   return (
-    <div className="px-4 py-5 space-y-6 pb-24 page-enter">
+    <div className="space-y-4 page-enter">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="font-display text-xl font-bold text-primary">Platform Analytics</h1>
         <p className="font-body text-sm text-slate-600">All-time totals</p>
@@ -55,7 +55,7 @@ const AnalyticsScreen = () => {
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-ff-sm bg-primary/10 text-primary">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </div>
-              <p className="font-numbers font-medium text-2xl text-primary tabular-nums">
+              <p className="font-numbers font-medium text-xl text-primary tabular-nums">
                 {(value ?? 0).toLocaleString('en-IN')}
               </p>
               <p className="mt-0.5 font-body text-sm text-slate-600">{label}</p>

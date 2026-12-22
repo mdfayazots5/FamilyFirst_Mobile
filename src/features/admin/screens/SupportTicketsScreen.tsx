@@ -73,10 +73,10 @@ const SupportTicketsScreen: React.FC = () => {
   const statuses: FilterType[] = ['all', 'open', 'pending', 'resolved'];
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader title="Support Tickets" subtitle="Help desk and user requests" showBack />
 
-      <main className="px-4 py-5 space-y-4 page-enter">
+      <main className="space-y-4 page-enter">
 
         {/* Search */}
         <div className="relative">
@@ -184,7 +184,7 @@ const SupportTicketsScreen: React.FC = () => {
               className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-ff-lg shadow-elevated overflow-hidden flex flex-col max-h-[90vh]"
             >
               {/* Modal header */}
-              <div className="p-5 border-b border-black/5 flex items-center gap-3">
+              <div className="p-4 border-b border-black/5 flex items-center gap-3">
                 <FFAvatar name={selectedTicket.user} size="sm" />
                 <div className="flex-1 min-w-0">
                   <p className="font-display font-semibold text-sm text-primary truncate">
@@ -207,7 +207,7 @@ const SupportTicketsScreen: React.FC = () => {
               </div>
 
               {/* Chat area */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-bg-cream">
+              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-bg-cream">
                 {/* User message */}
                 <div className="flex gap-3 max-w-[90%]">
                   <FFAvatar name={selectedTicket.user} size="sm" />
@@ -242,7 +242,7 @@ const SupportTicketsScreen: React.FC = () => {
               </div>
 
               {/* Reply input */}
-              <div className="p-5 border-t border-black/5 bg-white">
+              <div className="p-4 border-t border-black/5 bg-white">
                 <div className="flex gap-3 items-end">
                   <textarea
                     placeholder="Type your reply..."

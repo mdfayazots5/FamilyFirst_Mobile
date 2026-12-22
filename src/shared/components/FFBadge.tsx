@@ -22,7 +22,7 @@ const FFBadge: React.FC<FFBadgeProps> = ({
   };
 
   const sizes = {
-    sm: 'px-2 py-0.5 text-[10px] tracking-wide',
+    sm: 'px-2 py-0.5 text-xs tracking-wide',
     md: 'px-2.5 py-1 text-xs tracking-wide',
   };
 

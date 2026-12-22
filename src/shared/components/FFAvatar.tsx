@@ -16,11 +16,11 @@ const FFAvatar: React.FC<FFAvatarProps> = ({
   className = '',
 }) => {
   const sizes = {
-    xs: 'w-6 h-6 text-[10px]',
+    xs: 'w-6 h-6 text-xs',
     sm: 'w-8 h-8 text-xs',
     md: 'w-12 h-12 text-sm',
     lg: 'w-16 h-16 text-lg',
-    xl: 'w-24 h-24 text-2xl',
+    xl: 'w-24 h-24 text-xl',
   };
 
   const statusColors = {

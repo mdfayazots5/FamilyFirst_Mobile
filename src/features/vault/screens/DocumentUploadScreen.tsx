@@ -94,10 +94,10 @@ const DocumentUploadScreen: React.FC = () => {
   const labelClass = "font-body font-semibold text-xs text-gray-500 uppercase tracking-wider block mb-1.5";
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader title="Upload Document" showBack />
 
-      <main className="px-4 pt-5 space-y-5 page-enter">
+      <main className="space-y-4 page-enter">
 
         {/* Step: pick source */}
         {step === 'pick' && (
@@ -244,7 +244,7 @@ const DocumentUploadScreen: React.FC = () => {
 
         {/* Step: success */}
         {step === 'success' && (
-          <div className="flex flex-col items-center justify-center py-16 space-y-5">
+          <div className="flex flex-col items-center justify-center py-16 space-y-4">
             <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center">
               <CheckCircle className="w-8 h-8 text-success" />
             </div>
@@ -273,7 +273,7 @@ const DocumentUploadScreen: React.FC = () => {
 
         {/* Step: error */}
         {step === 'error' && (
-          <div className="flex flex-col items-center justify-center py-16 space-y-5">
+          <div className="flex flex-col items-center justify-center py-16 space-y-4">
             <div className="w-16 h-16 bg-alert/10 rounded-full flex items-center justify-center">
               <AlertCircle className="w-8 h-8 text-alert" />
             </div>

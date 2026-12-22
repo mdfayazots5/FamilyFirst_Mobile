@@ -9,13 +9,13 @@ import SOSButton from '../widgets/SOSButton';
 
 const EmergencyButtonScreen: React.FC = () => {
   return (
-    <div className="min-h-screen bg-primary flex flex-col items-center justify-between pb-10 pt-16 px-6">
+    <div className="bg-primary flex flex-col items-center justify-between pt-16 px-6">
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto">
           <Shield className="w-8 h-8 text-accent" />
         </div>
-        <h1 className="font-display font-bold text-2xl text-white">Stay Safe</h1>
+        <h1 className="font-display font-bold text-xl text-white">Stay Safe</h1>
         <p className="font-body text-white/60 text-sm max-w-xs mx-auto leading-relaxed">
           Your family can see your location and will always know you're safe.
         </p>

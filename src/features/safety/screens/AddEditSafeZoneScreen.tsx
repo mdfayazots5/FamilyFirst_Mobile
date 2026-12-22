@@ -202,14 +202,14 @@ const AddEditSafeZoneScreen: React.FC = () => {
   const labelClass = "font-body text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5";
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-44">
+    <div className="pb-44">
       <FFPageHeader
         title={isEditing ? 'Edit Safe Zone' : 'Add Safe Zone'}
         subtitle="Configure alerts for this location"
         showBack
       />
 
-      <div className="px-4 pt-5 pb-32 space-y-5">
+      <div className="space-y-4">
         {zoneLoadError && (
           <FFErrorState message={zoneLoadError} onRetry={zoneResource.error ? zoneResource.reload : undefined} />
         )}

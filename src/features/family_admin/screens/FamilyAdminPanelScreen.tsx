@@ -2,7 +2,6 @@ import React from 'react';
 import { Users, Eye, Bell, ChevronRight, Shield, Settings, ClipboardList } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FFCard from '../../../shared/components/FFCard';
-import FFBadge from '../../../shared/components/FFBadge';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 
@@ -43,8 +42,6 @@ const advancedModules = [
     desc: 'Emergency folder & SOS contacts',
     Icon: Shield,
     path: '/family-admin/emergency-access',
-    status: 'Active',
-    statusVariant: 'success' as const,
   },
   {
     id: 'finance',
@@ -52,8 +49,6 @@ const advancedModules = [
     desc: 'Default sharing tiers for members',
     Icon: Settings,
     path: '/family-admin/finance-privacy',
-    status: 'Configured',
-    statusVariant: 'primary' as const,
   },
   {
     id: 'thresholds',
@@ -61,8 +56,6 @@ const advancedModules = [
     desc: 'Safety & document alert limits',
     Icon: ClipboardList,
     path: '/family-admin/alert-thresholds',
-    status: 'Active',
-    statusVariant: 'success' as const,
   },
   {
     id: 'storage',
@@ -70,8 +63,6 @@ const advancedModules = [
     desc: 'Document storage provider',
     Icon: Settings,
     path: '/family-admin/storage',
-    status: 'App Managed',
-    statusVariant: 'gray' as const,
   },
 ];
 
@@ -79,59 +70,59 @@ const FamilyAdminPanelScreen: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="pb-6">
-      <div className="overflow-hidden rounded-ff">
-        <FFPageHeader title="Family Admin" showBack />
-      </div>
+    <div>
+      <FFPageHeader title="Family Admin" />
 
-      <div className="space-y-6 pt-5 page-enter">
+      {/* FF-126: grouped rows in one card per section, instead of one card per setting. */}
+      <div className="space-y-4 page-enter">
 
         {/* Quick Actions */}
-        <div className="space-y-3">
-          <FFSectionHeader icon={<Settings className="w-[18px] h-[18px]" />} title="Configuration" />
-          <div className="grid grid-cols-1 gap-3">
+        <div className="space-y-2">
+          <FFSectionHeader icon={<Settings />} title="Configuration" />
+          <FFCard className="divide-y divide-black/5">
             {familyModules.map(({ id, label, desc, Icon, path, bg, iconColor }) => (
-              <FFCard
+              <button
                 key={id}
-                hoverable
+                type="button"
                 onClick={() => navigate(path)}
-                className="p-4 flex items-center gap-4"
+                className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-primary/5"
               >
-                <div className={`w-12 h-12 rounded-ff-sm flex items-center justify-center flex-shrink-0 ${bg}`}>
-                  <Icon className={`w-5 h-5 ${iconColor}`} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-display font-semibold text-sm text-primary">{label}</p>
-                  <p className="font-body text-xs text-gray-400 mt-0.5">{desc}</p>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-300 flex-shrink-0" />
-              </FFCard>
+                <span className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm ${bg}`}>
+                  <Icon className={`h-[18px] w-[18px] ${iconColor}`} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-sm font-semibold text-primary">{label}</span>
+                  <span className="block font-body text-xs text-slate-600">{desc}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-400" />
+              </button>
             ))}
-          </div>
+          </FFCard>
         </div>
 
         {/* Advanced Settings */}
-        <div className="space-y-3">
-          <FFSectionHeader icon={<Shield className="w-[18px] h-[18px]" />} title="Advanced Settings" />
-          <div className="space-y-2">
-            {advancedModules.map(({ id, label, desc, Icon, path, status, statusVariant }) => (
-              <FFCard
+        <div className="space-y-2">
+          <FFSectionHeader icon={<Shield />} title="Advanced settings" />
+          {/* Status badges ("Active", "App Managed") were fixed labels, not read from the settings: removed. */}
+          <FFCard className="divide-y divide-black/5">
+            {advancedModules.map(({ id, label, desc, Icon, path }) => (
+              <button
                 key={id}
-                hoverable
+                type="button"
                 onClick={() => navigate(path)}
-                className="p-4 flex items-center gap-3"
+                className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-primary/5"
               >
-                <div className="w-10 h-10 rounded-ff-sm bg-black/5 flex items-center justify-center flex-shrink-0">
-                  <Icon className="w-4 h-4 text-gray-500" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-display font-semibold text-sm text-primary">{label}</p>
-                  <p className="font-body text-xs text-gray-400 mt-0.5 truncate">{desc}</p>
-                </div>
-                <FFBadge variant={statusVariant}>{status}</FFBadge>
-              </FFCard>
+                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-black/5 text-slate-600">
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-sm font-semibold text-primary">{label}</span>
+                  <span className="block font-body text-xs text-slate-600">{desc}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-400" />
+              </button>
             ))}
-          </div>
+          </FFCard>
         </div>
 
       </div>

@@ -136,7 +136,7 @@ const FamilyLedgerScreen: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-bg-cream page-enter">
+    <div className="page-enter">
       <FFPageHeader
         title="Family ledger"
         subtitle="A clear view of coins earned and spent"
@@ -144,34 +144,28 @@ const FamilyLedgerScreen: React.FC = () => {
         onBack={() => navigate(-1)}
       />
 
-      <main className="mx-auto max-w-4xl px-4 py-6 pb-24 sm:px-6">
+      <main>
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className="space-y-4"
         >
-          <FFCard variant="primary" className="space-y-3 p-6 text-white">
-            <p className="font-display text-xl font-bold text-white">Family coin flow</p>
-            <p className="text-sm text-white/75">
-              Track the rewards children earn and what the family spends them on.
-            </p>
-          </FFCard>
 
           {/* Totals only from a successful load: zeros after a failure looked like real data (MOB-005). */}
           {!state.isLoading && !state.error && (
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-3 gap-2">
               <FFCard className="p-4">
                 <p className="text-xs font-semibold text-gray-500">Coins earned</p>
-                <p className="mt-2 font-numbers text-2xl text-primary">{totals.earned}</p>
+                <p className="mt-2 font-numbers text-xl text-primary">{totals.earned}</p>
               </FFCard>
               <FFCard className="p-4">
                 <p className="text-xs font-semibold text-gray-500">Coins spent</p>
-                <p className="mt-2 font-numbers text-2xl text-primary">{totals.spent}</p>
+                <p className="mt-2 font-numbers text-xl text-primary">{totals.spent}</p>
               </FFCard>
               <FFCard className="p-4">
                 <p className="text-xs font-semibold text-gray-500">Children tracked</p>
-                <p className="mt-2 font-numbers text-2xl text-primary">{state.children.length}</p>
+                <p className="mt-2 font-numbers text-xl text-primary">{state.children.length}</p>
               </FFCard>
             </div>
           )}
@@ -203,7 +197,7 @@ const FamilyLedgerScreen: React.FC = () => {
             </div>
           </FFCard>
 
-          <FFCard className="space-y-5 p-4 sm:p-5 lg:p-6">
+          <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
             <FFSectionHeader icon={<Coins />} title="Transactions" />
 
             {state.isLoading ? (

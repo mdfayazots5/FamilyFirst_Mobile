@@ -234,35 +234,14 @@ const AttendanceMarkingScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-44">
+    <div className="pb-44">
       <FFPageHeader
         title="Mark attendance"
         subtitle="Update each assigned child before submitting"
         showBack
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-4 p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">
-                Attendance
-              </p>
-              <h1 className="mt-1 text-xl font-display font-bold text-white sm:text-2xl">
-                Fast classroom check-in
-              </h1>
-              <p className="mt-2 text-sm text-white/80">
-                Move through the list quickly, add notes when needed, and submit once all students are reviewed.
-              </p>
-            </div>
-            <span className="rounded-full bg-white/10 px-3 py-2 text-right">
-              <p className="font-numbers text-2xl text-white">{loadState.records.length}</p>
-              <p className="text-[10px] font-body font-semibold uppercase tracking-wider text-white/70">
-                Students
-              </p>
-            </span>
-          </div>
-        </FFCard>
+      <main className="page-enter flex w-full flex-col gap-4">
 
         {isOffline ? (
           <FFCard variant="warm" className="p-4">
@@ -300,10 +279,10 @@ const AttendanceMarkingScreen: React.FC = () => {
               { label: 'Left early', value: stats.leftEarly, tone: 'bg-primary/10 text-primary' },
             ].map((item) => (
               <FFCard key={item.label} className="p-4">
-                <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider ${item.tone}`}>
+                <span className={`inline-flex rounded-full px-3 py-1 text-xs font-body font-bold uppercase tracking-wider ${item.tone}`}>
                   {item.label}
                 </span>
-                <p className="mt-3 font-numbers text-2xl text-primary">{item.value}</p>
+                <p className="mt-3 font-numbers text-xl text-primary">{item.value}</p>
               </FFCard>
             ))}
           </div>
@@ -316,7 +295,7 @@ const AttendanceMarkingScreen: React.FC = () => {
               {loadState.customStatuses.map((status) => (
                 <span
                   key={status.id}
-                  className="rounded-full border border-black/5 bg-white px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider text-primary"
+                  className="rounded-full border border-black/5 bg-white px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-primary"
                 >
                   {status.name}
                 </span>
@@ -363,7 +342,7 @@ const AttendanceMarkingScreen: React.FC = () => {
                         {record.comment ? record.comment : 'No note added yet'}
                       </p>
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider ${statusTone[record.status]}`}>
+                    <span className={`rounded-full px-3 py-1 text-xs font-body font-bold uppercase tracking-wider ${statusTone[record.status]}`}>
                       {record.status}
                     </span>
                   </div>

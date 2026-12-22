@@ -3,7 +3,6 @@ import {
   Bell,
   BookOpen,
   MessageSquare,
-  RefreshCw,
   Star,
   TriangleAlert,
 } from 'lucide-react';
@@ -18,6 +17,7 @@ import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { Feedback, FeedbackRepository, FeedbackType } from '../../teacher/repositories/FeedbackRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE } from '../../../core/utils/format';
 
 type InboxFilter = 'All' | 'Unread' | FeedbackType;
@@ -104,6 +104,9 @@ const FeedbackInboxScreen: React.FC = () => {
     }
   }, [familyId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadInbox);
+
   useEffect(() => {
     void loadInbox();
   }, [loadInbox]);
@@ -117,29 +120,18 @@ const FeedbackInboxScreen: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         title="Feedback inbox"
         subtitle="Teacher messages, alerts, and summaries"
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadInbox()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 pb-24">
-        <FFCard className="shadow-card p-5">
+      <main className="flex w-full flex-col gap-4">
+        <FFCard className="shadow-card p-4">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 className="font-display text-2xl font-bold text-primary">Keep school communication clear</h1>
+              <h1 className="font-display text-xl font-bold text-primary">Keep school communication clear</h1>
               <p className="mt-2 font-body text-sm text-slate-500">
                 Review observations, homework notes, and urgent teacher messages in one stream.
               </p>
@@ -169,7 +161,7 @@ const FeedbackInboxScreen: React.FC = () => {
         {state.status === 'loading' && inbox.length === 0 ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, index) => (
-              <FFCard key={index} className="shadow-card p-5">
+              <FFCard key={index} className="shadow-card p-4">
                 <FFShimmer width="35%" height={18} />
                 <FFShimmer className="mt-4" width="100%" height={14} />
                 <FFShimmer className="mt-2" width="75%" height={14} />
@@ -206,7 +198,7 @@ const FeedbackInboxScreen: React.FC = () => {
                     key={item.id}
                     hoverable
                     onClick={() => navigate(`/parent/feedback/${item.id}`)}
-                    className="shadow-card p-5"
+                    className="shadow-card p-4"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3">

@@ -16,15 +16,15 @@ const TeacherProfileScreen: React.FC = () => {
   const firstName = user?.name?.split(' ')[0] ?? 'Teacher';
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Teacher profile"
         subtitle="Professional details and quick links"
         showBack
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="p-5 sm:p-6">
+      <main className="page-enter flex w-full flex-col gap-4">
+        <FFCard variant="primary" className="p-4 sm:p-6">
           <div className="flex items-center gap-4">
             <FFAvatar name={user?.name || 'Teacher'} size="xl" />
             <div className="min-w-0 flex-1">

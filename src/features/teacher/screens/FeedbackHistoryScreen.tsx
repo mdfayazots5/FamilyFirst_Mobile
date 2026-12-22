@@ -123,27 +123,14 @@ const FeedbackHistoryScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Feedback history"
         subtitle="Recent notes shared with families"
         showBack
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-4 p-5 sm:p-6">
-          <div className="min-w-0">
-            <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">
-              History
-            </p>
-            <h1 className="mt-1 text-xl font-display font-bold text-white sm:text-2xl">
-              Track what families have received
-            </h1>
-            <p className="mt-2 text-sm text-white/80">
-              Review acknowledgements, search old notes, and remove messages still inside the edit window.
-            </p>
-          </div>
-        </FFCard>
+      <main className="page-enter flex w-full flex-col gap-4">
 
         <FFCard className="p-4">
           <label className="flex items-center gap-3 rounded-xl border border-black/5 bg-white px-4">
@@ -199,15 +186,15 @@ const FeedbackHistoryScreen: React.FC = () => {
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider ${typeTone[item.type]}`}>
+                        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-body font-bold uppercase tracking-wider ${typeTone[item.type]}`}>
                           {item.type}
                         </span>
                         {item.acknowledgedAt ? (
-                          <span className="rounded-full bg-success/10 px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider text-success">
+                          <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-success">
                             Acknowledged
                           </span>
                         ) : (
-                          <span className="rounded-full bg-accent/10 px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider text-accent">
+                          <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-accent">
                             Awaiting response
                           </span>
                         )}

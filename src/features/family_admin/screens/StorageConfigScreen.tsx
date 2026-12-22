@@ -73,14 +73,14 @@ const StorageConfigScreen: React.FC = () => {
   const usedPct = config ? Math.round(config.storageUsedBytes / config.storageQuotaBytes * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Storage"
         subtitle="Document storage provider and limits"
         showBack
       />
 
-      <main className="px-4 py-5 space-y-4 page-enter">
+      <main className="space-y-4 page-enter">
 
         {isLoading ? (
           <div className="space-y-3">

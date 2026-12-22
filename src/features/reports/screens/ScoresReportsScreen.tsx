@@ -79,9 +79,9 @@ const ScoresReportsScreen: React.FC = () => {
 
   if (children.isLoading) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Performance" showBack />
-        <div className="px-4 pt-4 space-y-3">
+        <div className="space-y-3">
           <FFShimmer className="h-40 rounded-ff" />
           <FFShimmer className="h-52 rounded-ff" />
           <FFShimmer className="h-64 rounded-ff" />
@@ -92,7 +92,7 @@ const ScoresReportsScreen: React.FC = () => {
 
   if (children.error) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Performance" showBack />
         <FFErrorState message={children.error} type={children.errorKind} onRetry={children.reload} />
       </div>
@@ -101,7 +101,7 @@ const ScoresReportsScreen: React.FC = () => {
 
   if (!activeChild) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Performance" showBack />
         <FFEmptyState title="No children yet" message="Add a child to your family to see their pillar scores here." />
       </div>
@@ -109,9 +109,9 @@ const ScoresReportsScreen: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
-        title="Performance Matrix"
+        title="Reports"
         showBack
         rightAction={
           <button
@@ -124,17 +124,18 @@ const ScoresReportsScreen: React.FC = () => {
         }
       />
 
-      {/* Child selector — inside header extension */}
-      <div className="bg-primary px-4 pb-3">
-        <div className="flex gap-2 p-1.5 bg-white/10 rounded-ff">
+      {/* Child selector: a compact segmented control (FF-126; was a navy band from the old header). */}
+      {(children.data?.length ?? 0) > 1 ? (
+      <div className="mb-4">
+        <div className="flex gap-1 rounded-ff bg-white p-1 shadow-card">
           {(children.data ?? []).map(child => (
             <button
               key={child.id}
               onClick={() => setSelectedChildId(child.id)}
-              className={`flex-1 min-h-12 py-2.5 rounded-xl font-body text-sm font-medium transition-colors ${
+              className={`flex-1 min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${
                 activeChild.id === child.id
-                  ? 'bg-white text-primary shadow-sm'
-                  : 'text-white/70'
+                  ? 'bg-primary text-white'
+                  : 'text-slate-600 hover:bg-primary/5'
               }`}
             >
               {child.label}
@@ -142,8 +143,9 @@ const ScoresReportsScreen: React.FC = () => {
           ))}
         </div>
       </div>
+      ) : null}
 
-      <div className="px-4 pt-4 space-y-4">
+      <div className="space-y-4">
         {history.error ? (
           <FFErrorState message={history.error} type={history.errorKind} onRetry={history.reload} />
         ) : history.isLoading && !latest ? (
@@ -159,13 +161,13 @@ const ScoresReportsScreen: React.FC = () => {
         ) : (
           <>
             {/* Score hero */}
-            <FFCard className="p-5">
+            <FFCard className="p-4">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <p className="font-body text-xs text-gray-400 mb-1">Pillar Total</p>
-                  <p className="font-numbers text-7xl font-bold text-primary leading-none">
+                  <p className="font-body text-xs text-slate-600 mb-1">Pillar total</p>
+                  <p className="ff-stat-value text-primary">
                     {total}
-                    <span className="text-xl text-gray-300">/{PILLAR_MAX * PILLAR_KEYS.length}</span>
+                    <span className="text-base text-slate-400">/{PILLAR_MAX * PILLAR_KEYS.length}</span>
                   </p>
                 </div>
                 <div className={`flex items-center gap-2 px-3 py-2 rounded-ff ${
@@ -192,7 +194,7 @@ const ScoresReportsScreen: React.FC = () => {
 
             {/* Insight — derived from the loaded history only */}
             {strongestPillar && (
-              <FFCard variant="primary" className="p-5 text-white">
+              <FFCard variant="primary" className="p-4 text-white">
                 <div className="flex items-center gap-2 mb-3">
                   <BarChart3 className="w-4 h-4 text-accent" />
                   <p className="font-body text-xs text-white/60 font-medium">Period Insight</p>

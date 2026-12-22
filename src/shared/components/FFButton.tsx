@@ -34,7 +34,7 @@ const FFButton: React.FC<FFButtonProps> = ({
   const sizes = {
     sm: 'min-h-12 min-w-12 px-4 py-2.5 text-sm font-bold rounded-ff-sm',
     md: 'min-h-12 min-w-12 px-5 py-3 text-sm font-bold rounded-ff',
-    lg: 'min-h-14 min-w-14 px-6 py-4 text-base font-bold rounded-ff-lg',
+    lg: 'min-h-14 min-w-14 px-6 py-4 text-base font-bold rounded-ff',
   };
 
   return (

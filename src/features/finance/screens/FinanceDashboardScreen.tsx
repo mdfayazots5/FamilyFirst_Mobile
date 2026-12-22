@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { FinanceProvider, useFinance } from '../providers/FinanceProvider';
 import { FinanceTransaction, FINANCE_CATEGORY_ICONS, FINANCE_DEFAULT_ICON } from '../repositories/FinanceRepository';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
@@ -60,13 +61,14 @@ const FinanceDashboardContent: React.FC = () => {
   const { dashboard, isLoading, error, errorKind, loadDashboard, categoryLabel } = useFinance();
 
   useEffect(() => { loadDashboard(); }, [loadDashboard]);
+  useRefreshOnResume(loadDashboard);
 
   // Error first: `!dashboard` alone kept the shimmer up forever after a failed load.
   if (!isLoading && error) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Family Finance" />
-        <div className="px-4 pt-4">
+        <div>
           <FFErrorState
             title={errorKind === 'forbidden' ? 'Finance is private' : undefined}
             message={error}
@@ -80,9 +82,9 @@ const FinanceDashboardContent: React.FC = () => {
 
   if (isLoading || !dashboard) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Family Finance" />
-        <div className="px-4 pt-4 space-y-3">
+        <div className="space-y-3">
           <FFShimmer className="h-28 rounded-ff" />
           <FFShimmer className="h-16 rounded-ff" />
           <FFShimmer className="h-40 rounded-ff" />
@@ -94,24 +96,19 @@ const FinanceDashboardContent: React.FC = () => {
   const { healthScore, memberCards, todaysTransactions, alerts, upcomingCommitments } = dashboard;
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Family Finance"
         subtitle={new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
         rightAction={
-          <div className="flex gap-1">
-            <button onClick={loadDashboard} className="p-2 rounded-xl bg-white/10" aria-label="Refresh">
-              <TrendingUp className="w-4 h-4 text-white" />
-            </button>
-            <button onClick={() => navigate('/finance/settings')} className="p-2 rounded-xl bg-white/10" aria-label="Settings">
-              <Settings className="w-4 h-4 text-white" />
-            </button>
-          </div>
+          <button onClick={() => navigate('/finance/settings')} className="touch-target rounded-full" aria-label="Finance settings">
+            <Settings className="h-5 w-5" />
+          </button>
         }
       />
 
       {/* Health score strip — inside header */}
-      <div className="bg-primary px-5 pb-5">
+      <div className="rounded-ff bg-primary p-3">
         <div className="bg-white/10 rounded-ff p-4 flex items-center gap-4">
           <HealthGauge status={healthScore.healthStatus} rate={healthScore.savingsRatePct} />
           <div className="flex-1 space-y-1">
@@ -137,7 +134,7 @@ const FinanceDashboardContent: React.FC = () => {
         </div>
       </div>
 
-      <div className="px-4 pt-4 pb-24 space-y-4 page-enter">
+      <div className="space-y-4 page-enter">
         {/* Alerts */}
         {alerts.length > 0 && (
           <div className="space-y-2">

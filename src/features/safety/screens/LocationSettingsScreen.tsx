@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import {  } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { SafetyRepository, LocationSettings, MemberLocationSetting } from '../repositories/SafetyRepository';
 import FFButton from '../../../shared/components/FFButton';
@@ -8,6 +8,7 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import { useApiResource } from '../../../core/hooks/useApiResource';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 
 // SL-08 — Location Settings (FamilyAdmin only)
 // Adults require explicit consent before enabling sharing (enforced by backend 422).
@@ -31,6 +32,8 @@ const LocationSettingsScreen: React.FC = () => {
   const isLoading = resource.isLoading;
   const loadError = familyId ? resource.error : 'Family details are not available.';
   const load = resource.reload;
+  // FF-126: reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(load);
   const [updates, setUpdates]   = useState<Record<string, MemberUpdate>>({});
   const [isSaving, setIsSaving]   = useState(false);
   const [error, setError]         = useState<string | null>(null);
@@ -76,19 +79,14 @@ const LocationSettingsScreen: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-44">
+    <div className="pb-44">
       <FFPageHeader
         title="Location Settings"
         subtitle="Manage who shares their location"
         showBack
-        rightAction={
-          <button onClick={load} className="p-2 rounded-xl bg-white/10" aria-label="Refresh">
-            <RefreshCw className={`w-4 h-4 text-white ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
-        }
       />
 
-      <div className="px-4 pt-5 pb-32 space-y-4">
+      <div className="space-y-4">
         {/* Privacy notice */}
         <div className="bg-primary/5 border border-primary/20 rounded-ff p-4">
           <p className="font-body text-xs font-semibold text-primary">Privacy First</p>

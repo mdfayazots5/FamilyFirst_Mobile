@@ -131,10 +131,10 @@ const AddMemberScreen: React.FC = () => {
 
   if (state.isSuccess) {
     return (
-      <div className="min-h-screen bg-bg-cream page-enter">
+      <div className="page-enter">
         <FFPageHeader title="Member added" subtitle="The invite is ready to continue" />
-        <main className="mx-auto max-w-lg px-4 py-6 pb-24 sm:px-6">
-          <FFCard className="space-y-5 p-6 text-center">
+        <main>
+          <FFCard className="space-y-4 p-4 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-ff bg-success/10 text-success">
               <CheckCircle2 className="h-8 w-8" />
             </div>
@@ -159,7 +159,7 @@ const AddMemberScreen: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-bg-cream page-enter">
+    <div className="page-enter">
       <FFPageHeader title="Add member" subtitle="Bring someone new into your family space" showBack onBack={() => navigate(-1)} />
 
       <main className="mx-auto max-w-3xl px-4 py-6 pb-24 sm:px-6">
@@ -169,14 +169,8 @@ const AddMemberScreen: React.FC = () => {
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className="space-y-4"
         >
-          <FFCard variant="primary" className="space-y-3 p-6 text-white">
-            <p className="font-display text-xl font-bold text-white">Invite a new family member</p>
-            <p className="text-sm text-white/75">
-              Add parents, elders, teachers, or children with the right role and relationship.
-            </p>
-          </FFCard>
 
-          <FFCard className="space-y-5 p-4 sm:p-5 lg:p-6">
+          <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
             <FFSectionHeader icon={<UserPlus />} title="Member details" />
 
             {state.isOptionsLoading ? (
@@ -192,7 +186,7 @@ const AddMemberScreen: React.FC = () => {
             ) : null}
 
             {!state.isOptionsLoading && state.roleOptions.length > 0 ? (
-              <form className="space-y-5" onSubmit={handleSubmit}>
+              <form className="space-y-4" onSubmit={handleSubmit}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <label htmlFor="memberName" className="block text-xs font-semibold text-gray-500">

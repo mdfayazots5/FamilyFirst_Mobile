@@ -50,7 +50,7 @@ const SafeZoneManagerScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Safe Zones"
         subtitle={`${zones.length} zone${zones.length !== 1 ? 's' : ''} configured`}
@@ -65,7 +65,7 @@ const SafeZoneManagerScreen: React.FC = () => {
         }
       />
 
-      <div className="px-4 pt-4 pb-24 space-y-3">
+      <div className="space-y-3">
         {actionError && <p role="alert" className="font-body text-sm text-alert">{actionError}</p>}
         {resource.isLoading ? (
           <div className="space-y-2">

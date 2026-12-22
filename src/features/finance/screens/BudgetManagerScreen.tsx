@@ -42,14 +42,14 @@ const BudgetManagerContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Budget Manager"
         subtitle={new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
         showBack
       />
 
-      <div className="px-4 pt-4 pb-24 space-y-3">
+      <div className="space-y-3">
         {saveError && <p role="alert" className="font-body text-sm text-alert">{saveError}</p>}
         {isLoading ? (
           [...Array(6)].map((_, i) => <FFShimmer key={i} className="h-20 rounded-ff" />)

@@ -25,14 +25,10 @@ const ElderSettingsScreen: React.FC = () => {
   const { fontSize, setFontSize } = useElderSettings();
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader title="Elder settings" subtitle="Readable, calm, and easy to use" showBack />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 pb-24">
-        <FFCard variant="primary" className="p-5 text-white">
-          <p className="font-body text-sm text-white/75">Make the elder space comfortable</p>
-          <h1 className="mt-1 font-display text-3xl font-bold">Choose the settings that feel best for you</h1>
-        </FFCard>
+      <main className="flex w-full flex-col gap-4">
 
         <section className="space-y-4">
           <FFSectionHeader icon={<Type />} title="Text size" />
@@ -42,7 +38,7 @@ const ElderSettingsScreen: React.FC = () => {
                 key={size.value}
                 hoverable
                 onClick={() => setFontSize(size.value)}
-                className={`p-5 shadow-card ${fontSize === size.value ? 'border-primary/30 bg-[#FDF9F4]' : ''}`}
+                className={`p-4 shadow-card ${fontSize === size.value ? 'border-primary/30 bg-[#FDF9F4]' : ''}`}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -68,7 +64,7 @@ const ElderSettingsScreen: React.FC = () => {
             <FFCard
               hoverable
               onClick={() => navigate('/notifications/preferences')}
-              className="p-5 shadow-card"
+              className="p-4 shadow-card"
             >
               <p className="font-display text-lg font-semibold text-primary">Notifications</p>
               <p className="mt-2 font-body text-sm text-slate-500">
@@ -80,7 +76,7 @@ const ElderSettingsScreen: React.FC = () => {
               onClick={() => {
                 window.location.href = 'tel:112';
               }}
-              className="p-5 shadow-card"
+              className="p-4 shadow-card"
             >
               <div className="flex items-center gap-3">
                 <Phone size={18} className="text-alert" />

@@ -3,7 +3,6 @@ import {
   Bell,
   BookOpen,
   MessageSquare,
-  RefreshCw,
   Send,
   Star,
   TriangleAlert,
@@ -20,6 +19,7 @@ import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { Feedback, FeedbackRepository, FeedbackType } from '../../teacher/repositories/FeedbackRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE } from '../../../core/utils/format';
 
 type DetailState =
@@ -90,6 +90,9 @@ const FeedbackDetailScreen: React.FC = () => {
     }
   }, [familyId, feedbackId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadDetail);
+
   useEffect(() => {
     void loadDetail();
   }, [loadDetail]);
@@ -123,27 +126,16 @@ const FeedbackDetailScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         title="Feedback detail"
         subtitle="Teacher note and parent response"
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadDetail()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 pb-24">
+      <main className="flex w-full flex-col gap-4">
         {state.status === 'loading' && !feedback ? (
-          <FFCard className="shadow-card p-5">
+          <FFCard className="shadow-card p-4">
             <FFShimmer width="35%" height={18} />
             <FFShimmer className="mt-4" width="100%" height={16} />
             <FFShimmer className="mt-2" width="85%" height={16} />
@@ -156,12 +148,12 @@ const FeedbackDetailScreen: React.FC = () => {
 
         {feedback ? (
           <>
-            <FFCard className="shadow-card p-5">
-              <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+            <FFCard className="shadow-card p-4">
+              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div className="flex items-center gap-4">
                   <FFAvatar name={feedback.childName} size="lg" />
                   <div>
-                    <p className="font-display text-2xl font-bold text-primary">{feedback.childName}</p>
+                    <p className="font-display text-xl font-bold text-primary">{feedback.childName}</p>
                     <p className="mt-1 font-body text-sm text-slate-500">{feedback.teacherName}</p>
                   </div>
                 </div>
@@ -184,7 +176,7 @@ const FeedbackDetailScreen: React.FC = () => {
 
             <section className="space-y-4">
               <FFSectionHeader icon={<MessageSquare />} title="Teacher message" />
-              <FFCard className="shadow-card p-5">
+              <FFCard className="shadow-card p-4">
                 <div className="flex items-start gap-3">
                   <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
                     {iconByType[feedback.type]}
@@ -203,23 +195,23 @@ const FeedbackDetailScreen: React.FC = () => {
               <section className="space-y-4">
                 <FFSectionHeader icon={<BookOpen />} title="Weekly summary" />
                 <div className="grid gap-4 md:grid-cols-2">
-                  <FFCard className="shadow-card p-5">
+                  <FFCard className="shadow-card p-4">
                     <p className="font-body text-sm text-slate-500">Attendance rate</p>
-                    <p className="mt-2 font-display text-3xl font-bold text-primary">
+                    <p className="mt-2 font-display text-xl font-bold text-primary">
                       {feedback.weeklyData.attendanceRate}%
                     </p>
                   </FFCard>
-                  <FFCard className="shadow-card p-5">
+                  <FFCard className="shadow-card p-4">
                     <p className="font-body text-sm text-slate-500">Homework rate</p>
-                    <p className="mt-2 font-display text-3xl font-bold text-primary">
+                    <p className="mt-2 font-display text-xl font-bold text-primary">
                       {feedback.weeklyData.homeworkRate}%
                     </p>
                   </FFCard>
-                  <FFCard className="shadow-card p-5">
+                  <FFCard className="shadow-card p-4">
                     <p className="font-display text-lg font-semibold text-primary">Standout</p>
                     <p className="mt-2 font-body text-sm text-slate-500">{feedback.weeklyData.standout}</p>
                   </FFCard>
-                  <FFCard className="shadow-card p-5">
+                  <FFCard className="shadow-card p-4">
                     <p className="font-display text-lg font-semibold text-primary">Focus area</p>
                     <p className="mt-2 font-body text-sm text-slate-500">{feedback.weeklyData.focusArea}</p>
                   </FFCard>
@@ -229,7 +221,7 @@ const FeedbackDetailScreen: React.FC = () => {
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Send />} title="Parent response" />
-              <FFCard className="shadow-card p-5">
+              <FFCard className="shadow-card p-4">
                 <label className="block">
                   <span className="font-body text-sm text-slate-500">Add a response for the teacher</span>
                   <textarea

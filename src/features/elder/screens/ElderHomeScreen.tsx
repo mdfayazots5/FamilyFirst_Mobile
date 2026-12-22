@@ -3,7 +3,6 @@ import {
   CalendarDays,
   Heart,
   Phone,
-  RefreshCw,
   Users,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -13,11 +12,14 @@ import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import FFGreeting from '../../../shared/components/FFGreeting';
+import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { CalendarEvent, CalendarRepository, EventType } from '../../calendar/repositories/CalendarRepository';
 import { ElderEventTypeOption, ElderRepository, GrandchildStatus } from '../repositories/ElderRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE, formatEventTypeLabel } from '../../../core/utils/format';
 
 type ElderTimelineFilter = 'All' | EventType;
@@ -104,6 +106,9 @@ const ElderHomeScreen: React.FC = () => {
     }
   }, [familyId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadScreen);
+
   useEffect(() => {
     void loadScreen();
   }, [loadScreen]);
@@ -114,40 +119,19 @@ const ElderHomeScreen: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         variant="home"
         roleLabel="Elder"
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadScreen()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 pb-24">
-        <FFCard variant="primary" className="p-5 text-white">
-          <p className="font-body text-sm text-white/75">Namaste, {user?.name?.split(' ')[0] ?? 'Elder'}</p>
-          <h1 className="mt-1 font-display text-3xl font-bold">Family moments close to your heart</h1>
-          <p className="mt-3 font-body text-sm leading-6 text-white/80">
-            Keep up with grandchildren, family plans, and small ways to encourage them every day.
-          </p>
-        </FFCard>
+      <main className="flex w-full flex-col gap-4">
+        <FFGreeting name={user?.name} salutation="Namaste" />
 
         {state.status === 'loading' && !screenData ? (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2">
             {Array.from({ length: 2 }).map((_, index) => (
-              <FFCard key={index} className="p-5 shadow-card">
-                <FFShimmer width="40%" height={18} />
-                <FFShimmer className="mt-4" width="85%" height={14} />
-                <FFShimmer className="mt-2" width="60%" height={14} />
-              </FFCard>
+              <FFShimmer key={index} height={72} borderRadius="1rem" />
             ))}
           </div>
         ) : null}
@@ -164,31 +148,21 @@ const ElderHomeScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
-            <section className="grid gap-4 md:grid-cols-3">
-              <FFCard className="p-5 shadow-card">
-                <p className="font-body text-xs uppercase tracking-wider text-slate-500">Grandchildren</p>
-                <p className="mt-3 font-display text-3xl font-bold text-primary">{screenData.grandchildren.length}</p>
-                <p className="mt-2 font-body text-sm text-slate-500">Children you can encourage and follow closely.</p>
-              </FFCard>
-              <FFCard className="p-5 shadow-card">
-                <p className="font-body text-xs uppercase tracking-wider text-slate-500">Upcoming events</p>
-                <p className="mt-3 font-display text-3xl font-bold text-primary">{screenData.events.length}</p>
-                <p className="mt-2 font-body text-sm text-slate-500">Family plans visible to you this month.</p>
-              </FFCard>
-              <FFCard className="p-5 shadow-card">
-                <p className="font-body text-xs uppercase tracking-wider text-slate-500">Quick support</p>
-                <FFButton
-                  variant="outline"
-                  className="mt-4 w-full"
-                  icon={<Phone size={16} />}
-                  onClick={() => {
-                    window.location.href = 'tel:112';
-                  }}
-                >
-                  Emergency call
-                </FFButton>
-              </FFCard>
-            </section>
+            {/* FF-126: compact numbers; the emergency call stays one tap away. */}
+            <FFStatRow>
+              <FFStatTile icon={<Users />} value={screenData.grandchildren.length} label="Grandchildren" />
+              <FFStatTile icon={<CalendarDays />} value={screenData.events.length} label="Upcoming events" onClick={() => navigate('/calendar')} />
+            </FFStatRow>
+            <FFButton
+              variant="outline"
+              className="w-full"
+              icon={<Phone size={16} />}
+              onClick={() => {
+                window.location.href = 'tel:112';
+              }}
+            >
+              Emergency call
+            </FFButton>
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Users />} title="Grandchildren" />
@@ -204,7 +178,7 @@ const ElderHomeScreen: React.FC = () => {
                       key={child.id}
                       hoverable
                       onClick={() => navigate(`/elder/appreciate/${child.id}`)}
-                      className="p-5 shadow-card"
+                      className="p-4 shadow-card"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div>
@@ -272,7 +246,7 @@ const ElderHomeScreen: React.FC = () => {
               ) : (
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {filteredEvents.slice(0, 3).map((event) => (
-                    <FFCard key={event.id} className="p-5 shadow-card">
+                    <FFCard key={event.id} className="p-4 shadow-card">
                       <p className="font-display text-lg font-semibold text-primary">{event.title}</p>
                       <p className="mt-2 font-body text-sm text-slate-500">{formatEventTypeLabel(event.type)}</p>
                       <p className="mt-2 font-body text-sm text-slate-500">

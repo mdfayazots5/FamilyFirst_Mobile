@@ -3,14 +3,13 @@ import {
   Calendar as CalendarIcon,
   ChevronRight,
   Clock,
-  List,
   Plus,
-  RefreshCw,
   Users,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import { CalendarEvent, CalendarRepository } from '../repositories/CalendarRepository';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
@@ -100,6 +99,8 @@ const FamilyCalendarScreen: React.FC = () => {
     error: null,
   });
   const [reloadToken, refreshEvents] = useReducer((value: number) => value + 1, 0);
+  // FF-126: events reload when the user returns to the app; no Refresh button.
+  useRefreshOnResume(refreshEvents);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<'month' | 'list'>(
     user?.role === UserRole.ELDER ? 'list' : 'month',
@@ -217,7 +218,7 @@ const FamilyCalendarScreen: React.FC = () => {
               {day}
             </span>
             {dayEvents.length > 0 ? (
-              <span className="rounded-full bg-accent/10 px-2.5 py-1 text-[10px] font-body font-bold tracking-wider text-accent">
+              <span className="rounded-full bg-accent/10 px-2.5 py-1 text-xs font-body font-bold tracking-wider text-accent">
                 {dayEvents.length} plan{dayEvents.length > 1 ? 's' : ''}
               </span>
             ) : null}
@@ -250,7 +251,7 @@ const FamilyCalendarScreen: React.FC = () => {
   }, [currentDate, monthEvents, navigate]);
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Family Calendar"
         subtitle="Shared plans and reminders"
@@ -269,37 +270,21 @@ const FamilyCalendarScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-3 p-5 sm:p-6">
-          <p className="text-sm font-body text-white/80">
-            Keep appointments, school moments, and family plans easy to review in one place.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <FFButton
+      <main className="page-enter flex w-full flex-col gap-4">
+        {/* FF-126: a compact view switch instead of a navy intro card. */}
+        <div className="grid grid-cols-2 gap-1 rounded-ff bg-white p-1 shadow-card" role="group" aria-label="Calendar view">
+          {(['month', 'list'] as const).map((mode) => (
+            <button
+              key={mode}
               type="button"
-              variant={viewMode === 'month' ? 'accent' : 'outline'}
-              onClick={() => setViewMode('month')}
+              aria-pressed={viewMode === mode}
+              onClick={() => setViewMode(mode)}
+              className={`min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${viewMode === mode ? 'bg-primary text-white' : 'text-slate-600 hover:bg-primary/5'}`}
             >
-              Month view
-            </FFButton>
-            <FFButton
-              type="button"
-              variant={viewMode === 'list' ? 'accent' : 'outline'}
-              onClick={() => setViewMode('list')}
-              icon={<List className="h-4 w-4" />}
-            >
-              List view
-            </FFButton>
-            <FFButton
-              type="button"
-              variant="ghost"
-              icon={<RefreshCw className={`h-4 w-4 ${state.status === 'loading' ? 'animate-spin' : ''}`} />}
-              onClick={() => refreshEvents()}
-            >
-              Refresh
-            </FFButton>
-          </div>
-        </FFCard>
+              {mode === 'month' ? 'Month' : 'List'}
+            </button>
+          ))}
+        </div>
 
         {state.status === 'loading' && state.events.length === 0 ? (
           <div className="space-y-3">
@@ -408,7 +393,7 @@ const FamilyCalendarScreen: React.FC = () => {
                                   </p>
                                 </div>
                                 <span
-                                  className={`rounded-full px-2.5 py-1 text-[10px] font-body font-bold tracking-wider ${eventBadgeClasses(event.type)}`}
+                                  className={`rounded-full px-2.5 py-1 text-xs font-body font-bold tracking-wider ${eventBadgeClasses(event.type)}`}
                                 >
                                   {formatEventTypeLabel(event.type)}
                                 </span>
@@ -441,7 +426,7 @@ const FamilyCalendarScreen: React.FC = () => {
                         </p>
                       </div>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-body font-bold tracking-wider ${eventBadgeClasses(event.type)}`}
+                        className={`rounded-full px-2.5 py-1 text-xs font-body font-bold tracking-wider ${eventBadgeClasses(event.type)}`}
                       >
                         {formatEventTypeLabel(event.type)}
                       </span>

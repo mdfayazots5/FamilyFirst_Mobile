@@ -36,7 +36,7 @@ const CategoryViewScreen: React.FC = () => {
   const load = resource.reload;
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title={categoryName}
         subtitle={documents.length > 0 ? `${documents.length} document${documents.length !== 1 ? 's' : ''}` : undefined}
@@ -48,7 +48,7 @@ const CategoryViewScreen: React.FC = () => {
         }
       />
 
-      <main className="px-4 pt-4 space-y-4 pb-24 page-enter">
+      <main className="space-y-4 page-enter">
         {/* Sort controls */}
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-gray-400 flex-shrink-0" />
@@ -73,7 +73,7 @@ const CategoryViewScreen: React.FC = () => {
             {[...Array(5)].map((_, i) => <FFShimmer key={i} className="h-16 rounded-ff" />)}
           </div>
         ) : error ? (
-          <div className="text-center py-12">
+          <div className="text-center py-8">
             <p className="font-body text-sm text-alert mb-3">{error}</p>
             <FFButton variant="outline" size="sm" onClick={load}>Retry</FFButton>
           </div>

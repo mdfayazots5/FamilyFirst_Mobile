@@ -110,7 +110,7 @@ const FamilyMembersScreen: React.FC = () => {
   const adminCount = state.members.filter((member) => member.role === UserRole.FAMILY_ADMIN).length;
 
   return (
-    <div className="min-h-screen bg-bg-cream page-enter">
+    <div className="page-enter">
       <FFPageHeader
         title="Family members"
         subtitle="Everyone in your home, in one calm place"
@@ -125,38 +125,30 @@ const FamilyMembersScreen: React.FC = () => {
         }
       />
 
-      <main className="mx-auto max-w-4xl px-4 py-6 pb-24 sm:px-6">
+      <main>
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className="space-y-4"
         >
-          <FFCard variant="primary" className="space-y-3 p-6 text-white">
-            <p className="font-display text-xl font-bold text-white">Your family circle</p>
-            <p className="text-sm text-white/75">
-              {isFamilyAdmin
-                ? 'As Family Admin, you can invite, add, edit, and remove members of your family.'
-                : 'View the people and roles in your family.'}
-            </p>
-          </FFCard>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2">
             <FFCard className="p-4">
               <p className="text-xs font-semibold text-gray-500">Total members</p>
-              <p className="mt-2 font-numbers text-2xl text-primary">{state.members.length}</p>
+              <p className="mt-2 font-numbers text-xl text-primary">{state.members.length}</p>
             </FFCard>
             <FFCard className="p-4">
               <p className="text-xs font-semibold text-gray-500">Children</p>
-              <p className="mt-2 font-numbers text-2xl text-primary">{childCount}</p>
+              <p className="mt-2 font-numbers text-xl text-primary">{childCount}</p>
             </FFCard>
             <FFCard className="p-4">
               <p className="text-xs font-semibold text-gray-500">Parents and elders</p>
-              <p className="mt-2 font-numbers text-2xl text-primary">{parentCount + elderCount}</p>
+              <p className="mt-2 font-numbers text-xl text-primary">{parentCount + elderCount}</p>
             </FFCard>
           </div>
 
-          <FFCard className="space-y-5 p-4 sm:p-5 lg:p-6">
+          <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
             <FFSectionHeader icon={<Users />} title="My family" />
             {notice && <p role="status" className="rounded-xl bg-success/10 p-3 text-sm font-semibold text-success">{notice}</p>}
 

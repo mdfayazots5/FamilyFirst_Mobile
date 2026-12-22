@@ -35,25 +35,25 @@ const ExpiryDashboardScreen: React.FC = () => {
   const amberCount = documents.filter(d => d.expiryStatus === 'Amber').length;
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Expiry Dashboard"
         subtitle="Documents expiring within 90 days"
         showBack
       />
 
-      <main className="px-4 pt-4 pb-24 space-y-4 page-enter">
+      <main className="space-y-4 page-enter">
         {/* Summary tiles */}
         {!isLoading && documents.length > 0 && (
           <div className="grid grid-cols-2 gap-3">
             <FFCard className="p-4">
               <AlertTriangle className="w-5 h-5 text-alert mb-2" />
-              <p className="font-numbers font-medium text-2xl text-alert tabular-nums">{redCount}</p>
+              <p className="font-numbers font-medium text-xl text-alert tabular-nums">{redCount}</p>
               <p className="font-body text-xs text-gray-400 mt-0.5">Expiring &lt;30 days</p>
             </FFCard>
             <FFCard className="p-4">
               <Clock className="w-5 h-5 text-accent mb-2" />
-              <p className="font-numbers font-medium text-2xl text-accent tabular-nums">{amberCount}</p>
+              <p className="font-numbers font-medium text-xl text-accent tabular-nums">{amberCount}</p>
               <p className="font-body text-xs text-gray-400 mt-0.5">Expiring 30–90 days</p>
             </FFCard>
           </div>

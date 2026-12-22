@@ -51,26 +51,26 @@ const ContentManagerScreen: React.FC = () => {
   const activeLabel = TAB_CONFIG.find(t => t.id === activeTab)?.label ?? '';
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Content Manager"
         subtitle="Onboarding, tips, and FAQs"
         showBack
       />
 
-      <main className="px-4 py-5 space-y-5 page-enter">
+      <main className="space-y-4 page-enter">
 
         {/* Summary hero */}
-        <div className="rounded-ff-lg bg-gradient-to-br from-[#1A2E4A] to-[#243755] p-5">
+        <div className="rounded-ff bg-gradient-to-br from-[#1A2E4A] to-[#243755] p-4">
           <p className="font-body text-white/70 text-xs">Content overview</p>
           <p className="font-display font-bold text-xl text-white mt-0.5">All content synced</p>
-          <div className="flex items-center gap-6 mt-3">
+          <div className="flex items-center gap-4 mt-3">
             <div>
-              <p className="font-numbers font-medium text-2xl text-white">{items.length}</p>
+              <p className="font-numbers font-medium text-xl text-white">{items.length}</p>
               <p className="font-body text-xs text-white/60">Total items</p>
             </div>
             <div>
-              <p className="font-numbers font-medium text-2xl text-white">
+              <p className="font-numbers font-medium text-xl text-white">
                 {items.filter(i => i.status === 'active').length}
               </p>
               <p className="font-body text-xs text-white/60">Published</p>
@@ -161,7 +161,7 @@ const ContentManagerScreen: React.FC = () => {
               className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-ff-lg shadow-elevated overflow-hidden"
             >
               {/* Modal header */}
-              <div className="p-5 border-b border-black/5 flex items-center gap-3">
+              <div className="p-4 border-b border-black/5 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-ff-sm bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
                   {getTabIcon(activeTab)}
                 </div>
@@ -181,7 +181,7 @@ const ContentManagerScreen: React.FC = () => {
               </div>
 
               {/* Modal body */}
-              <div className="p-5 space-y-4">
+              <div className="p-4 space-y-4">
                 <div className="space-y-1.5">
                   <label className="font-body font-semibold text-xs text-gray-500 uppercase tracking-wider">
                     Title
@@ -204,7 +204,7 @@ const ContentManagerScreen: React.FC = () => {
               </div>
 
               {/* Modal footer */}
-              <div className="p-5 pt-0 flex gap-3">
+              <div className="p-4 pt-0 flex gap-3">
                 <FFButton variant="outline" className="flex-1" onClick={() => setSelectedItem(null)}>
                   Cancel
                 </FFButton>

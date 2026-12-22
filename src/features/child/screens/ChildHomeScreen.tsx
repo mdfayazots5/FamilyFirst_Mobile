@@ -2,23 +2,24 @@ import React, { useCallback, useEffect, useReducer } from 'react';
 import {
   Coins,
   Heart,
-  RefreshCw,
   Sparkles,
   Star,
   Trophy,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
-import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
+import FFGreeting from '../../../shared/components/FFGreeting';
+import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { RewardRepository } from '../../parent/repositories/RewardRepository';
 import { TaskCompletion, TaskCompletionRepository } from '../repositories/TaskCompletionRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { toLocalIsoDate } from '../../../core/utils/format';
 
 interface ChildHomeData {
@@ -89,6 +90,9 @@ const ChildHomeScreen: React.FC = () => {
     }
   }, [familyId, childProfileId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadScreen);
+
   useEffect(() => {
     void loadScreen();
   }, [loadScreen]);
@@ -105,40 +109,24 @@ const ChildHomeScreen: React.FC = () => {
   }));
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         variant="home"
         roleLabel="Child"
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadScreen()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 pb-24">
-        <FFCard variant="primary" className="shadow-card p-5 text-white">
-          <p className="font-body text-sm text-white/75">Hi {user?.name?.split(' ')[0] ?? 'there'}!</p>
-          <h1 className="mt-1 font-display text-3xl font-bold">Let&apos;s make today feel awesome</h1>
-          <p className="mt-3 font-body text-sm leading-6 text-white/80">
-            Finish your tasks, collect coins, and keep your streak going one step at a time.
-          </p>
-        </FFCard>
+      <main className="flex w-full flex-col gap-4">
+        <FFGreeting
+          name={user?.name}
+          hint={screenData && completions.length > 0
+            ? `${Math.max(0, completions.length - approved)} of ${completions.length} tasks left today`
+            : undefined}
+        />
 
         {state.status === 'loading' && !screenData ? (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2">
             {Array.from({ length: 3 }).map((_, index) => (
-              <FFCard key={index} className="shadow-card p-5">
-                <FFShimmer width="40%" height={16} />
-                <FFShimmer className="mt-4" width="35%" height={32} />
-                <FFShimmer className="mt-3" width="70%" height={14} />
-              </FFCard>
+              <FFShimmer key={index} height={68} borderRadius="1rem" />
             ))}
           </div>
         ) : null}
@@ -155,44 +143,12 @@ const ChildHomeScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
-            <section className="grid gap-4 md:grid-cols-3">
-              <FFCard className="shadow-card p-5">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-ff-sm bg-accent/15 p-3 text-accent">
-                    <Sparkles size={20} />
-                  </span>
-                  <span className="font-body text-xs uppercase tracking-wider text-slate-500">Today</span>
-                </div>
-                <p className="mt-4 font-display text-3xl font-bold text-primary">{progress}%</p>
-                <p className="mt-2 font-body text-sm text-slate-500">
-                  {approved} of {completions.length} tasks completed.
-                </p>
-              </FFCard>
-
-              <FFCard className="shadow-card p-5">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-ff-sm bg-success/10 p-3 text-success">
-                    <Coins size={20} />
-                  </span>
-                  <span className="font-body text-xs uppercase tracking-wider text-slate-500">Coins</span>
-                </div>
-                <p className="mt-4 font-display text-3xl font-bold text-primary">{screenData.coins}</p>
-                <p className="mt-2 font-body text-sm text-slate-500">Keep going to unlock your next reward.</p>
-              </FFCard>
-
-              <FFCard className="shadow-card p-5">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
-                    <Trophy size={20} />
-                  </span>
-                  <span className="font-body text-xs uppercase tracking-wider text-slate-500">Waiting</span>
-                </div>
-                <p className="mt-4 font-display text-3xl font-bold text-primary">{submitted}</p>
-                <p className="mt-2 font-body text-sm text-slate-500">
-                  tasks are waiting for a parent review.
-                </p>
-              </FFCard>
-            </section>
+            {/* FF-126: one compact row of numbers instead of one big card per number. */}
+            <FFStatRow>
+              <FFStatTile icon={<Sparkles />} value={`${progress}%`} label="Done today" tone="accent" />
+              <FFStatTile icon={<Coins />} value={screenData.coins} label="Coins" onClick={() => navigate('/child/coins')} />
+              <FFStatTile icon={<Trophy />} value={submitted} label="Waiting review" />
+            </FFStatRow>
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Star />} title="My tasks today" />
@@ -202,7 +158,7 @@ const ChildHomeScreen: React.FC = () => {
                   message="Your routine tasks will show up here as soon as they are ready."
                 />
               ) : (
-                <div className="space-y-5">
+                <div className="space-y-4">
                   {grouped.map(({ block, items }) =>
                     items.length > 0 ? (
                       <div key={block} className="space-y-3">
@@ -246,19 +202,8 @@ const ChildHomeScreen: React.FC = () => {
               )}
             </section>
 
-            <section className="grid gap-4 md:grid-cols-3">
-              <FFButton onClick={() => navigate('/child/coins')} className="w-full">
-                Open coins and rewards
-              </FFButton>
-              <FFButton variant="outline" onClick={() => navigate('/child/scores')} className="w-full">
-                See my scores
-              </FFButton>
-              <FFButton variant="outline" onClick={() => navigate('/child/family')} className="w-full">
-                Family space
-              </FFButton>
-            </section>
 
-            <FFCard className="shadow-card bg-[#FDF9F4] p-5">
+            <FFCard className="shadow-card bg-[#FDF9F4] p-4">
               <FFSectionHeader icon={<Heart />} title="A kind reminder" />
               <p className="mt-4 font-body text-sm leading-6 text-slate-600">
                 Every finished task counts. Small wins still matter, especially when you keep showing up.

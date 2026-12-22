@@ -203,27 +203,14 @@ const FeedbackSubmissionScreen: React.FC = () => {
     (selectedType === 'WeeklySummary' ? !weeklySummaryReady : !message.trim());
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Send feedback"
         subtitle="Share a clear note with the family"
         showBack
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-4 p-5 sm:p-6">
-          <div className="min-w-0">
-            <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">
-              Teacher feedback
-            </p>
-            <h1 className="mt-1 text-xl font-display font-bold text-white sm:text-2xl">
-              Keep classroom communication simple
-            </h1>
-            <p className="mt-2 text-sm text-white/80">
-              Choose the note type, select the child, and send a message families can act on quickly.
-            </p>
-          </div>
-        </FFCard>
+      <main className="page-enter flex w-full flex-col gap-4">
 
         {submitError ? (
           <FFCard variant="warm" className="p-4">
@@ -248,33 +235,38 @@ const FeedbackSubmissionScreen: React.FC = () => {
           ) : null}
 
           {bootstrapState.status !== 'loading' ? (
-            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            <>
+            {/* FF-126: compact 2-column choices; the selected type's description shows once below. */}
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Feedback type">
               {feedbackTypeMeta.map((item) => {
                 const disabled = disabledTypes.includes(item.type);
                 const selected = selectedType === item.type;
                 return (
-                  <FFCard
+                  <button
                     key={item.type}
-                    hoverable={!disabled}
-                    onClick={disabled ? undefined : () => setSelectedType(item.type)}
-                    className={`p-4 ${selected ? 'ring-2 ring-accent/40' : ''} ${disabled ? 'opacity-50' : ''}`}
+                    type="button"
+                    disabled={disabled}
+                    aria-pressed={selected}
+                    onClick={() => setSelectedType(item.type)}
+                    className={`flex min-h-14 items-center gap-2 rounded-ff border px-3 py-2 text-left transition-colors disabled:opacity-50 ${
+                      selected ? 'border-primary bg-primary text-white' : 'border-black/10 bg-white text-primary hover:border-primary/20'
+                    }`}
                   >
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-ff-sm bg-accent/10 text-accent">
-                        {item.icon}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-display text-sm font-semibold text-primary">{item.label}</p>
-                        <p className="mt-1 text-sm text-gray-500">{item.description}</p>
-                        {disabled ? (
-                          <p className="mt-2 text-xs text-alert">Available on Friday only</p>
-                        ) : null}
-                      </div>
-                    </div>
-                  </FFCard>
+                    <span className={`flex-shrink-0 [&_svg]:h-4 [&_svg]:w-4 ${selected ? 'text-accent' : 'text-accent'}`}>{item.icon}</span>
+                    <span className="min-w-0">
+                      <span className="block font-display text-sm font-semibold">{item.label}</span>
+                      {disabled ? <span className="block text-xs text-alert">Fridays only</span> : null}
+                    </span>
+                  </button>
                 );
               })}
             </div>
+            {feedbackTypeMeta.find((item) => item.type === selectedType)?.description ? (
+              <p className="font-body text-sm text-slate-600">
+                {feedbackTypeMeta.find((item) => item.type === selectedType)?.description}
+              </p>
+            ) : null}
+            </>
           ) : null}
         </section>
 

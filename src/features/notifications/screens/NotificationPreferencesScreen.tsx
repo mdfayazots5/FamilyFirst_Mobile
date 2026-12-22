@@ -303,7 +303,7 @@ const NotificationPreferencesScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Notifications"
         subtitle="Alerts, quiet hours, and digests"
@@ -323,9 +323,9 @@ const NotificationPreferencesScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+      <main className="page-enter flex w-full flex-col gap-4">
         {user?.id && FCMService.isConfigured && (
-          <FFCard className="space-y-3 p-5">
+          <FFCard className="space-y-3 p-4">
             <FFButton onClick={() => void enablePush()} isLoading={pushStatus === 'loading'} disabled={pushStatus === 'ready'}>
               Enable browser push
             </FFButton>
@@ -333,12 +333,6 @@ const NotificationPreferencesScreen: React.FC = () => {
             {pushStatus === 'error' && <p role="alert">Browser push could not be enabled. Check this site’s notification permission and try again.</p>}
           </FFCard>
         )}
-        <FFCard variant="primary" className="space-y-3 p-5 sm:p-6">
-          <p className="text-sm text-white/80">
-            Choose which updates matter most and set a quiet window for the hours when your family
-            needs less interruption.
-          </p>
-        </FFCard>
 
         {state.status === 'loading' ? (
           <div className="space-y-3">

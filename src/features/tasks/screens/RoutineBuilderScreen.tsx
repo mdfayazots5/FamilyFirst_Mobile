@@ -141,7 +141,7 @@ const RoutineBuilderScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Routine builder"
         subtitle={routineState.childName ? `${routineState.childName}'s weekly routine` : 'Weekly task planning'}
@@ -158,20 +158,7 @@ const RoutineBuilderScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-4 p-5 sm:p-6">
-          <div className="min-w-0">
-            <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">
-              Family routine
-            </p>
-            <h1 className="mt-1 text-xl font-display font-bold text-white sm:text-2xl">
-              Keep the week clear and consistent
-            </h1>
-            <p className="mt-2 text-sm text-white/80">
-              Build routines by time of day so a parent can review everything at a glance.
-            </p>
-          </div>
-        </FFCard>
+      <main className="page-enter flex w-full flex-col gap-4">
 
         {actionError ? (
           <FFCard variant="warm" className="p-4">
@@ -203,15 +190,15 @@ const RoutineBuilderScreen: React.FC = () => {
             </FFCard>
             <FFCard className="p-4">
               <p className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">Tasks</p>
-              <p className="mt-2 font-numbers text-2xl text-primary">{totals.total}</p>
+              <p className="mt-2 font-numbers text-xl text-primary">{totals.total}</p>
             </FFCard>
             <FFCard className="p-4">
               <p className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">Recurring</p>
-              <p className="mt-2 font-numbers text-2xl text-primary">{totals.recurring}</p>
+              <p className="mt-2 font-numbers text-xl text-primary">{totals.recurring}</p>
             </FFCard>
             <FFCard className="p-4">
               <p className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">Photo proof</p>
-              <p className="mt-2 font-numbers text-2xl text-primary">{totals.photoProof}</p>
+              <p className="mt-2 font-numbers text-xl text-primary">{totals.photoProof}</p>
             </FFCard>
           </div>
         </section>
@@ -255,9 +242,9 @@ const RoutineBuilderScreen: React.FC = () => {
         ) : null}
 
         {routineState.tasks.length > 0 ? (
-          <section className="space-y-6">
+          <section className="space-y-4">
             <FFSectionHeader icon={<Clock />} title={weekdayTitles[selectedDay]} />
-            <div className="grid gap-6 lg:grid-cols-3">
+            <div className="grid gap-4 lg:grid-cols-3">
               {visibleBlocks.map((block) => {
                 const blockTasks = getTasksForBlock(routineState.tasks, block.id, selectedDay);
 
@@ -297,14 +284,14 @@ const RoutineBuilderScreen: React.FC = () => {
                                   {task.duration} min · {task.coinValue} coins
                                 </p>
                               </div>
-                              <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider text-primary">
+                              <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-primary">
                                 {task.pillarTag}
                               </span>
                             </div>
 
                             <div className="flex flex-wrap gap-2">
                               {task.isPhotoRequired ? (
-                                <span className="rounded-full bg-accent/10 px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider text-accent">
+                                <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-accent">
                                   Photo proof
                                 </span>
                               ) : null}

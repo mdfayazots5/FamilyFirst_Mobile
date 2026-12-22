@@ -55,14 +55,14 @@ const VaccinationTrackerScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Vaccination Tracker"
         subtitle={isLoading ? '' : `${vaccinations.length} vaccines recorded`}
         showBack
       />
 
-      <div className="px-4 pt-4 pb-24 space-y-3">
+      <div className="space-y-3">
         {actionError && <p role="alert" className="font-body text-sm text-alert">{actionError}</p>}
         {isLoading ? (
           <div className="space-y-2">

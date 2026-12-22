@@ -67,7 +67,7 @@ const NotificationRulesScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Notification Rules"
         subtitle="Choose which family events send notifications"
@@ -85,7 +85,7 @@ const NotificationRulesScreen: React.FC = () => {
         }
       />
 
-      <main className="px-4 py-5 space-y-4 page-enter">
+      <main className="space-y-4 page-enter">
         <FFSectionHeader icon={<Bell className="w-[18px] h-[18px]" />} title="Events" />
 
         {saveError && <p role="alert" className="font-body text-sm text-alert">{saveError}</p>}

@@ -1,16 +1,18 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
-import { Gift, History, RefreshCw, ShoppingBag } from 'lucide-react';
+import { Gift, History, ShoppingBag, Coins } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFButton from '../../../shared/components/FFButton';
 import RewardIcon from '../../../shared/components/RewardIcon';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
+import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { CoinTransaction, Redemption, Reward, RewardRepository } from '../../parent/repositories/RewardRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE, toLocalIsoDate } from '../../../core/utils/format';
 
 interface CoinsRewardsData {
@@ -83,6 +85,9 @@ const CoinsRewardsScreen: React.FC = () => {
     }
   }, [familyId, childProfileId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadScreen);
+
   useEffect(() => {
     void loadScreen();
   }, [loadScreen]);
@@ -124,53 +129,39 @@ const CoinsRewardsScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         title="Coins and rewards"
         subtitle="Spend wisely and save for big treats"
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadScreen()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 pb-24">
-        <FFCard variant="primary" className="shadow-card p-5 text-white">
-          <p className="font-body text-sm text-white/75">Your reward wallet</p>
-          <h1 className="mt-1 font-display text-3xl font-bold">{currentCoins} coins</h1>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-ff-sm bg-white/10 p-4">
-              <p className="font-body text-xs uppercase tracking-wider text-white/70">Earned today</p>
-              <p className="mt-2 font-display text-2xl font-bold text-white">+{earnedToday}</p>
-            </div>
-            <div className="rounded-ff-sm bg-white/10 p-4">
-              <p className="font-body text-xs uppercase tracking-wider text-white/70">Spent today</p>
-              <p className="mt-2 font-display text-2xl font-bold text-white">-{spendToday}</p>
-            </div>
-          </div>
-        </FFCard>
+      <main className="flex w-full flex-col gap-4">
+        {/* FF-126: wallet numbers in one compact row; shop/history as a segmented switch. */}
+        <FFStatRow>
+          <FFStatTile icon={<Coins />} value={currentCoins} label="My coins" tone="accent" />
+          <FFStatTile value={`+${earnedToday}`} label="Earned today" />
+          <FFStatTile value={`-${spendToday}`} label="Spent today" />
+        </FFStatRow>
 
-        <div className="flex flex-wrap gap-3">
-          <FFButton variant={tab === 'shop' ? 'primary' : 'outline'} onClick={() => setTab('shop')}>
-            Reward shop
-          </FFButton>
-          <FFButton variant={tab === 'history' ? 'primary' : 'outline'} onClick={() => setTab('history')}>
-            History
-          </FFButton>
+        <div className="grid grid-cols-2 gap-1 rounded-ff bg-white p-1 shadow-card" role="group" aria-label="Show">
+          {([['shop', 'Reward shop'], ['history', 'History']] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={tab === value}
+              onClick={() => setTab(value)}
+              className={`min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${tab === value ? 'bg-primary text-white' : 'text-slate-600 hover:bg-primary/5'}`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         {state.status === 'loading' && !screenData ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 3 }).map((_, index) => (
-              <FFCard key={index} className="shadow-card p-5">
+              <FFCard key={index} className="shadow-card p-4">
                 <FFShimmer width={42} height={42} borderRadius="1rem" />
                 <FFShimmer className="mt-4" width="60%" height={18} />
                 <FFShimmer className="mt-3" width="75%" height={14} />
@@ -214,7 +205,7 @@ const CoinsRewardsScreen: React.FC = () => {
                           : 'bg-success/10 text-success';
 
                       return (
-                        <FFCard key={reward.id} className="shadow-card p-5">
+                        <FFCard key={reward.id} className="shadow-card p-4">
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-3">
                               {/* icon is a code (e.g. "movie_night") — render the mapped icon, never the raw text. */}
@@ -286,7 +277,7 @@ const CoinsRewardsScreen: React.FC = () => {
               </section>
             )}
 
-            <FFCard className="shadow-card bg-[#FDF9F4] p-5">
+            <FFCard className="shadow-card bg-[#FDF9F4] p-4">
               <FFSectionHeader icon={<Gift />} title="Smart spending tip" />
               <p className="mt-4 font-body text-sm leading-6 text-slate-600">
                 Saving for one bigger reward can feel even more exciting than spending coins right away.

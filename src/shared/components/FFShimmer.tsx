@@ -40,7 +40,7 @@ export default FFShimmer;
  * Pre-defined Skeletons
  */
 export const FFCardSkeleton: React.FC = () => (
-  <div className="bg-white p-6 rounded-[32px] border border-black/5 space-y-4">
+  <div className="bg-white p-4 rounded-ff border border-black/5 space-y-4">
     <div className="flex items-center gap-4">
       <FFShimmer width={48} height={48} borderRadius="1rem" />
       <div className="flex-1 space-y-2">

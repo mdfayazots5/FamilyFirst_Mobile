@@ -1,6 +1,6 @@
 import React, { useReducer, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { RefreshCw, TrendingUp, TrendingDown, Minus, Heart, FileText, Download } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, Heart, FileText, Download } from 'lucide-react';
 import {
   RadarChart, PolarGrid, PolarAngleAxis, Radar,
   ResponsiveContainer, LineChart, Line, XAxis, Tooltip,
@@ -14,6 +14,7 @@ import {
   type ReportExport,
 } from '../repositories/ReportsRepository';
 import { useApiResource } from '../../../core/hooks/useApiResource';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
@@ -38,7 +39,7 @@ const MonthlyFamilyView: React.FC<{
   return (
     <div className="space-y-4">
       {/* Headline */}
-      <FFCard variant="primary" className="text-white p-5">
+      <FFCard variant="primary" className="text-white p-4">
         <p className="font-body text-xs text-white/60 mb-1">
           Monthly Report — {MONTH_NAMES[report.month - 1]} {report.year}
         </p>
@@ -165,7 +166,7 @@ const ChildMonthlyView: React.FC<{ summary: ChildMonthlySummary }> = ({ summary 
   return (
     <div className="space-y-4">
       {/* Narrative */}
-      <FFCard variant="primary" className="text-white p-5">
+      <FFCard variant="primary" className="text-white p-4">
         <p className="font-body text-xs text-white/60 mb-1">
           {summary.childName} — {MONTH_NAMES[summary.month - 1]} {summary.year}
         </p>
@@ -180,7 +181,7 @@ const ChildMonthlyView: React.FC<{ summary: ChildMonthlySummary }> = ({ summary 
         ].map(({ label, rate, a, b, suffix }) => (
           <FFCard key={label} className="p-4">
             <p className="font-body text-xs text-gray-400 mb-1">{label}</p>
-            <p className="font-numbers text-2xl font-bold text-primary">{rate.toFixed(0)}%</p>
+            <p className="font-numbers text-xl font-bold text-primary">{rate.toFixed(0)}%</p>
             <p className="font-body text-xs text-gray-400 mt-1">{a}/{b} {suffix}</p>
             <div className="mt-2 bg-black/5 rounded-full h-1.5">
               <div className="h-1.5 rounded-full bg-primary" style={{ width: `${rate}%` }} />
@@ -190,7 +191,7 @@ const ChildMonthlyView: React.FC<{ summary: ChildMonthlySummary }> = ({ summary 
       </div>
 
       {/* Coins */}
-      <FFCard className="p-4 flex items-center gap-6">
+      <FFCard className="p-4 flex items-center gap-4">
         <div>
           <p className="font-body text-xs text-gray-400">Earned</p>
           <p className="font-numbers text-xl font-bold text-accent">+{summary.coinsEarned}</p>
@@ -287,6 +288,8 @@ const MonthlyReportScreen: React.FC = () => {
     : 'Monthly Report';
 
   const handleRefresh = () => active.reload();
+  // FF-126: reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(handleRefresh);
   const report = view === 'family' ? familyReport : childSummary;
   const canExport = user?.role === UserRole.PARENT || user?.role === UserRole.FAMILY_ADMIN;
   const exportKey = `${familyId}:${view}:${view === 'child' ? selectedChildId : ''}:${report?.year}:${report?.month}`;
@@ -308,16 +311,13 @@ const MonthlyReportScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title={title}
         showBack
         onBack={handleBack}
         rightAction={
           <div className="flex gap-1">
-            <button onClick={handleRefresh} className="p-2 rounded-xl bg-white/10" aria-label="Refresh">
-              <RefreshCw className={`w-4 h-4 text-white ${isLoading ? 'animate-spin' : ''}`} />
-            </button>
             {canExport && (
               <button
                 type="button"
@@ -335,10 +335,10 @@ const MonthlyReportScreen: React.FC = () => {
 
       {/* Child tab bar — inside header extension */}
       {view === 'family' && familyReport && familyReport.children.length > 0 && (
-        <div className="bg-primary px-4 pb-3 flex gap-2 overflow-x-auto">
+        <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
           <button
             onClick={() => setView('family')}
-            className="px-3 py-1 rounded-full font-body text-xs font-medium bg-accent text-white flex-shrink-0"
+            className="min-h-10 px-4 rounded-full font-body text-sm font-semibold bg-primary text-white flex-shrink-0"
           >
             Family
           </button>
@@ -346,7 +346,7 @@ const MonthlyReportScreen: React.FC = () => {
             <button
               key={c.childProfileId}
               onClick={() => handleChildSelect(c.childProfileId)}
-              className="px-3 py-1 rounded-full font-body text-xs font-medium bg-white/15 text-white flex-shrink-0"
+              className="min-h-10 px-4 rounded-full font-body text-sm font-semibold border border-black/10 bg-white text-slate-600 flex-shrink-0"
             >
               {c.childName}
             </button>
@@ -354,7 +354,7 @@ const MonthlyReportScreen: React.FC = () => {
         </div>
       )}
 
-      <div className="px-4 pt-4 pb-24">
+      <div>
         {currentPdf?.status === 'loading' && <p role="status" className="mb-4 text-sm text-primary">Preparing your PDF…</p>}
         {currentPdf?.status === 'error' && (
           <p role="alert" className="mb-4 text-sm text-alert">Unable to prepare the PDF. Select Export PDF to try again.</p>

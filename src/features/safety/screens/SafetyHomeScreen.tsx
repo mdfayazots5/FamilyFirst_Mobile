@@ -31,7 +31,7 @@ const SafetyHomeContent: React.FC = () => {
   const recentAlerts = alerts.slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Family Safety"
         subtitle={`${mapView?.memberPins.length ?? 0} member${(mapView?.memberPins.length ?? 0) !== 1 ? 's' : ''} tracked · ${mapView?.safeZones.length ?? 0} safe zones`}
@@ -42,7 +42,7 @@ const SafetyHomeContent: React.FC = () => {
         }
       />
 
-      <div className="px-4 pt-4 pb-24 space-y-4 page-enter">
+      <div className="space-y-4 page-enter">
         {/* Active SOS banner */}
         {activeSos.length > 0 && (
           <div className="bg-alert text-white rounded-ff p-4 flex items-center gap-3">

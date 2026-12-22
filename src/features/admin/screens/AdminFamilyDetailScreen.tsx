@@ -21,7 +21,7 @@ export default function AdminFamilyDetailScreen() {
   );
 
   return (
-    <div className="space-y-5 px-4 py-5 pb-24 page-enter">
+    <div className="space-y-4 px-4 py-5 pb-24 page-enter">
       <div className="overflow-hidden rounded-ff">
         <FFPageHeader
           title="Family details"

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { useNavigate } from 'react-router-dom';
-import { RefreshCw, ChevronRight, Calendar } from 'lucide-react';
+import { ChevronRight, Calendar } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { ReportsRepository, DigestEntry } from '../repositories/ReportsRepository';
 import FFCard from '../../../shared/components/FFCard';
@@ -32,25 +33,22 @@ const ReportArchiveScreen: React.FC = () => {
   }, [familyId]);
 
   useEffect(() => { load(); }, [load]);
+  // FF-126: reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(load);
 
   const handleOpen = (weekStartDate: string) => {
     navigate(`/reports/weekly?weekStartDate=${weekStartDate}`);
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Report Archive"
         subtitle="Last 12 months of weekly digests"
         showBack
-        rightAction={
-          <button onClick={load} className="p-2 rounded-xl bg-white/10" aria-label="Refresh">
-            <RefreshCw className={`w-4 h-4 text-white ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
-        }
       />
 
-      <div className="px-4 pt-4 pb-24 space-y-2">
+      <div className="space-y-2">
         {isLoading ? (
           [...Array(6)].map((_, i) => <FFShimmer key={i} className="h-16 rounded-ff" />)
         ) : error ? (

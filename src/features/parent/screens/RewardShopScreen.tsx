@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   Coins,
-  RefreshCw,
   ShoppingBag,
   WalletCards,
 } from 'lucide-react';
@@ -16,6 +15,7 @@ import FFShimmer from '../../../shared/components/FFShimmer';
 import RewardIcon from '../../../shared/components/RewardIcon';
 import { Redemption, Reward, RewardRepository } from '../repositories/RewardRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE } from '../../../core/utils/format';
 
 type RewardTab = 'active' | 'pending';
@@ -93,6 +93,9 @@ const RewardShopScreen: React.FC = () => {
     }
   }, [familyId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadRewards);
+
   useEffect(() => {
     void loadRewards();
   }, [loadRewards]);
@@ -134,24 +137,13 @@ const RewardShopScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Reward shop"
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadRewards()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <div className="flex flex-col gap-6 py-5 sm:py-6">
+      <div className="flex flex-col gap-4 py-5 sm:py-6">
         <div role="group" aria-label="Reward shop views" className="grid grid-cols-2 gap-1 rounded-ff border border-primary/10 bg-white p-1.5 sm:w-fit">
           <FFButton size="sm" variant={tab === 'active' ? 'primary' : 'ghost'} className="min-w-0! whitespace-normal! px-2! sm:px-4!" aria-pressed={tab === 'active'} onClick={() => setTab('active')}>
             Reward catalogue
@@ -164,7 +156,7 @@ const RewardShopScreen: React.FC = () => {
         {state.status === 'loading' && !rewardData ? (
           <div className={rewardGrid}>
             {Array.from({ length: 3 }).map((_, index) => (
-              <FFCard key={index} className="shadow-card p-5">
+              <FFCard key={index} className="shadow-card p-4">
                 <FFShimmer width={52} height={52} borderRadius="1rem" />
                 <FFShimmer className="mt-4" width="60%" height={18} />
                 <FFShimmer className="mt-3" width="80%" height={14} />
@@ -194,7 +186,7 @@ const RewardShopScreen: React.FC = () => {
                     {rewardData.rewards.map((reward) => {
                       const category = reward.category.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ');
                       return (
-                        <FFCard key={reward.id} className="shadow-card flex min-w-0 flex-col p-5">
+                        <FFCard key={reward.id} className="shadow-card flex min-w-0 flex-col p-4">
                           <div className="flex items-start justify-between gap-3">
                             <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-primary">
                               <RewardIcon code={reward.icon} />
@@ -236,7 +228,7 @@ const RewardShopScreen: React.FC = () => {
                 ) : (
                   <div className="space-y-3">
                     {rewardData.pending.map((item) => (
-                      <FFCard key={item.id} className="shadow-card p-5">
+                      <FFCard key={item.id} className="shadow-card p-4">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">

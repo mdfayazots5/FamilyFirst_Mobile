@@ -13,9 +13,8 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AdminRepository, AdminDashboardStats } from '../repositories/AdminRepository';
-import { AppConfig } from '../../../core/config/appConfig';
 import FFCard from '../../../shared/components/FFCard';
-import FFBadge from '../../../shared/components/FFBadge';
+import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFErrorState from '../../../shared/components/FFErrorState';
@@ -56,8 +55,7 @@ const AdminDashboardScreen: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="px-4 py-5 space-y-6 pb-24 page-enter">
-        <FFShimmer className="h-28 rounded-ff-lg w-full" />
+      <div className="space-y-4 page-enter">
         <div className="grid grid-cols-2 gap-3">
           <FFShimmer className="h-20 rounded-ff" />
           <FFShimmer className="h-20 rounded-ff" />
@@ -77,64 +75,41 @@ const AdminDashboardScreen: React.FC = () => {
   }
 
   return (
-    <div className="px-4 py-5 space-y-6 pb-24 page-enter">
+    <div className="space-y-4 page-enter">
 
-      {/* Welcome Hero */}
-      <div className="rounded-ff-lg bg-gradient-to-br from-[#0F1E30] to-[#1A2E4A] p-5">
-        <div className="flex items-center justify-between">
-          <div className="flex-1 min-w-0">
-            <p className="font-body text-white/60 text-xs">Platform overview</p>
-            <p className="font-display font-bold text-xl text-white mt-0.5 truncate">Control Center</p>
-          </div>
-          <FFBadge variant="gray">v{AppConfig.version}</FFBadge>
-        </div>
-      </div>
-
-      {/* KPI Grid */}
+      {/* FF-126: the header already says "Dashboard"; numbers sit in one compact row. */}
       {error ? (
         <FFErrorState message={error} onRetry={fetchStats} />
       ) : (
-        <div className="grid grid-cols-2 gap-3">
-          <KPICard
-            icon={<Users className="w-5 h-5 text-primary" />}
-            value={stats?.totalFamilies ?? 0}
-            label="Families"
-          />
-          <KPICard
-            icon={<TrendingUp className="w-5 h-5 text-primary" />}
-            value={stats?.activeFamilies ?? 0}
-            label="Active"
-          />
-          <KPICard
-            icon={<UserPlus className="w-5 h-5 text-primary" />}
-            value={stats?.newSignupsToday ?? 0}
-            label="New today"
-          />
-        </div>
+        <FFStatRow>
+          <FFStatTile icon={<Users />} value={stats?.totalFamilies ?? 0} label="Families" />
+          <FFStatTile icon={<TrendingUp />} value={stats?.activeFamilies ?? 0} label="Active" />
+          <FFStatTile icon={<UserPlus />} value={stats?.newSignupsToday ?? 0} label="New today" />
+        </FFStatRow>
       )}
 
-      {/* Platform Modules */}
-      <div className="space-y-3">
+      {/* Platform modules: a compact list with full titles (the 2-column tiles truncated them). */}
+      <div className="space-y-2">
         <FFSectionHeader icon={<Server />} title="Platform" />
-        <div className="grid grid-cols-2 gap-3">
+        <FFCard className="divide-y divide-black/5">
           {adminModules.map(({ id, label, desc, Icon, path }) => (
-            <FFCard
+            <button
               key={id}
-              hoverable
+              type="button"
               onClick={() => navigate(path)}
-              className="p-4"
+              className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-primary/5"
             >
-              <div className="w-10 h-10 rounded-ff-sm bg-accent/10 flex items-center justify-center mb-3">
-                <Icon className="w-5 h-5 text-accent" />
-              </div>
-              <p className="font-display font-semibold text-sm text-primary truncate">{label}</p>
-              <div className="flex items-center gap-1 mt-1">
-                <p className="font-body text-xs text-gray-400 flex-1 min-w-0 truncate">{desc}</p>
-                <ChevronRight className="w-3 h-3 text-gray-300 flex-shrink-0" />
-              </div>
-            </FFCard>
+              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-accent/10 text-accent">
+                <Icon className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-sm font-semibold text-primary">{label}</span>
+                <span className="block font-body text-xs text-slate-600">{desc}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-400" />
+            </button>
           ))}
-        </div>
+        </FFCard>
       </div>
 
       {/* Activity Log */}
@@ -142,11 +117,6 @@ const AdminDashboardScreen: React.FC = () => {
         <FFSectionHeader
           icon={<Activity />}
           title="Activity Log"
-          rightAction={
-            <button className="font-body text-xs text-accent font-semibold py-1">
-              Export
-            </button>
-          }
         />
         <FFCard className="p-4">
           {activityLogs.map((log, i) => (
@@ -163,34 +133,11 @@ const AdminDashboardScreen: React.FC = () => {
               </div>
             </div>
           ))}
-          <button className="w-full mt-3 py-2.5 font-body font-semibold text-sm text-accent text-center hover:opacity-80 transition-opacity">
-            Load More
-          </button>
         </FFCard>
       </div>
 
     </div>
   );
 };
-
-/**
- * One live figure from GET /api/admin/dashboard. No trend badge: the API returns no history to compare
- * against, and the old "+5%", "+12%" and "99.9% uptime" tiles were literals shown as measurements (MOB-008).
- */
-interface KPICardProps {
-  icon: React.ReactNode;
-  value: string | number;
-  label: string;
-}
-
-const KPICard: React.FC<KPICardProps> = ({ icon, value, label }) => (
-  <FFCard className="p-4">
-    <div className="mb-3 w-10 h-10 rounded-ff-sm bg-primary/10 flex items-center justify-center flex-shrink-0">
-      {icon}
-    </div>
-    <p className="font-numbers font-medium text-2xl text-primary tabular-nums">{value}</p>
-    <p className="font-body text-xs text-gray-400 mt-0.5 uppercase tracking-wider">{label}</p>
-  </FFCard>
-);
 
 export default AdminDashboardScreen;

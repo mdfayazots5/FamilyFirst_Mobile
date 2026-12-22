@@ -197,7 +197,7 @@ const NotificationHistoryScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Notifications"
         subtitle={`${unreadCount} unread update${unreadCount === 1 ? '' : 's'}`}
@@ -214,37 +214,33 @@ const NotificationHistoryScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-3 p-5 sm:p-6">
-          <p className="text-sm text-white/80">
-            Review recent family updates, then clear the ones you have already handled.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <FFButton
-              type="button"
-              variant={readFilter === 'All' ? 'accent' : 'outline'}
-              onClick={() => setReadFilter('All')}
-            >
-              All
-            </FFButton>
-            <FFButton
-              type="button"
-              variant={readFilter === 'Unread' ? 'accent' : 'outline'}
-              onClick={() => setReadFilter('Unread')}
-            >
-              Unread
-            </FFButton>
-            <FFButton
-              type="button"
-              variant="ghost"
-              icon={<CheckCheck className="h-4 w-4" />}
-              onClick={() => void handleMarkAllRead()}
-              disabled={unreadCount === 0}
-            >
-              Mark all read
-            </FFButton>
+      <main className="page-enter flex w-full flex-col gap-4">
+        {/* FF-126: filters and "Mark all read" in one compact row (was a large navy card). */}
+        <div className="flex items-center gap-2">
+          <div className="grid flex-1 grid-cols-2 gap-1 rounded-ff bg-white p-1 shadow-card" role="group" aria-label="Show">
+            {(['All', 'Unread'] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={readFilter === option}
+                onClick={() => setReadFilter(option)}
+                className={`min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${readFilter === option ? 'bg-primary text-white' : 'text-slate-600 hover:bg-primary/5'}`}
+              >
+                {option}
+              </button>
+            ))}
           </div>
-        </FFCard>
+          <FFButton
+            type="button"
+            variant="ghost"
+            size="sm"
+            icon={<CheckCheck className="h-4 w-4" />}
+            onClick={() => void handleMarkAllRead()}
+            disabled={unreadCount === 0}
+          >
+            Mark all read
+          </FFButton>
+        </div>
 
         {state.status === 'loading' && state.notifications.length === 0 ? (
           <div className="space-y-3">
@@ -308,14 +304,14 @@ const NotificationHistoryScreen: React.FC = () => {
                               {notification.title}
                             </p>
                             {!notification.isRead ? (
-                              <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-body font-bold tracking-wider text-accent">
+                              <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-body font-bold tracking-wider text-accent">
                                 New
                               </span>
                             ) : null}
                           </div>
                           <p className="mt-1 text-sm text-gray-500">{notification.body}</p>
                           <div className="mt-3 flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-body font-bold tracking-wider text-primary">
+                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-body font-bold tracking-wider text-primary">
                               {formatTypeLabel(notification.type)}
                             </span>
                             <span className="text-xs text-gray-400">

@@ -139,9 +139,9 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
   const header = <FFPageHeader title={createMode ? 'Add Health Profile' : 'Edit Health Profile'} showBack />;
   if (loadState.status !== 'ready' || (createMode && loadState.members.length === 0)) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         {header}
-        <div className="px-4 pt-5 pb-24">
+        <div>
           {loadState.status === 'loading' && <FFShimmer className="h-32 rounded-ff" />}
           {loadState.status === 'failed' && (
             <FFErrorState message="Unable to load health profile details." onRetry={() => setLoadAttempt(attempt => attempt + 1)} />
@@ -155,10 +155,10 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
   }
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       {header}
 
-      <div className="px-4 pt-5 pb-24 space-y-5">
+      <div className="space-y-4">
         {createMode && (
           <label className="block space-y-2 font-body text-sm font-semibold text-primary">
             <span>Family member</span>

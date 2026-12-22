@@ -35,7 +35,7 @@ const FamilyManagementScreen: React.FC = () => {
   };
 
   return (
-    <div className="px-4 py-5 space-y-5 pb-24 page-enter">
+    <div className="space-y-4 page-enter">
 
       {/* Search */}
       <div className="relative">

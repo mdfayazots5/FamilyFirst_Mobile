@@ -126,7 +126,7 @@ const OtpVerifyScreen: React.FC = () => {
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className="space-y-4"
         >
-          <FFCard variant="primary" className="space-y-3 p-6 text-white">
+          <FFCard variant="primary" className="space-y-3 p-4 text-white">
             <div className="flex h-14 w-14 items-center justify-center rounded-ff bg-white/12">
               <ShieldCheck className="h-7 w-7 text-accent" />
             </div>
@@ -138,7 +138,7 @@ const OtpVerifyScreen: React.FC = () => {
             </div>
           </FFCard>
 
-          <FFCard className="space-y-5 p-4 sm:p-5 lg:p-6">
+          <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
             <FFSectionHeader icon={<CheckCircle2 />} title="Enter your code" />
 
             <div className="grid grid-cols-6 gap-2 sm:gap-3">

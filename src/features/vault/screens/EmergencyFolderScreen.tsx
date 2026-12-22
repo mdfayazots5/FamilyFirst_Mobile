@@ -76,7 +76,7 @@ const EmergencyFolderScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       {fromCache && <EmergencyCacheBanner />}
 
       {/* Emergency header — alert red is intentional for emergency context */}
@@ -95,7 +95,7 @@ const EmergencyFolderScreen: React.FC = () => {
         <p className="font-body text-white/70 text-xs mt-2">View-only emergency documents</p>
       </div>
 
-      <main className="px-4 pt-4 pb-24 space-y-5 page-enter">
+      <main className="space-y-4 page-enter">
 
         {selectedFile && (
           <FFCard className="p-4 space-y-3">
@@ -128,7 +128,7 @@ const EmergencyFolderScreen: React.FC = () => {
           ) : folder.status === 'error' ? (
             <FFErrorState message="Unable to load priority documents." onRetry={() => setLoadAttempt(attempt => attempt + 1)} />
           ) : documents.length === 0 ? (
-            <FFCard className="p-6 text-center">
+            <FFCard className="p-4 text-center">
               <p className="font-body text-sm text-gray-400">No documents tagged as emergency priority.</p>
               {user && !fromCache && (
                 <button

@@ -106,13 +106,13 @@ const FFErrorState: React.FC<FFErrorStateProps> = ({ title, message, onRetry, ty
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
       role={look.retry ? 'alert' : 'status'}
-      className="flex flex-col items-center justify-center gap-5 px-6 py-10 text-center sm:px-10"
+      className="flex flex-col items-center justify-center gap-3 px-4 py-8 text-center"
     >
-      <div className={`flex h-20 w-20 items-center justify-center rounded-ff-lg ${look.tile}`}>{look.icon}</div>
+      <div className={`flex h-14 w-14 items-center justify-center rounded-ff [&_svg]:h-6 [&_svg]:w-6 ${look.tile}`}>{look.icon}</div>
 
-      <div className="max-w-md space-y-2">
-        <h3 className="text-xl font-display font-bold text-primary">{shownTitle}</h3>
-        <p className="text-base font-body leading-relaxed text-slate-600">{shownMessage}</p>
+      <div className="max-w-sm space-y-1">
+        <h3 className="font-display text-lg font-bold text-primary">{shownTitle}</h3>
+        <p className="font-body text-sm leading-relaxed text-slate-600">{shownMessage}</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3">

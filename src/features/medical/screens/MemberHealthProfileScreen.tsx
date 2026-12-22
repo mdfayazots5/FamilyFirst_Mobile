@@ -39,9 +39,9 @@ const MemberHealthProfileScreen: React.FC = () => {
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Health Profile" showBack />
-        <div className="px-4 pt-4">
+        <div>
           <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId && memberId ? resource.reload : undefined} />
         </div>
       </div>
@@ -50,9 +50,9 @@ const MemberHealthProfileScreen: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Health Profile" showBack />
-        <div className="px-4 pt-4 space-y-3">
+        <div className="space-y-3">
           <FFShimmer className="h-24 rounded-ff" />
           <FFShimmer className="h-36 rounded-ff" />
           <FFShimmer className="h-24 rounded-ff" />
@@ -63,7 +63,7 @@ const MemberHealthProfileScreen: React.FC = () => {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-bg-cream flex flex-col items-center justify-center p-6 gap-4">
+      <div className="flex flex-col items-center justify-center p-4 gap-4">
         <p className="font-body text-sm text-gray-500">Profile not found.</p>
         <FFButton onClick={() => navigate(-1)}>Go Back</FFButton>
       </div>
@@ -74,7 +74,7 @@ const MemberHealthProfileScreen: React.FC = () => {
   const dueVaccinations = profile.vaccinationStatus.filter(v => v.status === 'Due' || v.status === 'Overdue');
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title={profile.memberName}
         subtitle="Health Profile"
@@ -102,7 +102,7 @@ const MemberHealthProfileScreen: React.FC = () => {
       />
 
       {/* Blood group strip — below header, still primary bg */}
-      <div className="bg-primary px-5 pb-5">
+      <div className="rounded-ff bg-primary p-4">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-ff bg-alert/20 border border-alert/30 flex flex-col items-center justify-center">
             <Heart className="w-5 h-5 text-alert mb-0.5" fill="currentColor" />
@@ -151,7 +151,7 @@ const MemberHealthProfileScreen: React.FC = () => {
         ))}
       </div>
 
-      <div className="px-4 pt-4 pb-24 space-y-4">
+      <div className="space-y-4">
 
         {/* Overview tab */}
         {activeTab === 'overview' && (

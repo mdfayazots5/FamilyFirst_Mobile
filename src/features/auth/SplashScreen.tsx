@@ -18,7 +18,7 @@ const SplashScreen: React.FC = () => {
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className="w-full space-y-4"
         >
-          <FFCard variant="primary" className="p-6 text-white">
+          <FFCard variant="primary" className="p-4 text-white">
             <div className="flex items-center gap-4">
               <div className="flex h-16 w-16 items-center justify-center rounded-ff bg-white/12">
                 <ShieldCheck className="h-8 w-8 text-accent" />

@@ -79,7 +79,7 @@ const WeeklyDigestScreen: React.FC = () => {
 
   if (!familyId || digest.error) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Weekly Digest" showBack />
         <FFErrorState
           message={familyId ? digest.error ?? undefined : 'No family is linked to this account.'}
@@ -92,9 +92,9 @@ const WeeklyDigestScreen: React.FC = () => {
 
   if (digest.isLoading || !weeklyDigest) {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div>
         <FFPageHeader title="Weekly Digest" showBack />
-        <div className="px-4 pt-4 space-y-3">
+        <div className="space-y-3">
           <FFShimmer className="h-32 rounded-ff" />
           <FFShimmer className="h-48 rounded-ff" />
           <FFShimmer className="h-48 rounded-ff" />
@@ -114,7 +114,7 @@ const WeeklyDigestScreen: React.FC = () => {
   const selectedEventLabel = eventTypes.find((opt) => opt.id === selectedEventType)?.label;
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-24">
+    <div>
       <FFPageHeader
         title="Weekly Digest"
         subtitle={weeklyDigest.weekStartDate ? `Week of ${formatEventDate(`${weeklyDigest.weekStartDate}T00:00:00`)}` : undefined}
@@ -123,10 +123,10 @@ const WeeklyDigestScreen: React.FC = () => {
 
       <div className="space-y-4 pt-2">
         {/* Family score hero: score and trend from ReportService (no invented point difference). */}
-        <FFCard variant="primary" className="p-5 text-white">
+        <FFCard variant="primary" className="p-4 text-white">
           <p className="mb-1 font-body text-sm text-white/70">Family score this week</p>
           <div className="flex items-end justify-between gap-3">
-            <p className="font-numbers text-5xl font-bold leading-none text-white">{weeklyDigest.familyScore}</p>
+            <p className="font-numbers text-xl font-bold leading-none text-white">{weeklyDigest.familyScore}</p>
             <div className={`flex items-center gap-2 rounded-ff px-3 py-1.5 ${trend.className}`}>
               <trend.Icon className="h-4 w-4" />
               <span className="font-body text-sm font-semibold">{trend.label}</span>

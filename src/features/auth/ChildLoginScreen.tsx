@@ -161,7 +161,7 @@ const ChildLoginScreen: React.FC = () => {
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className="space-y-4"
         >
-          <FFCard variant="primary" className="space-y-3 p-6 text-white">
+          <FFCard variant="primary" className="space-y-3 p-4 text-white">
             <div className="flex h-14 w-14 items-center justify-center rounded-ff bg-white/12">
               <Baby className="h-7 w-7 text-accent" />
             </div>
@@ -174,7 +174,7 @@ const ChildLoginScreen: React.FC = () => {
           </FFCard>
 
           {!canHandOver ? (
-            <FFCard className="space-y-5 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
               <FFSectionHeader icon={<LogIn />} title="Ask a parent to sign in" />
               <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-600">
                 <li>A parent signs in on this device with their mobile number.</li>
@@ -188,7 +188,7 @@ const ChildLoginScreen: React.FC = () => {
           ) : null}
 
           {canHandOver && !state.selected ? (
-            <FFCard className="space-y-5 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
               <FFSectionHeader icon={<UserRound />} title="Who is using this device?" />
               <p className="text-sm text-gray-500">
                 Hand the device over, then tap the name of the child or elder who is signing in.
@@ -244,7 +244,7 @@ const ChildLoginScreen: React.FC = () => {
           ) : null}
 
           {canHandOver && state.selected ? (
-            <FFCard className="space-y-5 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
               <FFSectionHeader icon={<KeyRound />} title="Enter your PIN" />
               <div className="flex items-center gap-3 rounded-ff-sm bg-primary/5 p-4">
                 <FFAvatar name={state.selected.displayName || state.selected.name} size="lg" />

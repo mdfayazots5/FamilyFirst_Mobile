@@ -22,7 +22,7 @@ const PinPad: React.FC<PinPadProps> = ({ onPinChange, pin, maxLength = 4 }) => {
   const numbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'delete'];
 
   return (
-    <div className="grid grid-cols-3 gap-6 max-w-[320px] mx-auto">
+    <div className="grid grid-cols-3 gap-4 max-w-[320px] mx-auto">
       {numbers.map((num, index) => {
         if (num === '') return <div key={`empty-${index}`} />;
         
@@ -50,7 +50,7 @@ const PinPad: React.FC<PinPadProps> = ({ onPinChange, pin, maxLength = 4 }) => {
             }}
             whileTap={{ scale: 0.95 }}
             onClick={() => handleNumberClick(num)}
-            className="w-20 h-20 rounded-[28px] border-2 border-black/[0.03] flex items-center justify-center text-3xl font-display font-black text-primary transition-all shadow-sm bg-gray-50/50 italic leading-none"
+            className="w-20 h-20 rounded-ff border-2 border-black/[0.03] flex items-center justify-center text-xl font-display font-black text-primary transition-all shadow-sm bg-gray-50/50 italic leading-none"
           >
             {num}
           </motion.button>

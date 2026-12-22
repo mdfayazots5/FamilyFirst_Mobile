@@ -51,7 +51,7 @@ export default function TaskTemplatesScreen() {
             icon={<Plus className="h-4 w-4" />} onClick={openForm}>New</FFButton>
         }
       />
-      <main className="page-enter space-y-4 px-4 py-5">
+      <main className="page-enter space-y-4">
         {showForm ? (
           <TemplateForm onCancel={() => setShowForm(false)} onCreated={handleCreated} />
         ) : (

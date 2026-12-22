@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle, Filter, RefreshCw, AlertTriangle } from 'lucide-react';
+import { CheckCircle, Filter, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import {
   SAFETY_ALERT_FILTER_OPTIONS,
@@ -12,6 +12,7 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import { useApiResource } from '../../../core/hooks/useApiResource';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 
 const ALERT_META: Record<string, { label: string; badge: string }> = {
   ZoneArrival:           { label: 'Arrived',        badge: 'text-success bg-success/10 border-success/20' },
@@ -46,6 +47,8 @@ const LocationAlertHistoryScreen: React.FC = () => {
   const isLoading = resource.isLoading;
   const loadError = familyId ? resource.error : 'Family details are not available.';
   const load = resource.reload;
+  // FF-126: reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(load);
 
   const handleFilterChange = (type: string) => {
     setFilterType(type);
@@ -79,7 +82,7 @@ const LocationAlertHistoryScreen: React.FC = () => {
   const unresolvedSos = alerts.filter(a => a.alertType === 'SOS' && !a.isResolved);
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div>
       <FFPageHeader
         title="Alert History"
         subtitle={`${alerts.length} alert${alerts.length !== 1 ? 's' : ''}`}
@@ -89,22 +92,19 @@ const LocationAlertHistoryScreen: React.FC = () => {
             <button onClick={() => setShowFilters(!showFilters)} className="p-2 rounded-xl bg-white/10" aria-label="Filter">
               <Filter className="w-4 h-4 text-white" />
             </button>
-            <button onClick={() => load()} className="p-2 rounded-xl bg-white/10" aria-label="Refresh">
-              <RefreshCw className={`w-4 h-4 text-white ${isLoading ? 'animate-spin' : ''}`} />
-            </button>
           </div>
         }
       />
 
       {/* Filter chips — inside header extension */}
       {showFilters && (
-        <div className="bg-primary px-4 pb-3 flex gap-2 flex-wrap">
+        <div className="mb-3 flex flex-wrap gap-2">
           {FILTER_OPTIONS.map(opt => (
             <button
               key={opt}
               onClick={() => handleFilterChange(opt)}
-              className={`px-3 py-1 rounded-full font-body text-xs font-medium transition-colors ${
-                filterType === opt ? 'bg-accent text-white' : 'bg-white/15 text-white'
+              className={`min-h-10 px-4 rounded-full font-body text-sm font-semibold transition-colors ${
+                filterType === opt ? 'bg-primary text-white' : 'border border-black/10 bg-white text-slate-600'
               }`}
             >
               {opt}
@@ -113,7 +113,7 @@ const LocationAlertHistoryScreen: React.FC = () => {
         </div>
       )}
 
-      <div className="px-4 pt-4 pb-24 space-y-3">
+      <div className="space-y-3">
         {/* Active SOS prompt */}
         {unresolvedSos.length > 0 && (
           <div className="bg-alert text-white rounded-ff p-4 flex items-center gap-3">

@@ -20,15 +20,15 @@ const ChildSettingsScreen: React.FC = () => {
   const [selectedAvatar, setSelectedAvatar] = useState('A');
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader title="Child settings" subtitle="Personal choices and safe controls" showBack />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 pb-24">
-        <FFCard className="shadow-card p-5">
-          <div className="flex flex-col gap-5 md:flex-row md:items-center">
+      <main className="flex w-full flex-col gap-4">
+        <FFCard className="shadow-card p-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center">
             <FFAvatar name={user?.name ?? 'Child'} size="xl" />
             <div>
-              <h1 className="font-display text-2xl font-bold text-primary">{user?.name ?? 'Child'}</h1>
+              <h1 className="font-display text-xl font-bold text-primary">{user?.name ?? 'Child'}</h1>
               <p className="mt-1 font-body text-sm text-slate-500">
                 Make this space feel fun, clear, and easy to use every day.
               </p>
@@ -57,7 +57,7 @@ const ChildSettingsScreen: React.FC = () => {
         <section className="space-y-4">
           <FFSectionHeader icon={<Bell />} title="Preferences" />
 
-          <FFCard className="shadow-card p-5">
+          <FFCard className="shadow-card p-4">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
@@ -87,7 +87,7 @@ const ChildSettingsScreen: React.FC = () => {
           <FFSectionHeader icon={<Lock />} title="PIN safety" />
           {/* The in-app "Change PIN" editor was removed with demo mode (2026-11-21): it never saved anything.
               [VERIFY] Re-add it wired to POST /auth/set-pin (AuthRepository has no setPin yet). */}
-          <FFCard className="shadow-card p-5">
+          <FFCard className="shadow-card p-4">
             <p className="font-display text-lg font-semibold text-primary">Child PIN</p>
             <p className="mt-1 font-body text-sm text-slate-500">
               Ask a parent to help if you want to change the PIN for this account.

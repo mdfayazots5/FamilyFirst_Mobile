@@ -5,6 +5,8 @@ import { useAuth, UserRole } from '../../core/auth/AuthContext';
 import { useNotifications } from '../../features/notifications/providers/NotificationProvider';
 import OfflineBanner from '../../core/connectivity/OfflineBanner';
 import FFErrorBoundary from '../components/FFErrorBoundary';
+import { headerActionSlotClass } from '../components/FFPageHeader';
+import { PageHeaderContext, usePageHeaderHost } from './PageHeaderContext';
 import {
   Home,
   Users,
@@ -19,6 +21,7 @@ import {
   BarChart2,
   FileText,
   Bell,
+  ChevronLeft,
 } from 'lucide-react';
 
 const AppNavShell: React.FC = () => {
@@ -84,28 +87,54 @@ const AppNavShell: React.FC = () => {
   };
 
   const navItems = getNavItems();
+  const { header, value: headerHost } = usePageHeaderHost();
+
+  // A bottom-nav destination is a top-level screen: it shows the app icon, never a back button (FF-126).
+  const activeTab = navItems.find((item) => item.path === pathname);
+  const isTabRoot = Boolean(activeTab) || pathname === '/';
+  const title = header?.title ?? activeTab?.label ?? '';
+  const goBack = () => {
+    if (header?.onBack) header.onBack();
+    else if (window.history.length > 1) navigate(-1);
+    else navigate('/');
+  };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg-cream text-primary [--app-header-height:4rem]">
+    <PageHeaderContext.Provider value={headerHost}>
+    <div className="flex min-h-dvh flex-col bg-bg-cream text-primary [--app-header-height:3.5rem]">
       {/* Top Header */}
-      <header className="sticky top-0 z-50 flex h-[var(--app-header-height)] shrink-0 items-center justify-between gap-1 border-b border-black/[0.06] bg-white px-2.5 sm:px-6">
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          className="flex min-h-12 min-w-0 items-center gap-2 rounded-ff-sm text-left transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:gap-2.5"
-        >
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-accent shadow-sm transition-transform duration-300 sm:size-10">
-            <Home size={22} fill="currentColor" />
+      <header className="sticky top-0 z-50 flex h-[var(--app-header-height)] shrink-0 items-center justify-between gap-1 border-b border-black/[0.06] bg-white px-1.5 sm:px-6">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {isTabRoot ? (
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              aria-label="FamilyFirst home"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            >
+              <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-accent">
+                <Home size={20} fill="currentColor" />
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={goBack}
+              aria-label="Go back"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            >
+              <ChevronLeft size={24} />
+            </button>
+          )}
+          <div className="min-w-0 flex-1 leading-tight">
+            <h1 className="truncate font-display text-lg font-bold text-primary">{title}</h1>
+            {header?.subtitle ? <p className="truncate font-body text-xs text-slate-600">{header.subtitle}</p> : null}
           </div>
-          <div className="flex min-w-0 flex-col leading-none">
-            <span className="truncate font-display text-base font-bold tracking-tight text-primary sm:text-xl">
-              FamilyFirst
-            </span>
-            <span className="text-[9px] font-bold tracking-wider text-accent uppercase mt-0.5">FAMILY CARE</span>
-          </div>
-        </button>
-        
-        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+        </div>
+
+        {header?.rightAction ? <div className={headerActionSlotClass}>{header.rightAction}</div> : null}
+
+        <div className="flex shrink-0 items-center sm:gap-3">
           <button
             type="button"
             onClick={() => navigate('/notifications')}
@@ -115,7 +144,7 @@ const AppNavShell: React.FC = () => {
           >
             <Bell size={20} />
             {unreadCount > 0 && (
-              <span className="absolute right-2 top-2 flex min-h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-accent px-1 text-[8px] font-black text-primary shadow-sm">
+              <span className="absolute right-2 top-2 flex min-h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-accent px-1 text-xs font-black text-primary shadow-sm">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -136,7 +165,7 @@ const AppNavShell: React.FC = () => {
           <div className="hidden md:flex items-center gap-3 pl-2">
             <div className="text-right">
               <p className="max-w-48 truncate text-sm font-black leading-none text-primary lg:max-w-64" title={user?.name}>{user?.name}</p>
-              <p className="text-[9px] text-accent font-black tracking-[0.1em] uppercase mt-1">Verified Account</p>
+              <p className="text-xs text-accent font-black tracking-[0.1em] uppercase mt-1">Verified Account</p>
             </div>
           </div>
 
@@ -145,7 +174,7 @@ const AppNavShell: React.FC = () => {
       </header>
 
       <div className="flex flex-1">
-        <nav aria-label="Main navigation" className="sticky top-[var(--app-header-height)] hidden h-[calc(100dvh-var(--app-header-height))] w-64 shrink-0 self-start overflow-y-auto border-r border-black/[0.03] bg-white p-5 md:block">
+        <nav aria-label="Main navigation" className="sticky top-[var(--app-header-height)] hidden h-[calc(100dvh-var(--app-header-height))] w-64 shrink-0 self-start overflow-y-auto border-r border-black/[0.03] bg-white p-4 md:block">
           <div className="space-y-1.5">
             {navItems.map((item) => (
               <NavLink
@@ -166,9 +195,10 @@ const AppNavShell: React.FC = () => {
           </div>
         </nav>
 
-        <main className="min-w-0 flex-1 pb-28 md:pb-0">
+        <main className="ff-shell-main min-w-0 flex-1 md:pb-0">
           <OfflineBanner />
-          <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 md:px-8">
+          {/* The only page padding (FF-126): screens add none, so cards sit 16 px from the edge on a phone. */}
+          <div className="mx-auto w-full max-w-6xl px-4 pt-3 pb-4 sm:px-6 md:px-8">
             {/* One failing screen must not blank the whole app: the boundary resets on every route change. */}
             <FFErrorBoundary key={pathname}>
               <Outlet />
@@ -208,6 +238,7 @@ const AppNavShell: React.FC = () => {
         ))}
       </nav>
     </div>
+    </PageHeaderContext.Provider>
   );
 };
 

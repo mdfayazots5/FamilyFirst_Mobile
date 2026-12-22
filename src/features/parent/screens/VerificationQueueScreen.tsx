@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
-import { Camera, CheckCircle2, Eye, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { Camera, CheckCircle2, Eye, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
@@ -10,6 +10,7 @@ import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { TaskCompletion, TaskCompletionRepository } from '../../child/repositories/TaskCompletionRepository';
 import { logger } from '../../../core/services/logger';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE } from '../../../core/utils/format';
 
 type QueueState =
@@ -68,6 +69,9 @@ const VerificationQueueScreen: React.FC = () => {
     }
   }, [familyId]);
 
+  // FF-126: data reloads when the user returns to the app; no Refresh button.
+  useRefreshOnResume(loadQueue);
+
   useEffect(() => {
     void loadQueue();
   }, [loadQueue]);
@@ -108,29 +112,18 @@ const VerificationQueueScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F4EE]">
+    <div>
       <FFPageHeader
         title="Verification queue"
         subtitle="Parent review for proof-based tasks"
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            className="text-white hover:bg-white/10"
-            onClick={() => void loadQueue()}
-            icon={<RefreshCw size={16} />}
-          >
-            Refresh
-          </FFButton>
-        }
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 pb-24">
-        <FFCard className="shadow-card p-5">
+      <main className="flex w-full flex-col gap-4">
+        <FFCard className="shadow-card p-4">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 className="font-display text-2xl font-bold text-primary">Review proof with care and speed</h1>
+              <h1 className="font-display text-xl font-bold text-primary">Review proof with care and speed</h1>
               <p className="mt-2 font-body text-sm text-slate-500">
                 Check task photos, confirm effort, and clear the queue while the routine is still fresh.
               </p>
@@ -144,7 +137,7 @@ const VerificationQueueScreen: React.FC = () => {
         {state.status === 'loading' && queue.length === 0 ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, index) => (
-              <FFCard key={index} className="shadow-card p-5">
+              <FFCard key={index} className="shadow-card p-4">
                 <FFShimmer width="35%" height={18} />
                 <FFShimmer className="mt-4" width="100%" height={14} />
                 <FFShimmer className="mt-2" width="70%" height={14} />
@@ -167,8 +160,8 @@ const VerificationQueueScreen: React.FC = () => {
             ) : null}
             <div className="space-y-4">
               {queue.map((item) => (
-                <FFCard key={item.id} className="shadow-card p-5">
-                  <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+                <FFCard key={item.id} className="shadow-card p-4">
+                  <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-display text-xl font-semibold text-primary">{item.taskName}</p>
@@ -240,7 +233,7 @@ const VerificationQueueScreen: React.FC = () => {
 
       {selectedPhoto ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/75 p-4">
-          <div className="relative w-full max-w-3xl rounded-ff-lg bg-white p-4 shadow-card">
+          <div className="relative w-full max-w-3xl rounded-ff bg-white p-4 shadow-card">
             <button
               type="button"
               onClick={() => setSelectedPhoto(null)}

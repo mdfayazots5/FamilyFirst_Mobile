@@ -9,6 +9,8 @@ interface FFEmptyStateProps {
   actionLabel?: string;
   onAction?: () => void;
   icon?: React.ReactNode;
+  /** Inside a card or section: smaller padding (FF-126). */
+  compact?: boolean;
 }
 
 const FFEmptyState: React.FC<FFEmptyStateProps> = ({
@@ -16,21 +18,23 @@ const FFEmptyState: React.FC<FFEmptyStateProps> = ({
   message = 'There is no data to show right now. Try the suggested action to get started.',
   actionLabel,
   onAction,
-  icon = <Inbox size={32} />
+  icon = <Inbox size={24} />,
+  compact = false,
 }) => {
   return (
     <motion.div 
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col items-center justify-center gap-6 px-6 py-12 text-center sm:px-10"
+      transition={{ duration: 0.2 }}
+      className={`flex flex-col items-center justify-center gap-3 px-4 text-center ${compact ? 'py-5' : 'py-8'}`}
     >
-      <div className="flex h-24 w-24 items-center justify-center rounded-[32px] bg-primary/5 text-primary shadow-inner">
+      <div className="flex h-14 w-14 items-center justify-center rounded-ff bg-primary/5 text-primary [&_svg]:h-6 [&_svg]:w-6">
         {icon}
       </div>
-      
-      <div className="max-w-md space-y-3">
-        <h3 className="text-2xl font-display font-bold text-primary sm:text-3xl">{title}</h3>
-        <p className="text-sm font-body leading-relaxed text-slate-500 sm:text-base">{message}</p>
+
+      <div className="max-w-sm space-y-1">
+        <h3 className="font-display text-lg font-bold text-primary">{title}</h3>
+        <p className="font-body text-sm leading-relaxed text-slate-600">{message}</p>
       </div>
 
       {onAction && actionLabel && (
