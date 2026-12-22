@@ -357,11 +357,11 @@ const RoutineBuilderScreen: React.FC = () => {
         <>
           <button
             type="button"
-            className="fixed inset-0 z-50 bg-primary/40"
+            className="fixed inset-0 ff-overlay bg-primary/40"
             onClick={() => setShowExamModeConfirm(false)}
             aria-label="Close exam mode confirmation"
           />
-          <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl bg-white p-4 shadow-elevated sm:p-6">
+          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
             <div className="mx-auto max-w-3xl space-y-4">
               <FFSectionHeader icon={<Sparkles />} title="Exam mode" />
               <FFCard variant="warm" className="space-y-3 p-4">
@@ -386,11 +386,11 @@ const RoutineBuilderScreen: React.FC = () => {
         <>
           <button
             type="button"
-            className="fixed inset-0 z-50 bg-primary/40"
+            className="fixed inset-0 ff-overlay bg-primary/40"
             onClick={() => setTaskPendingDelete(null)}
             aria-label="Close delete confirmation"
           />
-          <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl bg-white p-4 shadow-elevated sm:p-6">
+          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
             <div className="mx-auto max-w-3xl space-y-4">
               <FFSectionHeader icon={<Trash2 />} title="Delete task" />
               <FFCard variant="warm" className="space-y-3 p-4">

@@ -65,7 +65,7 @@ const ExpiryDashboardScreen: React.FC = () => {
             {[...Array(5)].map((_, i) => <FFShimmer key={i} className="h-16 rounded-ff" />)}
           </div>
         ) : loadError ? (
-          <FFErrorState message={loadError} onRetry={familyId ? resource.reload : undefined} />
+          <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
         ) : documents.length === 0 ? (
           <FFEmptyState
             title="All documents are current"

@@ -35,7 +35,7 @@ const AnalyticsScreen = () => {
   const maxCount = Math.max(...featureUsage.map(({ count }) => count));
 
   if (resource.error) {
-    return <FFErrorState message={resource.error} onRetry={resource.reload} />;
+    return <FFErrorState message={resource.error} type={resource.errorKind} onRetry={resource.reload} />;
   }
 
   return (

@@ -287,6 +287,13 @@ const ParentHomeScreen: React.FC = () => {
               <FFButton variant="outline" onClick={() => navigate('/parent/rewards')} className="w-full">
                 Review reward shop
               </FFButton>
+              {/* Goals and the coin ledger had routes but no way in (FF-102 MOB-004/005). */}
+              <FFButton variant="outline" onClick={() => navigate('/parent/goals')} className="w-full">
+                Family goals
+              </FFButton>
+              <FFButton variant="outline" onClick={() => navigate('/parent/ledger')} className="w-full">
+                Coin ledger
+              </FFButton>
               <FFButton variant="outline" onClick={() => navigate('/parent/settings')} className="w-full">
                 Parent settings
               </FFButton>

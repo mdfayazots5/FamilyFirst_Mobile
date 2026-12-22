@@ -19,6 +19,28 @@ export const toLocalIsoDate = (date: Date = new Date()): string => {
   return `${year}-${month}-${day}`;
 };
 
+/**
+ * Monday of the week that contains `date`, as YYYY-MM-DD in local time. The reports API accepts only a Monday
+ * as weekStartDate (ReportService.ResolveWeekStartDateAsync → 400 Invalid_Week_Start otherwise; MOB-006).
+ */
+export const startOfWeekMonday = (date: Date = new Date()): string => {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const daysSinceMonday = (monday.getDay() + 6) % 7;
+  monday.setDate(monday.getDate() - daysSinceMonday);
+  return toLocalIsoDate(monday);
+};
+
+/**
+ * A `<input type="datetime-local">` value ("YYYY-MM-DDTHH:mm", device local time) as a UTC ISO string with Z.
+ * The API stores timestamptz: a value sent without an offset was saved as UTC and came back 5:30 later in IST
+ * (MOB-001). Returns '' for an empty or invalid value.
+ */
+export const localInputToUtcIso = (value: string | null | undefined): string => {
+  if (!value) return '';
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString();
+};
+
 /** "DoctorAppointment" → "Doctor visit", "SchoolEvent" → "School Event" (same rule as the calendar screens). */
 export const formatEventTypeLabel = (value: string | null | undefined): string =>
   (value ?? '')

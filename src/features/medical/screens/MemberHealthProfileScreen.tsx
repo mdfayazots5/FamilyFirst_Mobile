@@ -42,7 +42,7 @@ const MemberHealthProfileScreen: React.FC = () => {
       <div className="min-h-screen bg-bg-cream">
         <FFPageHeader title="Health Profile" showBack />
         <div className="px-4 pt-4">
-          <FFErrorState message={loadError} onRetry={familyId && memberId ? resource.reload : undefined} />
+          <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId && memberId ? resource.reload : undefined} />
         </div>
       </div>
     );

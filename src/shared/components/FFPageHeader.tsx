@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, Home } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 interface FFPageHeaderProps {
@@ -9,8 +9,21 @@ interface FFPageHeaderProps {
   onBack?: () => void;
   rightAction?: React.ReactNode;
   variant?: 'home' | 'detail';
+  /** Kept for compatibility: the app header already names the app and the role, so it is not repeated here. */
   roleLabel?: string;
 }
+
+/**
+ * In-page title row, drawn on the cream page background under the one white app header (AppNavShell).
+ * It replaced a square navy band that doubled the header on every screen and repeated "FamilyFirst" on
+ * home screens (premium design review, founder choice 2026-12-22).
+ *
+ * Header actions were written for the old navy band (`text-white`, `border-white/25`). The action slot
+ * recolours its buttons and links to the primary ink so no screen needs editing.
+ */
+const actionSlotClass =
+  'flex flex-shrink-0 items-center gap-1 ' +
+  '[&_button]:text-primary! [&_a]:text-primary! [&_button]:border-primary/15! [&_button:hover]:bg-primary/5!';
 
 const FFPageHeader: React.FC<FFPageHeaderProps> = ({
   title,
@@ -19,7 +32,6 @@ const FFPageHeader: React.FC<FFPageHeaderProps> = ({
   onBack,
   rightAction,
   variant = 'detail',
-  roleLabel,
 }) => {
   const navigate = useNavigate();
 
@@ -28,54 +40,40 @@ const FFPageHeader: React.FC<FFPageHeaderProps> = ({
     else navigate(-1);
   };
 
-  return (
-    <header className="flex min-h-16 items-center justify-between bg-primary px-4 shadow-header">
-      {/* Left slot */}
-      {variant === 'home' ? (
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-accent/20 rounded-xl flex items-center justify-center flex-shrink-0">
-            <Home className="w-4 h-4 text-accent" />
-          </div>
-          <div className="flex flex-col leading-none">
-            <span className="font-display font-bold text-base text-white">FamilyFirst</span>
-            {roleLabel && (
-              <span className="text-[9px] font-body font-semibold tracking-wider text-accent uppercase mt-0.5">
-                {roleLabel}
-              </span>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="flex items-center gap-1 min-w-0">
-          {showBack && (
-            <button
-              type="button"
-              onClick={handleBack}
-              className="flex items-center justify-center w-11 h-11 -ml-2 text-white/80 hover:text-white transition-colors flex-shrink-0"
-              aria-label="Go back"
-            >
-              <ChevronLeft className="w-6 h-6" />
-            </button>
-          )}
-          <div className="min-w-0">
-            {title && (
-              <p className="font-display font-semibold text-base text-white truncate max-w-[200px]">
-                {title}
-              </p>
-            )}
-            {subtitle && (
-              <p className="font-body text-[10px] text-white/60 truncate mt-0.5">{subtitle}</p>
-            )}
-          </div>
-        </div>
-      )}
+  if (variant === 'home') {
+    // Home screens open with their own greeting card: only the action (e.g. Refresh) is kept, right-aligned.
+    if (!rightAction) return null;
+    return (
+      <div className="flex justify-end">
+        <div className={actionSlotClass}>{rightAction}</div>
+      </div>
+    );
+  }
 
-      {/* Right slot */}
-      {rightAction && (
-        <div className="flex items-center gap-1 flex-shrink-0 ml-2">
-          {rightAction}
+  return (
+    <header className="flex min-h-14 items-center justify-between gap-3 py-1">
+      <div className="flex min-w-0 items-center gap-3">
+        {showBack && (
+          <button
+            type="button"
+            onClick={handleBack}
+            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-card transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+            aria-label="Go back"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+        )}
+        <div className="min-w-0">
+          {title && (
+            <h1 className="truncate font-display text-xl font-bold leading-tight tracking-tight text-primary">
+              {title}
+            </h1>
+          )}
+          {subtitle && <p className="mt-0.5 truncate font-body text-sm text-slate-600">{subtitle}</p>}
         </div>
-      )}
+      </div>
+
+      {rightAction && <div className={actionSlotClass}>{rightAction}</div>}
     </header>
   );
 };

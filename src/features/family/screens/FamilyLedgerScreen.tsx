@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useReducer } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Calendar, Coins, Download, Filter, Search } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Calendar, Coins, Filter, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { RewardRepository, CoinTransaction } from '../../parent/repositories/RewardRepository';
-import { FamilyRepository, FamilyMember } from '../../family/repositories/FamilyRepository';
+import { ReportsRepository, type ReportLookupOption } from '../../reports/repositories/ReportsRepository';
+import { classifyApiError, type ApiErrorKind } from '../../../core/network/apiError';
 import FFAvatar from '../../../shared/components/FFAvatar';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
@@ -21,18 +22,19 @@ interface ExtendedTransaction extends CoinTransaction {
 
 type State = {
   transactions: ExtendedTransaction[];
-  children: FamilyMember[];
+  children: ReportLookupOption[];
   isLoading: boolean;
   error: string | null;
+  errorKind: ApiErrorKind | null;
   searchQuery: string;
   filterType: 'all' | 'Earned' | 'Spent';
 };
 
 type Action =
   | { type: 'SET_TRANSACTIONS'; transactions: ExtendedTransaction[] }
-  | { type: 'SET_CHILDREN'; children: FamilyMember[] }
+  | { type: 'SET_CHILDREN'; children: ReportLookupOption[] }
   | { type: 'SET_LOADING'; isLoading: boolean }
-  | { type: 'SET_ERROR'; error: string | null }
+  | { type: 'SET_ERROR'; error: string | null; errorKind?: ApiErrorKind | null }
   | { type: 'SET_SEARCH'; searchQuery: string }
   | { type: 'SET_FILTER'; filterType: 'all' | 'Earned' | 'Spent' };
 
@@ -41,6 +43,7 @@ const initialState: State = {
   children: [],
   isLoading: true,
   error: null,
+  errorKind: null,
   searchQuery: '',
   filterType: 'all',
 };
@@ -48,13 +51,13 @@ const initialState: State = {
 const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case 'SET_TRANSACTIONS':
-      return { ...state, transactions: action.transactions, error: null };
+      return { ...state, transactions: action.transactions, error: null, errorKind: null };
     case 'SET_CHILDREN':
       return { ...state, children: action.children };
     case 'SET_LOADING':
       return { ...state, isLoading: action.isLoading };
     case 'SET_ERROR':
-      return { ...state, error: action.error };
+      return { ...state, error: action.error, errorKind: action.error ? action.errorKind ?? 'generic' : null };
     case 'SET_SEARCH':
       return { ...state, searchQuery: action.searchQuery };
     case 'SET_FILTER':
@@ -81,14 +84,15 @@ const FamilyLedgerScreen: React.FC = () => {
     dispatch({ type: 'SET_ERROR', error: null });
 
     try {
-      const members = await FamilyRepository.getMembers(familyId);
-      const children = members.filter((member) => member.role === 'CHILD');
+      // coin-history takes a ChildProfile id, not a family-member id (MOB-005). The ChildProfile master
+      // returns ChildProfile ids for this family (same source as the report child pickers).
+      const children = await ReportsRepository.getChildren();
       dispatch({ type: 'SET_CHILDREN', children });
 
       const history = await Promise.all(
         children.map(async (child) => {
           const items = await RewardRepository.getCoinHistory(child.id);
-          return items.map((item) => ({ ...item, childName: child.name }));
+          return items.map((item) => ({ ...item, childName: child.label }));
         }),
       );
 
@@ -98,9 +102,9 @@ const FamilyLedgerScreen: React.FC = () => {
 
       dispatch({ type: 'SET_TRANSACTIONS', transactions });
     } catch (caughtError: unknown) {
-      const message =
-        caughtError instanceof Error ? caughtError.message : 'We could not load the family ledger.';
-      dispatch({ type: 'SET_ERROR', error: message });
+      const classified = classifyApiError(caughtError, 'We could not load the family ledger. Please try again.');
+      dispatch({ type: 'SET_TRANSACTIONS', transactions: [] });
+      dispatch({ type: 'SET_ERROR', error: classified.message, errorKind: classified.kind });
     } finally {
       dispatch({ type: 'SET_LOADING', isLoading: false });
     }
@@ -138,11 +142,6 @@ const FamilyLedgerScreen: React.FC = () => {
         subtitle="A clear view of coins earned and spent"
         showBack
         onBack={() => navigate(-1)}
-        rightAction={
-          <FFButton variant="ghost" icon={<Download className="h-4 w-4" />}>
-            Export
-          </FFButton>
-        }
       />
 
       <main className="mx-auto max-w-4xl px-4 py-6 pb-24 sm:px-6">
@@ -159,20 +158,23 @@ const FamilyLedgerScreen: React.FC = () => {
             </p>
           </FFCard>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <FFCard className="p-4">
-              <p className="text-xs font-semibold text-gray-500">Coins earned</p>
-              <p className="mt-2 font-numbers text-2xl text-primary">{totals.earned}</p>
-            </FFCard>
-            <FFCard className="p-4">
-              <p className="text-xs font-semibold text-gray-500">Coins spent</p>
-              <p className="mt-2 font-numbers text-2xl text-primary">{totals.spent}</p>
-            </FFCard>
-            <FFCard className="p-4">
-              <p className="text-xs font-semibold text-gray-500">Children tracked</p>
-              <p className="mt-2 font-numbers text-2xl text-primary">{state.children.length}</p>
-            </FFCard>
-          </div>
+          {/* Totals only from a successful load: zeros after a failure looked like real data (MOB-005). */}
+          {!state.isLoading && !state.error && (
+            <div className="grid gap-3 sm:grid-cols-3">
+              <FFCard className="p-4">
+                <p className="text-xs font-semibold text-gray-500">Coins earned</p>
+                <p className="mt-2 font-numbers text-2xl text-primary">{totals.earned}</p>
+              </FFCard>
+              <FFCard className="p-4">
+                <p className="text-xs font-semibold text-gray-500">Coins spent</p>
+                <p className="mt-2 font-numbers text-2xl text-primary">{totals.spent}</p>
+              </FFCard>
+              <FFCard className="p-4">
+                <p className="text-xs font-semibold text-gray-500">Children tracked</p>
+                <p className="mt-2 font-numbers text-2xl text-primary">{state.children.length}</p>
+              </FFCard>
+            </div>
+          )}
 
           <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
             <FFSectionHeader icon={<Filter />} title="Filter" />
@@ -213,13 +215,15 @@ const FamilyLedgerScreen: React.FC = () => {
             ) : null}
 
             {!state.isLoading && state.error ? (
-              <FFErrorState title="Ledger could not load" message={state.error} onRetry={() => void loadLedger()} />
+              <FFErrorState title="Ledger could not load" message={state.error} type={state.errorKind} onRetry={() => void loadLedger()} />
             ) : null}
 
             {!state.isLoading && !state.error && filteredTransactions.length === 0 ? (
               <FFEmptyState
-                title="No matching ledger entries"
-                message="Try a different search or filter to see more of your family activity."
+                title={state.transactions.length === 0 ? 'No coin activity yet' : 'No matching ledger entries'}
+                message={state.transactions.length === 0
+                  ? 'Coins appear here when children finish approved tasks or redeem rewards.'
+                  : 'Try a different search or filter to see more of your family activity.'}
               />
             ) : null}
 

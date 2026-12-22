@@ -100,19 +100,75 @@ export interface DigestEntry {
   shareableImageUrl?: string | null;
 }
 
+/**
+ * GET /families/{familyId}/reports/weekly-digest → WeeklyDigestDto (ReportService). This replaced an invented
+ * client shape (narrative, highlights, teacherAppreciations) that never existed in the API: once the request was
+ * fixed (MOB-006) the screen crashed on the real response. Always map through mapWeeklyDigestDto.
+ */
+export type ScoreTrend = 'Up' | 'Down' | 'Flat';
+
+export interface WeeklyDigestChild {
+  childProfileId: string;
+  childName: string;
+  /** 0-100 */
+  attendanceRate: number;
+  /** 0-100 */
+  taskRate: number;
+  feedbackCount: number;
+}
+
+export interface WeeklyDigestEvent {
+  eventId: string;
+  eventTitle: string;
+  startDateTime: string;
+  /** EventType enum name, e.g. "Birthday" (matches the CalendarEventType lookup code). */
+  eventType: string;
+}
+
 export interface WeeklyDigest {
+  familyName: string;
+  weekStartDate: string;
+  weekEndDate: string;
   familyScore: number;
-  previousFamilyScore: number;
-  narrative: string;
-  childSummaries: {
-    childId: string;
-    childName: string;
-    highlights: string[];
-    attendance: string;
-    homework: string;
-  }[];
-  teacherAppreciations: string[];
-  upcomingEvents: string[];
+  familyScoreTrend: ScoreTrend;
+  totalFeedbackCount: number;
+  children: WeeklyDigestChild[];
+  upcomingEvents: WeeklyDigestEvent[];
+}
+
+type Loose = Record<string, unknown>;
+const pick = (dto: Loose, camel: string): unknown => dto[camel] ?? dto[camel.charAt(0).toUpperCase() + camel.slice(1)];
+const text = (value: unknown): string => (typeof value === 'string' ? value : value == null ? '' : String(value));
+const num = (value: unknown): number => {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+const list = (value: unknown): Loose[] => (Array.isArray(value) ? (value as Loose[]) : []);
+
+export function mapWeeklyDigestDto(raw: unknown): WeeklyDigest {
+  const dto = (raw ?? {}) as Loose;
+  const trend = text(pick(dto, 'familyScoreTrend'));
+  return {
+    familyName: text(pick(dto, 'familyName')),
+    weekStartDate: text(pick(dto, 'weekStartDate')),
+    weekEndDate: text(pick(dto, 'weekEndDate')),
+    familyScore: num(pick(dto, 'familyScore')),
+    familyScoreTrend: trend === 'Up' || trend === 'Down' ? trend : 'Flat',
+    totalFeedbackCount: num(pick(dto, 'totalFeedbackCount')),
+    children: list(pick(dto, 'children')).map((child) => ({
+      childProfileId: text(pick(child, 'childProfileId')),
+      childName: text(pick(child, 'childName')),
+      attendanceRate: Math.round(num(pick(child, 'attendanceRate'))),
+      taskRate: Math.round(num(pick(child, 'taskRate'))),
+      feedbackCount: num(pick(child, 'feedbackCount')),
+    })),
+    upcomingEvents: list(pick(dto, 'upcomingEvents')).map((event) => ({
+      eventId: text(pick(event, 'eventId')),
+      eventTitle: text(pick(event, 'eventTitle')),
+      startDateTime: text(pick(event, 'startDateTime')),
+      eventType: text(pick(event, 'eventType')),
+    })),
+  };
 }
 
 /** @deprecated Old client-only shape; the API returns AttendanceSummary (see below). Kept for source compatibility. */
@@ -198,11 +254,11 @@ export const ReportsRepository = {
   },
 
   getWeeklyDigest: async (familyId: string, weekStartDate: string): Promise<WeeklyDigest> => {
-    const response = await apiClient.get<ApiResponse<WeeklyDigest>>(
+    const response = await apiClient.get<ApiResponse<unknown>>(
       resolvePath(MasterApiReference.Reports.WeeklyDigest, { familyId }),
       { params: { weekStartDate } },
     );
-    return response.data.data as WeeklyDigest;
+    return mapWeeklyDigestDto(requireApiData(response.data, 'ReportsRepository.getWeeklyDigest'));
   },
 
   /** Family's children for report child pickers — GetMasters 'ChildProfile' (family-scoped from the JWT). */

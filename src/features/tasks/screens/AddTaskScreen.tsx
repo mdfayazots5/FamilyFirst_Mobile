@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useReducer, useState } from 'react';
 import { BookOpen, Calendar, CheckCircle2, Clock, Coins, Library, Repeat, Tag, Users } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../../core/auth/AuthContext';
+import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import { FamilyRepository } from '../../family/repositories/FamilyRepository';
 import {
   PILLAR_TAG_OPTIONS,
@@ -131,23 +131,34 @@ const AddTaskScreen: React.FC = () => {
       dispatch({ type: 'LOAD_START' });
 
       try {
-        const [members, tasks, templates] = await Promise.all([
+        const [members, tasks] = await Promise.all([
           FamilyRepository.getMembers(user.familyId),
           TaskRepository.getTasks(user.familyId, childId),
-          TaskRepository.getTemplates(10),
         ]);
 
         const child = members.find((member) => member.id === childId);
         const childAge = child?.age || 10;
         const existingTask = taskId ? tasks.find((task) => task.id === taskId) ?? null : null;
-        const ageTemplates = await TaskRepository.getTemplates(childAge);
+
+        // GET /admin/task-templates is SuperAdmin-only (TaskService.EnsureSuperAdminAsync). For a Parent it
+        // returned 403 and, inside Promise.all, blocked the whole form (MOB-003). Templates are optional:
+        // read them only where the API allows, and never let them block task creation.
+        let templates: TaskTemplate[] = [];
+        if (user.role === UserRole.SUPER_ADMIN) {
+          const [ageTemplates, defaultTemplates] = await Promise.allSettled([
+            TaskRepository.getTemplates(childAge),
+            TaskRepository.getTemplates(10),
+          ]);
+          const byAge = ageTemplates.status === 'fulfilled' ? ageTemplates.value : [];
+          templates = byAge.length > 0 ? byAge : defaultTemplates.status === 'fulfilled' ? defaultTemplates.value : [];
+        }
 
         dispatch({
           type: 'LOAD_SUCCESS',
           payload: {
             childAge,
             existingTask,
-            templates: ageTemplates.length > 0 ? ageTemplates : templates,
+            templates,
           },
         });
       } catch {
@@ -156,7 +167,7 @@ const AddTaskScreen: React.FC = () => {
     };
 
     void loadBootstrap();
-  }, [childId, taskId, user?.familyId]);
+  }, [childId, taskId, user?.familyId, user?.role]);
 
   useEffect(() => {
     if (bootstrapState.status !== 'ready' || !bootstrapState.existingTask) {
@@ -237,7 +248,7 @@ const AddTaskScreen: React.FC = () => {
         subtitle="Build a clear routine for one child"
         showBack
         rightAction={
-          !taskId ? (
+          !taskId && filteredTemplates.length > 0 ? (
             <FFButton
               variant="ghost"
               size="sm"
@@ -497,9 +508,10 @@ const AddTaskScreen: React.FC = () => {
               </FFCard>
             </section>
 
+            {/* Templates are optional (SuperAdmin catalogue): no empty card when there are none (MOB-003). */}
+            {filteredTemplates.length > 0 ? (
             <FFCard variant="warm" className="space-y-3 p-4">
               <FFSectionHeader icon={<Users />} title="Template notes" />
-              {filteredTemplates.length > 0 ? (
                 <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                   {filteredTemplates.map((template) => (
                     <FFCard
@@ -515,14 +527,8 @@ const AddTaskScreen: React.FC = () => {
                     </FFCard>
                   ))}
                 </div>
-              ) : (
-                <FFEmptyState
-                  title="No templates available"
-                  message="Create a task manually for now. Templates can still be added later."
-                  icon={<Library className="h-8 w-8" />}
-                />
-              )}
             </FFCard>
+            ) : null}
 
             <div className="space-y-3">
               <FFButton
@@ -552,11 +558,11 @@ const AddTaskScreen: React.FC = () => {
         <>
           <button
             type="button"
-            className="fixed inset-0 z-50 bg-primary/40"
+            className="fixed inset-0 ff-overlay bg-primary/40"
             onClick={() => setShowTemplateSheet(false)}
             aria-label="Close template list"
           />
-          <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl bg-white p-4 shadow-elevated sm:p-6">
+          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
             <div className="mx-auto max-w-4xl space-y-4">
               <FFSectionHeader icon={<Library />} title={`Task templates · Age ${bootstrapState.childAge}`} />
               {filteredTemplates.length > 0 ? (

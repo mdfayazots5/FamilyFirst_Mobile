@@ -70,7 +70,7 @@ const SosAlertScreen: React.FC = () => {
   if (loadError) {
     return (
       <div className="min-h-screen bg-bg-cream flex items-center justify-center px-6">
-        <FFErrorState message={loadError} onRetry={familyId ? resource.reload : undefined} />
+        <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
       </div>
     );
   }

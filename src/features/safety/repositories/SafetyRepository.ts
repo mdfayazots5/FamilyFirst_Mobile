@@ -47,6 +47,48 @@ export interface SafeZone {
   appliedToMemberIds: string[];
 }
 
+/**
+ * Body of POST/PUT /families/{familyId}/safety/zones: CreateSafeZoneRequest / UpdateSafeZoneRequest.
+ * The request names the centre `latitude`/`longitude` (the response says centerLatitude). Sending the response
+ * names bound 0,0, and an empty member list failed "at least one member" (FF-121 / FLOW-001).
+ */
+export interface SafeZoneRequest {
+  zoneName: string;
+  zoneType: string;
+  latitude: number;
+  longitude: number;
+  radiusMetres: number;
+  appliedToMemberIds: string[];
+  alertOnArrival: boolean;
+  alertOnDeparture: boolean;
+  lateAlertEnabled: boolean;
+  /** TimeOnly: always HH:mm:ss. */
+  lateAlertTime: string | null;
+  overrideQuietHours: boolean;
+}
+
+const toTimeOnly = (value: string | undefined): string | null => {
+  if (!value) return null;
+  const [hours = '00', minutes = '00', seconds = '00'] = value.split(':');
+  return `${hours.padStart(2, '0')}:${minutes.padStart(2, '0')}:${seconds.padStart(2, '0')}`;
+};
+
+export function toSafeZoneRequest(zone: Omit<SafeZone, 'zoneId'>): SafeZoneRequest {
+  return {
+    zoneName: zone.zoneName,
+    zoneType: zone.zoneType,
+    latitude: zone.centerLatitude,
+    longitude: zone.centerLongitude,
+    radiusMetres: zone.radiusMetres,
+    appliedToMemberIds: [...zone.appliedToMemberIds],
+    alertOnArrival: zone.alertOnArrival,
+    alertOnDeparture: zone.alertOnDeparture,
+    lateAlertEnabled: zone.lateAlertEnabled,
+    lateAlertTime: zone.lateAlertEnabled ? toTimeOnly(zone.lateAlertTime) : null,
+    overrideQuietHours: zone.overrideQuietHours,
+  };
+}
+
 export interface MapView {
   memberPins: MemberPin[];
   safeZones: SafeZone[];
@@ -120,7 +162,7 @@ export const SafetyRepository = {
   createZone: async (familyId: string, data: Omit<SafeZone, 'zoneId'>): Promise<SafeZone> => {
     const response = await apiClient.post<ApiResponse<SafeZone>>(
       resolvePath(MasterApiReference.Safety.Zones, { familyId }),
-      data,
+      toSafeZoneRequest(data),
     );
     return requireApiData(response.data, 'SafetyRepository.createZone');
   },
@@ -128,7 +170,7 @@ export const SafetyRepository = {
   updateZone: async (familyId: string, zoneId: string, data: Omit<SafeZone, 'zoneId'>): Promise<SafeZone> => {
     const response = await apiClient.put<ApiResponse<SafeZone>>(
       resolvePath(MasterApiReference.Safety.Zone, { familyId, zoneId }),
-      data,
+      toSafeZoneRequest(data),
     );
     return requireApiData(response.data, 'SafetyRepository.updateZone');
   },

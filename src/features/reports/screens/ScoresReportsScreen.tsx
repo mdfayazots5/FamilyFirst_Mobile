@@ -46,21 +46,6 @@ const PillarRow = ({ label, value, colorClass }: { label: string; value: number;
   </div>
 );
 
-const MilestoneTile = ({ label, desc, progress }: { label: string; desc: string; progress: number }) => (
-  <FFCard className="p-4 space-y-3">
-    <div className="flex justify-between items-center">
-      <div>
-        <p className="font-body text-sm font-semibold text-primary">{label}</p>
-        <p className="font-body text-xs text-gray-400 mt-0.5">{desc}</p>
-      </div>
-      <span className="font-numbers text-sm font-bold text-primary">{progress}%</span>
-    </div>
-    <div className="h-2 bg-black/5 rounded-full overflow-hidden">
-      <div className="h-full bg-primary rounded-full" style={{ width: `${progress}%` }} />
-    </div>
-  </FFCard>
-);
-
 const ScoresReportsScreen: React.FC = () => {
   const navigate = useNavigate();
   const { fetchScoreHistory } = useReports();
@@ -109,7 +94,7 @@ const ScoresReportsScreen: React.FC = () => {
     return (
       <div className="min-h-screen bg-bg-cream">
         <FFPageHeader title="Performance" showBack />
-        <FFErrorState message={children.error} onRetry={children.reload} />
+        <FFErrorState message={children.error} type={children.errorKind} onRetry={children.reload} />
       </div>
     );
   }
@@ -160,7 +145,7 @@ const ScoresReportsScreen: React.FC = () => {
 
       <div className="px-4 pt-4 space-y-4">
         {history.error ? (
-          <FFErrorState message={history.error} onRetry={history.reload} />
+          <FFErrorState message={history.error} type={history.errorKind} onRetry={history.reload} />
         ) : history.isLoading && !latest ? (
           <>
             <FFShimmer className="h-72 rounded-ff" />
@@ -238,14 +223,8 @@ const ScoresReportsScreen: React.FC = () => {
           </>
         )}
 
-        {/* Milestones — [VERIFY] no milestone API exists yet; static placeholders (audit F-P8-4). */}
-        <div>
-          <FFSectionHeader title="Milestones" />
-          <div className="space-y-3 mt-2">
-            <MilestoneTile label="Century Streak" desc="100 active days" progress={80} />
-            <MilestoneTile label="Academic Merit"  desc="5 star ratings"  progress={40} />
-          </div>
-        </div>
+        {/* Milestones removed: no milestone API exists, and fixed 80% / 40% tiles were shown as this child's
+            progress (MOB-012, quality-gates §5b). Add them back only with a live milestone endpoint. */}
 
         {/* Quick nav */}
         <div className="grid grid-cols-3 gap-3">

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { useAuth } from '../../../core/auth/AuthContext';
+import { classifyApiError, type ApiErrorKind } from '../../../core/network/apiError';
 import {
   FinanceRepository,
   FinanceDashboard,
@@ -17,6 +18,8 @@ interface FinanceContextType {
   settings: FinanceSettings | null;
   isLoading: boolean;
   error: string | null;
+  /** forbidden = this member is not the family's finance manager (non-CFO 403, MOB-007). */
+  errorKind: ApiErrorKind | null;
   loadDashboard: () => Promise<void>;
   loadBudgets: () => Promise<void>;
   loadCategories: () => Promise<void>;
@@ -39,14 +42,22 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [settings,     setSettings]     = useState<FinanceSettings | null>(null);
   const [isLoading,    setIsLoading]    = useState(false);
   const [error,        setError]        = useState<string | null>(null);
+  const [errorKind,    setErrorKind]    = useState<ApiErrorKind | null>(null);
 
   const withLoad = useCallback(async (fn: (familyId: string) => Promise<void>) => {
     const familyId = user?.familyId;
-    if (!familyId) { setError('Family details are not available.'); return; }
+    if (!familyId) { setError('Family details are not available.'); setErrorKind('generic'); return; }
     setIsLoading(true);
     setError(null);
+    setErrorKind(null);
     try { await fn(familyId); }
-    catch { setError('Failed to load finance data.'); }
+    catch (caught: unknown) {
+      const classified = classifyApiError(caught);
+      setErrorKind(classified.kind);
+      setError(classified.kind === 'forbidden'
+        ? 'Family finances are visible only to the family member chosen as finance manager. Ask your family admin if you need access.'
+        : 'We could not load family finances right now. Please try again.');
+    }
     finally { setIsLoading(false); }
   }, [user?.familyId]);
 
@@ -75,7 +86,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setSettings(data);
   }), [withLoad]);
 
-  const clearError = useCallback(() => setError(null), []);
+  const clearError = useCallback(() => { setError(null); setErrorKind(null); }, []);
 
   // Category names are master data (P8). A failed lookup leaves codes as labels rather than blocking the screen.
   const [categoryNames, setCategoryNames] = useState<Record<string, string>>({});
@@ -91,7 +102,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   return (
     <FinanceContext.Provider value={{
       dashboard, budgets, categories, commitments, settings,
-      isLoading, error,
+      isLoading, error, errorKind,
       loadDashboard, loadBudgets, loadCategories, loadCommitments, loadSettings,
       clearError, categoryLabel,
     }}>

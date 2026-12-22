@@ -69,7 +69,7 @@ const VaccinationTrackerScreen: React.FC = () => {
             {[...Array(5)].map((_, i) => <FFShimmer key={i} className="h-16 rounded-ff" />)}
           </div>
         ) : loadError ? (
-          <FFErrorState message={loadError} onRetry={familyId && memberId ? resource.reload : undefined} />
+          <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId && memberId ? resource.reload : undefined} />
         ) : (
           <>
             {vaccinations.map(v => {

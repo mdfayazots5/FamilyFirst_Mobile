@@ -234,7 +234,7 @@ const AttendanceMarkingScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-32">
+    <div className="min-h-screen bg-bg-cream pb-44">
       <FFPageHeader
         title="Mark attendance"
         subtitle="Update each assigned child before submitting"
@@ -404,7 +404,7 @@ const AttendanceMarkingScreen: React.FC = () => {
       </main>
 
       {loadState.records.length > 0 ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/5 bg-white/95 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
+        <div className="ff-action-bar border-t border-black/5 bg-white/95 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="font-display text-sm font-semibold text-primary">
@@ -430,11 +430,11 @@ const AttendanceMarkingScreen: React.FC = () => {
         <>
           <button
             type="button"
-            className="fixed inset-0 z-50 bg-primary/40"
+            className="fixed inset-0 ff-overlay bg-primary/40"
             onClick={() => setCommentRecordId(null)}
             aria-label="Close note editor"
           />
-          <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl bg-white p-4 shadow-elevated sm:p-6">
+          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
             <div className="mx-auto max-w-3xl space-y-4">
               <FFSectionHeader icon={<MessageSquare />} title={`Note for ${selectedRecord.childName}`} />
               <div className="space-y-2">
@@ -472,11 +472,11 @@ const AttendanceMarkingScreen: React.FC = () => {
         <>
           <button
             type="button"
-            className="fixed inset-0 z-50 bg-primary/40"
+            className="fixed inset-0 ff-overlay bg-primary/40"
             onClick={() => setShowConfirmSheet(false)}
             aria-label="Close attendance confirmation"
           />
-          <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl bg-white p-4 shadow-elevated sm:p-6">
+          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
             <div className="mx-auto max-w-3xl space-y-4">
               <FFSectionHeader icon={<AlertCircle />} title="Ready to submit" />
               <FFCard variant="warm" className="space-y-3 p-4">

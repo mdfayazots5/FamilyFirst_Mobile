@@ -1,17 +1,16 @@
 import React from 'react';
 import type { LucideProps } from 'lucide-react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useAuth, UserRole } from '../../core/auth/AuthContext';
 import { useNotifications } from '../../features/notifications/providers/NotificationProvider';
 import OfflineBanner from '../../core/connectivity/OfflineBanner';
-import FFButton from '../components/FFButton';
+import FFErrorBoundary from '../components/FFErrorBoundary';
 import {
   Home,
   Users,
   Shield,
   Calendar,
   User,
-  LogOut,
   Star,
   Settings,
   LayoutDashboard,
@@ -23,14 +22,18 @@ import {
 } from 'lucide-react';
 
 const AppNavShell: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
+  // A new screen opens at the top. Without this, it opened at the previous screen's scroll offset
+  // (fix verification 2026-12-22). Back/forward (POP) keeps the browser's own restoration.
+  React.useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname, navigationType]);
+
 
   // Define navigation items based on role
   const getNavItems = () => {
@@ -106,7 +109,7 @@ const AppNavShell: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/notifications')}
-            className="touch-target relative rounded-ff-sm p-2.5 text-gray-400 transition-all hover:bg-gray-50 hover:text-primary"
+            className="touch-target relative rounded-ff-sm p-2.5 text-slate-600 transition-all hover:bg-gray-50 hover:text-primary"
             title="Notifications"
             aria-label="Open notifications"
           >
@@ -121,7 +124,7 @@ const AppNavShell: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/profile')}
-            className="touch-target rounded-ff-sm p-2.5 text-gray-400 transition-all hover:bg-gray-50 hover:text-primary"
+            className="touch-target rounded-ff-sm p-2.5 text-slate-600 transition-all hover:bg-gray-50 hover:text-primary"
             title="My Account"
             aria-label="Open profile"
           >
@@ -137,16 +140,7 @@ const AppNavShell: React.FC = () => {
             </div>
           </div>
 
-          <FFButton 
-            variant="alert"
-            size="sm"
-            onClick={handleLogout}
-            aria-label="Logout"
-            className="px-0! sm:px-3!"
-            icon={<LogOut size={18} />}
-          >
-            <span className="hidden sm:inline">Logout</span>
-          </FFButton>
+          {/* Sign-out lives on the Profile screen (header profile icon), not as a red button on every page. */}
         </div>
       </header>
 
@@ -175,7 +169,10 @@ const AppNavShell: React.FC = () => {
         <main className="min-w-0 flex-1 pb-28 md:pb-0">
           <OfflineBanner />
           <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 md:px-8">
-            <Outlet />
+            {/* One failing screen must not blank the whole app: the boundary resets on every route change. */}
+            <FFErrorBoundary key={pathname}>
+              <Outlet />
+            </FFErrorBoundary>
           </div>
         </main>
       </div>
@@ -183,8 +180,8 @@ const AppNavShell: React.FC = () => {
       {/* Bottom Navigation (Mobile) — labels are MANDATORY per UIStandertds §2.8 */}
       <nav
         aria-label="Main navigation"
-        className="fixed bottom-0 left-0 right-0 z-50 flex h-16 items-stretch justify-around bg-primary md:hidden border-t border-white/10"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className="fixed bottom-0 left-0 right-0 z-50 flex items-stretch justify-around bg-primary md:hidden border-t border-white/10"
+        style={{ height: 'var(--ff-bottom-nav-height)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         {navItems.slice(0, 5).map((item) => (
           <NavLink
@@ -193,7 +190,7 @@ const AppNavShell: React.FC = () => {
             end={item.path.split('/').length <= 2}
             className={({ isActive }) =>
               `flex flex-col items-center justify-center gap-0.5 min-w-[56px] px-2 py-2 transition-colors duration-150
-               ${isActive ? 'text-accent' : 'text-white/40'}`
+               ${isActive ? 'text-accent' : 'text-white/80'}`
             }
             aria-label={item.label}
           >
@@ -202,7 +199,8 @@ const AppNavShell: React.FC = () => {
                 {/* Active indicator bar */}
                 <div className={`h-0.5 w-6 rounded-full mb-0.5 transition-colors ${isActive ? 'bg-accent' : 'bg-transparent'}`} />
                 {React.cloneElement(item.icon as React.ReactElement<LucideProps>, { size: 22 })}
-                <span className="font-body font-semibold text-[10px] leading-none mt-0.5">{item.label}</span>
+                {/* DSN-001: 12 px labels; inactive white/80 on navy meets 4.5:1 (was 9-10 px at 40%). */}
+                <span className="font-body font-semibold text-xs leading-none mt-1">{item.label}</span>
               </>
             )}
           </NavLink>

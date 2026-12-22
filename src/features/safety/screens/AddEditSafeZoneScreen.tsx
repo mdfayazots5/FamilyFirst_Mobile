@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
-import { useAuth } from '../../../core/auth/AuthContext';
+import { useAuth, UserRole } from '../../../core/auth/AuthContext';
+import { classifyApiError } from '../../../core/network/apiError';
+import { FamilyRepository, type FamilyMember } from '../../family/repositories/FamilyRepository';
 import { SafetyLookupOption, SafetyRepository, SafeZone } from '../repositories/SafetyRepository';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
@@ -25,6 +27,8 @@ interface FormState {
   lateAlertEnabled: boolean;
   lateAlertTime: string;
   overrideQuietHours: boolean;
+  /** Family-member ids (FamilyMemberDto.FamilyMemberId) the zone applies to; the API needs at least one. */
+  memberIds: string[];
 }
 
 const DEFAULT_FORM: FormState = {
@@ -38,7 +42,11 @@ const DEFAULT_FORM: FormState = {
   lateAlertEnabled: false,
   lateAlertTime: '08:30',
   overrideQuietHours: true,
+  memberIds: [],
 };
+
+/** The id the safety API resolves (MasterDataCodes.FamilyMember). */
+const memberKey = (member: FamilyMember) => member.memberId ?? member.id;
 
 const inputClass = "w-full border border-black/5 rounded-xl px-3 py-2.5 font-body text-sm focus:outline-none focus:ring-1 focus:ring-primary/20";
 
@@ -52,6 +60,8 @@ const AddEditSafeZoneScreen: React.FC = () => {
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingGps, setIsLoadingGps] = useState(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const familyId = user?.familyId;
   const zoneTypesResource = useApiResource<SafetyLookupOption[]>(
     () => SafetyRepository.getSafeZoneTypes(),
@@ -59,6 +69,22 @@ const AddEditSafeZoneScreen: React.FC = () => {
     'Safe zone types could not be loaded.',
   );
   const zoneTypes = zoneTypesResource.data ?? [];
+  const membersResource = useApiResource<FamilyMember[]>(
+    familyId ? () => FamilyRepository.getMembers(familyId) : null,
+    [familyId],
+    'Family members could not be loaded.',
+  );
+  const members = (membersResource.data ?? []).filter((member) => member.role !== UserRole.SUPER_ADMIN);
+
+  // New zone: start with the children selected (who a safe zone is usually for). Edit seeds the saved list.
+  useEffect(() => {
+    const loaded = membersResource.data;
+    if (isEditing || !loaded) return;
+    setForm((current) => current.memberIds.length > 0 ? current : {
+      ...current,
+      memberIds: loaded.filter((member) => member.role === UserRole.CHILD).map(memberKey),
+    });
+  }, [isEditing, membersResource.data]);
   const zoneTypesError = zoneTypesResource.error;
 
   // Edit mode: load the zone (API data), then seed the form (form state).
@@ -88,12 +114,14 @@ const AddEditSafeZoneScreen: React.FC = () => {
         lateAlertEnabled:   zone.lateAlertEnabled,
         lateAlertTime:      zone.lateAlertTime ?? '08:30',
         overrideQuietHours: zone.overrideQuietHours,
+        memberIds:          [...(zone.appliedToMemberIds ?? [])],
       });
     }
   }, [zoneResource.data]);
 
   const useCurrentLocation = () => {
     setIsLoadingGps(true);
+    setGpsError(null);
     navigator.geolocation.getCurrentPosition(
       pos => {
         setForm(f => ({
@@ -103,7 +131,10 @@ const AddEditSafeZoneScreen: React.FC = () => {
         }));
         setIsLoadingGps(false);
       },
-      () => setIsLoadingGps(false),
+      () => {
+        setIsLoadingGps(false);
+        setGpsError('Your location could not be read. Allow location access, or type the latitude and longitude.');
+      },
       { timeout: 8000 },
     );
   };
@@ -128,6 +159,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
     if (!form.longitude)                                     e.longitude    = 'Longitude is required.';
     if (form.radiusMetres < 50 || form.radiusMetres > 500)  e.radiusMetres = 'Radius must be between 50 and 500 m.';
     if (form.lateAlertEnabled && !form.lateAlertTime)        e.lateAlertTime = 'Late alert time is required.';
+    if (form.memberIds.length === 0)                         e.memberIds    = 'Choose at least one family member for this zone.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -135,6 +167,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
   const handleSave = async () => {
     if (!validate() || !user?.familyId) return;
     setIsSaving(true);
+    setSaveError(null);
     try {
       const payload: Omit<SafeZone, 'zoneId'> = {
         zoneName:           form.zoneName.trim(),
@@ -147,7 +180,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
         lateAlertEnabled:   form.lateAlertEnabled,
         lateAlertTime:      form.lateAlertEnabled ? form.lateAlertTime : undefined,
         overrideQuietHours: form.overrideQuietHours,
-        appliedToMemberIds: [],
+        appliedToMemberIds: form.memberIds,
       };
       if (isEditing && zoneId) {
         await SafetyRepository.updateZone(user.familyId, zoneId, payload);
@@ -155,6 +188,9 @@ const AddEditSafeZoneScreen: React.FC = () => {
         await SafetyRepository.createZone(user.familyId, payload);
       }
       navigate('/safety/zones');
+    } catch (error: unknown) {
+      // A refused save used to leave the form silent (FF-121). Say what happened next to the button.
+      setSaveError(classifyApiError(error, 'The safe zone could not be saved. Please check the details and try again.').message);
     } finally {
       setIsSaving(false);
     }
@@ -166,7 +202,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
   const labelClass = "font-body text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5";
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div className="min-h-screen bg-bg-cream pb-44">
       <FFPageHeader
         title={isEditing ? 'Edit Safe Zone' : 'Add Safe Zone'}
         subtitle="Configure alerts for this location"
@@ -217,6 +253,39 @@ const AddEditSafeZoneScreen: React.FC = () => {
           </div>
         </FFCard>
 
+        {/* Who the zone is for */}
+        <FFCard className="p-4 space-y-3">
+          <p className="font-display font-semibold text-sm text-primary">Who this zone is for</p>
+          {membersResource.error ? (
+            <FFErrorState message={membersResource.error} type={membersResource.errorKind} onRetry={membersResource.reload} />
+          ) : (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Family members">
+              {members.map((member) => {
+                const key = memberKey(member);
+                const selected = form.memberIds.includes(key);
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setForm((current) => ({
+                      ...current,
+                      memberIds: selected ? current.memberIds.filter((id) => id !== key) : [...current.memberIds, key],
+                    }))}
+                    className={`min-h-11 rounded-full px-4 py-2 font-body text-sm font-semibold transition-colors ${
+                      selected ? 'bg-primary text-white' : 'border border-black/10 bg-white text-slate-600'
+                    }`}
+                  >
+                    {member.displayName || member.name}
+                  </button>
+                );
+              })}
+              {membersResource.isLoading && <p className="font-body text-sm text-slate-600">Loading family…</p>}
+            </div>
+          )}
+          {errors.memberIds && <p className="font-body text-sm text-alert">{errors.memberIds}</p>}
+        </FFCard>
+
         {/* Location */}
         <FFCard className="p-4 space-y-4">
           <div className="flex items-center justify-between">
@@ -230,6 +299,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
               {isLoadingGps ? 'Locating…' : 'Use current'}
             </button>
           </div>
+          {gpsError && <p role="alert" className="font-body text-sm text-alert">{gpsError}</p>}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -322,7 +392,8 @@ const AddEditSafeZoneScreen: React.FC = () => {
       </div>
 
       {/* Save button */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-black/5 px-4 py-4">
+      <div className="ff-action-bar space-y-2 bg-white border-t border-black/5 px-4 py-4">
+        {saveError && <p role="alert" className="font-body text-sm font-semibold text-alert">{saveError}</p>}
         <FFButton onClick={handleSave} isLoading={isSaving} className="w-full">
           {isEditing ? 'Save Changes' : 'Create Zone'}
         </FFButton>

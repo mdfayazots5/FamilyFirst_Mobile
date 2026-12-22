@@ -100,7 +100,7 @@ const EmergencyAccessRulesScreen: React.FC = () => {
           {Array.from({ length: 3 }, (_, index) => <FFShimmer key={index} height={112} />)}
         </div>
       ) : loadError ? (
-        <FFErrorState message={loadError} onRetry={familyId ? resource.reload : undefined} />
+        <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
       ) : rules ? (
         <form className="space-y-4" onSubmit={handleSave}>
           <fieldset disabled={isSaving} className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">

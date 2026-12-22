@@ -126,7 +126,7 @@ const SafetyAlertThresholdsScreen: React.FC = () => {
           {groups.map(group => <FFShimmer key={group.title} height={144} />)}
         </div>
       ) : loadError ? (
-        <FFErrorState message={loadError} onRetry={familyId ? resource.reload : undefined} />
+        <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
       ) : thresholds ? (
         <form className="space-y-4" noValidate onSubmit={handleSave}>
           <fieldset disabled={isSaving} className="min-w-0 space-y-4">

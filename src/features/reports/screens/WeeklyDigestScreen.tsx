@@ -1,50 +1,48 @@
 import React, { useState } from 'react';
-import {
-  Share2,
-  TrendingUp,
-  TrendingDown,
-  Calendar,
-  MessageSquare,
-  CheckCircle2,
-  Send,
-  RefreshCw,
-} from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, Calendar, MessageSquare, Send } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { useApiResource } from '../../../core/hooks/useApiResource';
+import { classifyApiError } from '../../../core/network/apiError';
 import { ReportsRepository, ReportLookupOption, WeeklyDigest } from '../repositories/ReportsRepository';
 import FFCard from '../../../shared/components/FFCard';
 import FFButton from '../../../shared/components/FFButton';
-import FFBadge from '../../../shared/components/FFBadge';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import { logger } from '../../../core/services/logger';
-import { toLocalIsoDate } from '../../../core/utils/format';
+import { APP_LOCALE, startOfWeekMonday } from '../../../core/utils/format';
 
-const normalizeLookupValue = (value: string) =>
-  value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[^a-z0-9]+/gi, ' ').trim().toLowerCase();
+const trendLook = {
+  Up: { label: 'Up on last week', className: 'bg-success/20 text-success', Icon: TrendingUp },
+  Down: { label: 'Down on last week', className: 'bg-alert/20 text-alert', Icon: TrendingDown },
+  Flat: { label: 'Steady', className: 'bg-white/10 text-white', Icon: Minus },
+} as const;
 
-const matchesLookup = (value: string, option: ReportLookupOption) => {
-  const normalizedValue = normalizeLookupValue(value);
-  const normalizedCode  = normalizeLookupValue(option.code);
-  const normalizedLabel = normalizeLookupValue(option.label);
-  return normalizedValue.includes(normalizedCode) || normalizedValue.includes(normalizedLabel);
+const formatEventDate = (value: string) => {
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime())
+    ? ''
+    : parsed.toLocaleDateString(APP_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
 };
 
 const WeeklyDigestScreen: React.FC = () => {
   const { user } = useAuth();
   const familyId = user?.familyId ?? null;
   // UI / form state.
-  const [remark, setRemark] = useState('');
-  const [isSavingRemark, setIsSavingRemark] = useState(false);
-  const [selectedTaskType, setSelectedTaskType] = useState<string>('All');
+  // One draft per child: a single shared draft appeared in every child's note box.
+  const [remarks, setRemarks] = useState<Record<string, string>>({});
+  const [savingRemarkFor, setSavingRemarkFor] = useState<string | null>(null);
+  const [remarkStatus, setRemarkStatus] = useState<{ childId: string; ok: boolean; message: string } | null>(null);
   const [selectedEventType, setSelectedEventType] = useState<string>('All');
+  // The API accepts only a Monday (MOB-006). An archive link may name a week: normalise it to its Monday.
+  const [searchParams] = useSearchParams();
   const [weekStartDate] = useState(() => {
-    const today = new Date();
-    const lastSunday = new Date(today.setDate(today.getDate() - today.getDay()));
-    return toLocalIsoDate(lastSunday);
+    const requested = searchParams.get('weekStartDate');
+    const parsed = requested ? new Date(`${requested.slice(0, 10)}T00:00:00`) : null;
+    return startOfWeekMonday(parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date());
   });
 
   // API data via the shared reducer hook — loading → success → error-with-retry.
@@ -54,38 +52,29 @@ const WeeklyDigestScreen: React.FC = () => {
     [familyId, weekStartDate],
     'Unable to load this week\'s digest.',
   );
-  const lookups = useApiResource<{ taskTypes: ReportLookupOption[]; eventTypes: ReportLookupOption[] }>(
-    async () => {
-      const [taskTypes, eventTypes] = await Promise.all([
-        ReportsRepository.getTaskTypes(),
-        ReportsRepository.getCalendarEventTypes(),
-      ]);
-      return { taskTypes, eventTypes };
-    },
+  const lookups = useApiResource<ReportLookupOption[]>(
+    () => ReportsRepository.getCalendarEventTypes(),
     [],
-    'Unable to load report focus filters right now.',
+    'Unable to load event filters right now.',
   );
   const weeklyDigest = digest.data;
-  const taskTypes = lookups.data?.taskTypes ?? [];
-  const eventTypes = lookups.data?.eventTypes ?? [];
-  const lookupError = lookups.error;
-  const loadLookups = lookups.reload;
+  const eventTypes = lookups.data ?? [];
 
   const handleSaveRemark = async (childId: string) => {
-    if (!remark) return;
-    setIsSavingRemark(true);
+    const note = (remarks[childId] ?? '').trim();
+    if (!note) return;
+    setSavingRemarkFor(childId);
+    setRemarkStatus(null);
     try {
-      await ReportsRepository.updateParentRemark(childId, remark);
-      setRemark('');
+      await ReportsRepository.updateParentRemark(childId, note);
+      setRemarks((current) => ({ ...current, [childId]: '' }));
+      setRemarkStatus({ childId, ok: true, message: 'Note saved.' });
     } catch (error) {
       logger.error('Failed to save remark', error);
+      setRemarkStatus({ childId, ok: false, message: classifyApiError(error, 'The note could not be saved. Please try again.').message });
     } finally {
-      setTimeout(() => setIsSavingRemark(false), 500);
+      setSavingRemarkFor(null);
     }
-  };
-
-  const handleShare = () => {
-    // Sharing logic
   };
 
   if (!familyId || digest.error) {
@@ -94,6 +83,7 @@ const WeeklyDigestScreen: React.FC = () => {
         <FFPageHeader title="Weekly Digest" showBack />
         <FFErrorState
           message={familyId ? digest.error ?? undefined : 'No family is linked to this account.'}
+          type={familyId ? digest.errorKind : 'forbidden'}
           onRetry={familyId ? digest.reload : undefined}
         />
       </div>
@@ -113,218 +103,138 @@ const WeeklyDigestScreen: React.FC = () => {
     );
   }
 
-  const scoreDiff = weeklyDigest.familyScore - weeklyDigest.previousFamilyScore;
-
-  const filteredChildSummaries = weeklyDigest.childSummaries
-    .map(child => ({
-      ...child,
-      highlights:
-        selectedTaskType === 'All'
-          ? child.highlights
-          : child.highlights.filter(h => {
-              const selected = taskTypes.find(opt => opt.id === selectedTaskType);
-              return selected ? matchesLookup(h, selected) : true;
-            }),
-    }))
-    .filter(child => selectedTaskType === 'All' || child.highlights.length > 0);
-
+  const trend = trendLook[weeklyDigest.familyScoreTrend];
   const filteredUpcomingEvents =
     selectedEventType === 'All'
       ? weeklyDigest.upcomingEvents
-      : weeklyDigest.upcomingEvents.filter(event => {
-          const selected = eventTypes.find(opt => opt.id === selectedEventType);
-          return selected ? matchesLookup(event, selected) : true;
+      : weeklyDigest.upcomingEvents.filter((event) => {
+          const selected = eventTypes.find((opt) => opt.id === selectedEventType);
+          return selected ? event.eventType.toLowerCase() === selected.code.toLowerCase() : true;
         });
+  const selectedEventLabel = eventTypes.find((opt) => opt.id === selectedEventType)?.label;
 
   return (
     <div className="min-h-screen bg-bg-cream pb-24">
       <FFPageHeader
         title="Weekly Digest"
+        subtitle={weeklyDigest.weekStartDate ? `Week of ${formatEventDate(`${weeklyDigest.weekStartDate}T00:00:00`)}` : undefined}
         showBack
-        rightAction={
-          <button onClick={handleShare} className="p-2 rounded-xl bg-white/10" aria-label="Share">
-            <Share2 className="w-4 h-4 text-white" />
-          </button>
-        }
       />
 
-      <div className="px-4 pt-4 space-y-4">
-        {/* Family score hero */}
-        <FFCard variant="primary" className="text-white p-5">
-          <p className="font-body text-xs text-white/60 mb-1">Family Score this week</p>
-          <div className="flex items-end justify-between">
-            <p className="font-numbers text-6xl font-bold text-white leading-none">
-              {weeklyDigest.familyScore}
-            </p>
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-ff ${
-              scoreDiff >= 0 ? 'bg-success/20 text-success' : 'bg-alert/20 text-alert'
-            }`}>
-              {scoreDiff >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-              <span className="font-numbers text-sm font-bold">{Math.abs(scoreDiff)} pts</span>
+      <div className="space-y-4 pt-2">
+        {/* Family score hero: score and trend from ReportService (no invented point difference). */}
+        <FFCard variant="primary" className="p-5 text-white">
+          <p className="mb-1 font-body text-sm text-white/70">Family score this week</p>
+          <div className="flex items-end justify-between gap-3">
+            <p className="font-numbers text-5xl font-bold leading-none text-white">{weeklyDigest.familyScore}</p>
+            <div className={`flex items-center gap-2 rounded-ff px-3 py-1.5 ${trend.className}`}>
+              <trend.Icon className="h-4 w-4" />
+              <span className="font-body text-sm font-semibold">{trend.label}</span>
             </div>
           </div>
-          {weeklyDigest.narrative && (
-            <p className="font-body text-sm text-white/80 mt-3 leading-relaxed">
-              {weeklyDigest.narrative}
-            </p>
-          )}
+          <p className="mt-3 font-body text-sm text-white/80">
+            {weeklyDigest.totalFeedbackCount === 1
+              ? '1 teacher note this week.'
+              : `${weeklyDigest.totalFeedbackCount} teacher notes this week.`}
+          </p>
         </FFCard>
 
-        {/* Task focus filter */}
-        <div className="space-y-2">
-          <p className="font-body text-xs text-gray-400 font-medium">Filter by task type</p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setSelectedTaskType('All')}
-              className={`rounded-full px-3 py-1.5 font-body text-xs font-medium transition-colors ${
-                selectedTaskType === 'All'
-                  ? 'bg-primary text-white'
-                  : 'bg-white border border-black/5 text-gray-500'
-              }`}
-            >
-              All Tasks
-            </button>
-            {taskTypes.map(tt => (
-              <button
-                key={tt.id}
-                onClick={() => setSelectedTaskType(tt.id)}
-                className={`rounded-full px-3 py-1.5 font-body text-xs font-medium transition-colors ${
-                  selectedTaskType === tt.id
-                    ? 'bg-accent text-primary'
-                    : 'bg-white border border-black/5 text-gray-500'
-                }`}
-              >
-                {tt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Event focus filter */}
-        <div className="space-y-2">
-          <p className="font-body text-xs text-gray-400 font-medium">Filter by event type</p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setSelectedEventType('All')}
-              className={`rounded-full px-3 py-1.5 font-body text-xs font-medium transition-colors ${
-                selectedEventType === 'All'
-                  ? 'bg-primary text-white'
-                  : 'bg-white border border-black/5 text-gray-500'
-              }`}
-            >
-              All Events
-            </button>
-            {eventTypes.map(et => (
-              <button
-                key={et.id}
-                onClick={() => setSelectedEventType(et.id)}
-                className={`rounded-full px-3 py-1.5 font-body text-xs font-medium transition-colors ${
-                  selectedEventType === et.id
-                    ? 'bg-accent text-primary'
-                    : 'bg-white border border-black/5 text-gray-500'
-                }`}
-              >
-                {et.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {lookupError && (
-          <FFErrorState message={lookupError} onRetry={() => void loadLookups()} />
-        )}
-
-        {/* Child summaries */}
-        <FFSectionHeader title="Highlights" />
-        {filteredChildSummaries.length === 0 ? (
-          <FFEmptyState
-            title="No highlights"
-            message="No child highlights match the selected task focus."
-          />
+        {/* Children */}
+        <FFSectionHeader title="Children this week" />
+        {weeklyDigest.children.length === 0 ? (
+          <FFEmptyState title="No children yet" message="Add a child to your family to see their weekly progress here." />
         ) : (
           <div className="space-y-4">
-            {filteredChildSummaries.map(child => (
-              <FFCard key={child.childId} className="p-4 space-y-4">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="font-display font-semibold text-base text-primary">{child.childName}</p>
+            {weeklyDigest.children.map((child) => (
+              <FFCard key={child.childProfileId} className="space-y-4 p-4">
+                <p className="font-display text-base font-semibold text-primary">{child.childName}</p>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-ff-sm bg-success/5 p-3">
+                    <p className="font-numbers text-xl font-bold text-primary">{child.attendanceRate}%</p>
+                    <p className="font-body text-xs text-slate-600">Attendance</p>
                   </div>
-                  <div className="flex flex-col gap-1 items-end">
-                    <FFBadge variant="success" size="sm">Attendance: {child.attendance}</FFBadge>
-                    <FFBadge variant="accent" size="sm">Homework: {child.homework}</FFBadge>
+                  <div className="rounded-ff-sm bg-accent/10 p-3">
+                    <p className="font-numbers text-xl font-bold text-primary">{child.taskRate}%</p>
+                    <p className="font-body text-xs text-slate-600">Tasks done</p>
+                  </div>
+                  <div className="rounded-ff-sm bg-primary/5 p-3">
+                    <p className="font-numbers text-xl font-bold text-primary">{child.feedbackCount}</p>
+                    <p className="font-body text-xs text-slate-600">Teacher notes</p>
                   </div>
                 </div>
 
-                {child.highlights.length > 0 && (
-                  <ul className="space-y-2">
-                    {child.highlights.map((h, i) => (
-                      <li key={i} className="flex items-start gap-3">
-                        <div className="w-6 h-6 rounded-xl bg-success/10 flex items-center justify-center text-success flex-shrink-0 mt-0.5">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                        </div>
-                        <span className="font-body text-sm text-primary leading-snug">{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {/* Parent remark input */}
-                <div className="pt-3 border-t border-black/5 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <MessageSquare className="w-3.5 h-3.5 text-gray-300" />
-                    <p className="font-body text-xs text-gray-400">Leave a note for {child.childName}</p>
-                  </div>
+                {/* Parent remark */}
+                <div className="space-y-2 border-t border-black/5 pt-3">
+                  <label htmlFor={`remark-${child.childProfileId}`} className="flex items-center gap-2 font-body text-sm text-slate-600">
+                    <MessageSquare className="h-4 w-4" />
+                    Leave a note for {child.childName}
+                  </label>
                   <div className="flex gap-2">
                     <input
+                      id={`remark-${child.childProfileId}`}
                       type="text"
+                      maxLength={500}
                       placeholder="Write a note..."
-                      className="flex-1 border border-black/5 rounded-xl px-3 py-2 font-body text-sm focus:outline-none focus:ring-1 focus:ring-primary/20"
-                      value={remark}
-                      onChange={e => setRemark(e.target.value)}
+                      className="min-h-12 flex-1 rounded-xl border border-black/10 bg-white px-3 py-2 font-body text-base text-primary focus:outline-none focus:ring-2 focus:ring-accent/40"
+                      value={remarks[child.childProfileId] ?? ''}
+                      onChange={(e) => setRemarks((current) => ({ ...current, [child.childProfileId]: e.target.value }))}
                     />
                     <FFButton
-                      onClick={() => handleSaveRemark(child.childId)}
-                      disabled={!remark || isSavingRemark}
-                      icon={isSavingRemark ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                      onClick={() => void handleSaveRemark(child.childProfileId)}
+                      disabled={!(remarks[child.childProfileId] ?? '').trim()}
+                      isLoading={savingRemarkFor === child.childProfileId}
+                      icon={<Send className="h-4 w-4" />}
+                      aria-label={`Send note for ${child.childName}`}
                     >
                       Send
                     </FFButton>
                   </div>
+                  {remarkStatus?.childId === child.childProfileId ? (
+                    <p role={remarkStatus.ok ? 'status' : 'alert'} className={`text-sm font-semibold ${remarkStatus.ok ? 'text-success' : 'text-alert'}`}>
+                      {remarkStatus.message}
+                    </p>
+                  ) : null}
                 </div>
               </FFCard>
             ))}
           </div>
         )}
 
-        {/* Teacher appreciations */}
-        {weeklyDigest.teacherAppreciations.length > 0 && (
-          <div className="space-y-3">
-            <FFSectionHeader title="Teacher Feedback" />
-            <FFCard className="p-4 space-y-3">
-              {weeklyDigest.teacherAppreciations.map((note, i) => (
-                <p key={i} className="font-body text-sm text-primary italic leading-snug border-l-2 border-accent/30 pl-3">
-                  "{note}"
-                </p>
-              ))}
-            </FFCard>
-          </div>
-        )}
-
         {/* Upcoming events */}
         <div className="space-y-3">
-          <FFSectionHeader title="Coming Up" />
+          <FFSectionHeader title="Coming up" />
+          {eventTypes.length > 0 && weeklyDigest.upcomingEvents.length > 0 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by event type">
+              {[{ id: 'All', label: 'All events' }, ...eventTypes].map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setSelectedEventType(option.id)}
+                  aria-pressed={selectedEventType === option.id}
+                  className={`min-h-10 rounded-full px-4 py-2 font-body text-sm font-semibold transition-colors ${
+                    selectedEventType === option.id ? 'bg-primary text-white' : 'border border-black/10 bg-white text-slate-600'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
           {filteredUpcomingEvents.length === 0 ? (
             <FFEmptyState
-              icon={<Calendar className="w-8 h-8 text-gray-300" />}
+              icon={<Calendar className="h-8 w-8 text-slate-400" />}
               title="No upcoming events"
-              message={selectedEventType === 'All' ? 'Nothing scheduled this week.' : `No ${selectedEventType} events found.`}
+              message={selectedEventType === 'All' ? 'Nothing is scheduled for next week.' : `No ${selectedEventLabel ?? ''} events next week.`}
             />
           ) : (
             <FFCard className="divide-y divide-black/5">
-              {filteredUpcomingEvents.map((event, i) => (
-                <div key={i} className="flex items-center gap-3 py-3 px-4">
-                  <div className="w-2 h-2 rounded-full bg-accent flex-shrink-0" />
-                  <span className="font-body text-sm text-primary">{event}</span>
+              {filteredUpcomingEvents.map((event) => (
+                <div key={event.eventId} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="h-2 w-2 flex-shrink-0 rounded-full bg-accent" />
+                    <span className="truncate font-body text-sm text-primary">{event.eventTitle}</span>
+                  </div>
+                  <span className="flex-shrink-0 font-body text-sm text-slate-600">{formatEventDate(event.startDateTime)}</span>
                 </div>
               ))}
             </FFCard>

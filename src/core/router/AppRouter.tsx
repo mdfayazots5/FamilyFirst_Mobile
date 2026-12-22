@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, Outlet, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { UserRole } from '../auth/UserRole';
 import { AppConfig } from '../config/appConfig';
+import { RouteRoles } from './routeRoles';
 import SplashScreen from '../../features/auth/SplashScreen';
 import PhoneLoginScreen from '../../features/auth/PhoneLoginScreen';
 import OtpVerifyScreen from '../../features/auth/OtpVerifyScreen';
@@ -134,8 +135,15 @@ const RoleRedirect: React.FC = () => {
   }
 };
 
-const familyModuleRoles = Object.values(UserRole).filter(role => role !== UserRole.SUPER_ADMIN);
-const guardianRoles = [UserRole.PARENT, UserRole.FAMILY_ADMIN];
+/** Family setup is only for a signed-in user who has no family yet (MOB-011). */
+const FamilySetupRoute: React.FC = () => {
+  const { user } = useAuth();
+  if (user?.familyId) return <Navigate to="/" replace />;
+  return <FamilySetupWizard />;
+};
+
+const familyModuleRoles = RouteRoles.familyMember;
+const guardianRoles = RouteRoles.guardian;
 
 const AppRouter: React.FC = () => {
   const { isAuthReady } = useAuth();
@@ -149,7 +157,7 @@ const AppRouter: React.FC = () => {
       <Route path="/otp-verify" element={<OtpVerifyScreen />} />
       <Route path="/child-login" element={<ChildLoginScreen />} />
 
-      <Route path="/family-setup" element={<ProtectedRoute><FamilySetupWizard /></ProtectedRoute>} />
+      <Route path="/family-setup" element={<ProtectedRoute><FamilySetupRoute /></ProtectedRoute>} />
 
       <Route path="vault/share/:token" element={<ShareDocumentViewScreen />} />
       <Route path="medical/emergency-card/:token" element={<EmergencyCardPublicRoute />} />
@@ -230,29 +238,34 @@ const AppRouter: React.FC = () => {
           <Route path="admin/content" element={<ContentManagerScreen />} />
         </Route>
 
-        <Route element={<ProtectedRoute allowedRoles={familyModuleRoles}><Outlet /></ProtectedRoute>}>
-          {AppConfig.features.documentVault && (
-            <>
-              <Route path="vault" element={<VaultHomeScreen />} />
-              <Route path="vault/search" element={<DocumentSearchScreen />} />
-              <Route path="vault/upload" element={<DocumentUploadScreen />} />
-              <Route path="vault/expiry" element={<ExpiryDashboardScreen />} />
-              <Route path="vault/emergency" element={<EmergencyFolderScreen />} />
-              <Route path="vault/category/:categoryId" element={<CategoryViewScreen />} />
-              <Route path="vault/:documentId" element={<DocumentDetailScreen />} />
-            </>
-          )}
-          {AppConfig.features.medicalRecords && (
-            <>
+        {/* Vault: Parent/FamilyAdmin only, mirroring DocumentVaultService (MOB-009). */}
+        {AppConfig.features.documentVault && (
+          <Route element={<ProtectedRoute allowedRoles={RouteRoles.vault}><Outlet /></ProtectedRoute>}>
+            <Route path="vault" element={<VaultHomeScreen />} />
+            <Route path="vault/search" element={<DocumentSearchScreen />} />
+            <Route path="vault/upload" element={<DocumentUploadScreen />} />
+            <Route path="vault/expiry" element={<ExpiryDashboardScreen />} />
+            <Route path="vault/emergency" element={<EmergencyFolderScreen />} />
+            <Route path="vault/category/:categoryId" element={<CategoryViewScreen />} />
+            <Route path="vault/:documentId" element={<DocumentDetailScreen />} />
+          </Route>
+        )}
+
+        {/* Medical: lists and edits for Parent/FamilyAdmin; one profile also for Child (own) and Elder (summary). */}
+        {AppConfig.features.medicalRecords && (
+          <>
+            <Route element={<ProtectedRoute allowedRoles={RouteRoles.medicalManage}><Outlet /></ProtectedRoute>}>
               <Route path="medical" element={<HealthHomeScreen />} />
               <Route path="medical/new" element={<EditHealthProfileScreen createMode />} />
-              <Route path="medical/:memberId" element={<MemberHealthProfileScreen />} />
               <Route path="medical/:memberId/edit" element={<EditHealthProfileScreen />} />
               <Route path="medical/:memberId/emergency-card" element={<EmergencyCardScreen />} />
               <Route path="medical/:memberId/vaccinations" element={<VaccinationTrackerScreen />} />
-            </>
-          )}
-        </Route>
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={RouteRoles.medicalProfileRead}><Outlet /></ProtectedRoute>}>
+              <Route path="medical/:memberId" element={<MemberHealthProfileScreen />} />
+            </Route>
+          </>
+        )}
 
         {/* Profile + notifications are per-user data: any signed-in role. */}
         <Route path="profile" element={<ProfileScreen />} />
@@ -262,9 +275,12 @@ const AppRouter: React.FC = () => {
         {/* Calendar: every family role (no family scope for SuperAdmin). */}
         <Route element={<ProtectedRoute allowedRoles={familyModuleRoles}><Outlet /></ProtectedRoute>}>
           <Route path="calendar" element={<FamilyCalendarScreen />} />
+          <Route path="calendar/event/:eventId" element={<EventDetailScreen />} />
+        </Route>
+        {/* Calendar writes: Parent, FamilyAdmin and Teacher only, mirroring CalendarService (MOB-010). */}
+        <Route element={<ProtectedRoute allowedRoles={RouteRoles.calendarWrite}><Outlet /></ProtectedRoute>}>
           <Route path="calendar/create" element={<CreateEventScreen />} />
           <Route path="calendar/edit/:eventId" element={<CreateEventScreen />} />
-          <Route path="calendar/event/:eventId" element={<EventDetailScreen />} />
         </Route>
 
         {/* Safety, Reports, Finance: Parent/FamilyAdmin only — mirrors the backend gates (ProjectOverview §14.4, §16.4, §15). */}

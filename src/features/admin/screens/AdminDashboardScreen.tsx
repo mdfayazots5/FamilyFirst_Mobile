@@ -10,7 +10,6 @@ import {
   Settings,
   Server,
   Activity,
-  CheckCircle2,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { AdminRepository, AdminDashboardStats } from '../repositories/AdminRepository';
@@ -89,7 +88,6 @@ const AdminDashboardScreen: React.FC = () => {
           </div>
           <FFBadge variant="gray">v{AppConfig.version}</FFBadge>
         </div>
-        <p className="font-body text-white/50 text-xs mt-3">All systems running smoothly</p>
       </div>
 
       {/* KPI Grid */}
@@ -101,29 +99,16 @@ const AdminDashboardScreen: React.FC = () => {
             icon={<Users className="w-5 h-5 text-primary" />}
             value={stats?.totalFamilies ?? 0}
             label="Families"
-            trend="+5%"
-            positive
           />
           <KPICard
             icon={<TrendingUp className="w-5 h-5 text-primary" />}
             value={stats?.activeFamilies ?? 0}
             label="Active"
-            trend="+12%"
-            positive
           />
           <KPICard
             icon={<UserPlus className="w-5 h-5 text-primary" />}
             value={stats?.newSignupsToday ?? 0}
-            label="New Today"
-            trend="Today"
-            positive
-          />
-          <KPICard
-            icon={<CheckCircle2 className="w-5 h-5 text-success" />}
-            value="99.9%"
-            label="Uptime"
-            trend="Healthy"
-            positive
+            label="New today"
           />
         </div>
       )}
@@ -188,21 +173,20 @@ const AdminDashboardScreen: React.FC = () => {
   );
 };
 
+/**
+ * One live figure from GET /api/admin/dashboard. No trend badge: the API returns no history to compare
+ * against, and the old "+5%", "+12%" and "99.9% uptime" tiles were literals shown as measurements (MOB-008).
+ */
 interface KPICardProps {
   icon: React.ReactNode;
   value: string | number;
   label: string;
-  trend: string;
-  positive: boolean;
 }
 
-const KPICard: React.FC<KPICardProps> = ({ icon, value, label, trend, positive }) => (
+const KPICard: React.FC<KPICardProps> = ({ icon, value, label }) => (
   <FFCard className="p-4">
-    <div className="flex items-start justify-between mb-3">
-      <div className="w-10 h-10 rounded-ff-sm bg-primary/10 flex items-center justify-center flex-shrink-0">
-        {icon}
-      </div>
-      <FFBadge variant={positive ? 'success' : 'alert'}>{trend}</FFBadge>
+    <div className="mb-3 w-10 h-10 rounded-ff-sm bg-primary/10 flex items-center justify-center flex-shrink-0">
+      {icon}
     </div>
     <p className="font-numbers font-medium text-2xl text-primary tabular-nums">{value}</p>
     <p className="font-body text-xs text-gray-400 mt-0.5 uppercase tracking-wider">{label}</p>

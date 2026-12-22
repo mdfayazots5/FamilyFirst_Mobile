@@ -86,7 +86,7 @@ export default function FamilyMemberEditor({ familyId, member, memberId, canChan
           </select>
         </label>
       </fieldset>
-      {roles.error && <FFErrorState message={roles.error} onRetry={roles.reload} />}
+      {roles.error && <FFErrorState message={roles.error} type={roles.errorKind} onRetry={roles.reload} />}
       {error && <p role="alert" className="text-sm font-semibold text-alert">{error}</p>}
       {confirmRemove ? (
         <div className="space-y-3 rounded-xl border border-alert/20 bg-alert/5 p-3">

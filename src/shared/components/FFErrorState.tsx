@@ -1,53 +1,128 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, RefreshCw, WifiOff } from 'lucide-react';
+import { AlertCircle, Clock3, Home, Lock, RefreshCw, SearchX, WifiOff } from 'lucide-react';
+import { useInRouterContext, useNavigate } from 'react-router-dom';
 import FFButton from './FFButton';
+import type { ApiErrorKind } from '../../core/network/apiError';
+
+/**
+ * Error state for a screen or section. The type decides whether Retry is offered (audit FF-102, MOB-004/007):
+ * access and absence are not fixed by retrying, so `forbidden`, `not_found` and `unavailable` show a way home instead.
+ * Accepts every ApiErrorKind, so screens can pass `type={resource.errorKind}` straight from useApiResource.
+ */
+export type FFErrorStateType = ApiErrorKind | 'unavailable';
 
 interface FFErrorStateProps {
   title?: string;
   message?: string;
   onRetry?: () => void;
-  type?: 'generic' | 'offline' | 'not_found' | 'server';
+  type?: FFErrorStateType | null;
+  /** Also offer "Back to home" next to Retry (used by FFErrorBoundary). */
+  showHome?: boolean;
 }
 
-const FFErrorState: React.FC<FFErrorStateProps> = ({
-  title = 'Something went wrong',
-  message = 'We encountered an error while loading this data. Please try again.',
-  onRetry,
-  type = 'generic'
-}) => {
-  const isOffline =
-    type === 'offline' || (typeof navigator !== 'undefined' && !navigator.onLine);
+interface Look {
+  icon: React.ReactNode;
+  tile: string;
+  title: string;
+  message: string;
+  retry: boolean;
+}
+
+const looks: Record<FFErrorStateType, Look> = {
+  forbidden: {
+    icon: <Lock size={36} />,
+    tile: 'bg-primary/5 text-primary',
+    title: 'Not available for your role',
+    message: 'You do not have access to this. Ask your family admin if you need it.',
+    retry: false,
+  },
+  not_found: {
+    icon: <SearchX size={36} />,
+    tile: 'bg-primary/5 text-primary',
+    title: 'Nothing here',
+    message: 'We could not find this. It may have been removed.',
+    retry: false,
+  },
+  unavailable: {
+    icon: <Clock3 size={36} />,
+    tile: 'bg-accent/10 text-accent',
+    title: 'Coming soon',
+    message: 'This part of FamilyFirst is not ready yet.',
+    retry: false,
+  },
+  offline: {
+    icon: <WifiOff size={36} />,
+    tile: 'bg-accent/10 text-accent',
+    title: 'You are offline',
+    message: 'Check your connection and try again to see the latest updates.',
+    retry: true,
+  },
+  validation: {
+    icon: <AlertCircle size={36} />,
+    tile: 'bg-alert/5 text-alert',
+    title: 'Something went wrong',
+    message: 'Some details were not accepted. Please try again.',
+    retry: true,
+  },
+  server: {
+    icon: <AlertCircle size={36} />,
+    tile: 'bg-alert/5 text-alert',
+    title: 'Something went wrong',
+    message: 'Our server had a problem. Please try again in a moment.',
+    retry: true,
+  },
+  generic: {
+    icon: <AlertCircle size={36} />,
+    tile: 'bg-alert/5 text-alert',
+    title: 'Something went wrong',
+    message: 'We could not load this right now. Please try again.',
+    retry: true,
+  },
+};
+
+const HomeAction: React.FC = () => {
+  const navigate = useNavigate();
+  return (
+    <FFButton variant="outline" icon={<Home size={18} />} className="px-6" onClick={() => navigate('/')}>
+      Back to home
+    </FFButton>
+  );
+};
+
+const FFErrorState: React.FC<FFErrorStateProps> = ({ title, message, onRetry, type, showHome = false }) => {
+  const inRouter = useInRouterContext();
+  const deviceOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+  const kind: FFErrorStateType = deviceOffline ? 'offline' : type ?? 'generic';
+  const look = looks[kind];
+  // An explicit title/message from the screen wins, except when the device is offline (the cause is known).
+  const shownTitle = deviceOffline ? look.title : title ?? look.title;
+  const shownMessage = deviceOffline ? look.message : message ?? look.message;
+  const showRetry = look.retry && Boolean(onRetry);
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="flex flex-col items-center justify-center gap-6 px-6 py-12 text-center sm:px-10"
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      role={look.retry ? 'alert' : 'status'}
+      className="flex flex-col items-center justify-center gap-5 px-6 py-10 text-center sm:px-10"
     >
-      <div className={`flex h-24 w-24 items-center justify-center rounded-[32px] ${isOffline ? 'bg-amber-50 text-amber-600' : 'bg-alert/5 text-alert'}`}>
-        {isOffline ? <WifiOff size={48} /> : <AlertCircle size={48} />}
-      </div>
-      
-      <div className="max-w-md space-y-3">
-        <h3 className="text-2xl font-display font-bold text-primary">
-          {isOffline ? 'No Internet Connection' : title}
-        </h3>
-        <p className="text-sm font-body leading-relaxed text-slate-500 sm:text-base">
-          {isOffline ? 'Please check your connection and try again to see the latest updates.' : message}
-        </p>
+      <div className={`flex h-20 w-20 items-center justify-center rounded-ff-lg ${look.tile}`}>{look.icon}</div>
+
+      <div className="max-w-md space-y-2">
+        <h3 className="text-xl font-display font-bold text-primary">{shownTitle}</h3>
+        <p className="text-base font-body leading-relaxed text-slate-600">{shownMessage}</p>
       </div>
 
-      {onRetry && (
-        <FFButton 
-          variant={isOffline ? 'accent' : 'primary'}
-          icon={<RefreshCw size={18} />}
-          className="px-6"
-          onClick={onRetry}
-        >
-          Try Again
+      <div className="flex flex-wrap items-center justify-center gap-3">
+      {showRetry && (
+        <FFButton variant={kind === 'offline' ? 'accent' : 'primary'} icon={<RefreshCw size={18} />} className="px-6" onClick={onRetry}>
+          Try again
         </FFButton>
       )}
+      {(!look.retry || showHome) && inRouter && <HomeAction />}
+      </div>
     </motion.div>
   );
 };

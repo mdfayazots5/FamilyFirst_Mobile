@@ -113,7 +113,9 @@ apiClient.interceptors.response.use(
     const status = error.response?.status;
     const request: SessionRequest | undefined = error.config;
 
-    if (status === 403) {
+    // A refused write (save, delete, approve) has no screen state to explain it: show the permission toast.
+    // A refused read is explained by the screen itself (FFErrorState forbidden), so no duplicate toast (MOB-007).
+    if (status === 403 && (request?.method ?? 'get').toLowerCase() !== 'get') {
       const data = error.response?.data;
       const message = data?.errors?.[0]?.message || data?.message || 'You do not have permission to do that.';
       window.dispatchEvent(new CustomEvent<string>(apiForbiddenEvent, { detail: message }));

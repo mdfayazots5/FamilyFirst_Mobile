@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatZoneType } from '../zoneTypeLabels';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Trash2, Edit3, Shield } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
@@ -71,7 +72,7 @@ const SafeZoneManagerScreen: React.FC = () => {
             {[...Array(3)].map((_, i) => <FFShimmer key={i} className="h-20 rounded-ff" />)}
           </div>
         ) : loadError ? (
-          <FFErrorState message={loadError} onRetry={familyId ? resource.reload : undefined} />
+          <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
         ) : zones.length === 0 ? (
           <FFEmptyState
             title="No safe zones yet"
@@ -93,7 +94,7 @@ const SafeZoneManagerScreen: React.FC = () => {
                       <p className="font-body text-sm font-semibold text-primary truncate">{zone.zoneName}</p>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <span className={`font-body text-xs font-medium px-2 py-0.5 rounded-full border ${badgeClass}`}>
-                          {zone.zoneType}
+                          {formatZoneType(zone.zoneType)}
                         </span>
                         <span className="font-numbers text-xs text-gray-400">{zone.radiusMetres}m radius</span>
                         {zone.lateAlertEnabled && (

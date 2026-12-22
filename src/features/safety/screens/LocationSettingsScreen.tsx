@@ -76,7 +76,7 @@ const LocationSettingsScreen: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div className="min-h-screen bg-bg-cream pb-44">
       <FFPageHeader
         title="Location Settings"
         subtitle="Manage who shares their location"
@@ -184,7 +184,7 @@ const LocationSettingsScreen: React.FC = () => {
         )}
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-black/5 px-4 py-4">
+      <div className="ff-action-bar bg-white border-t border-black/5 px-4 py-4">
         <FFButton onClick={handleSave} disabled={!isDirty} isLoading={isSaving} className="w-full">
           Save Settings
         </FFButton>

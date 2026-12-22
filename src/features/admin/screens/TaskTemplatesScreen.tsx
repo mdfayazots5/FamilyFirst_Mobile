@@ -67,7 +67,7 @@ export default function TaskTemplatesScreen() {
         {templates.isLoading ? (
           <FFShimmer className="h-36 rounded-ff" />
         ) : templates.error ? (
-          <FFErrorState message={templates.error} onRetry={templates.reload} />
+          <FFErrorState message={templates.error} type={templates.errorKind} onRetry={templates.reload} />
         ) : matchingTemplates.length ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {matchingTemplates.map(template => (

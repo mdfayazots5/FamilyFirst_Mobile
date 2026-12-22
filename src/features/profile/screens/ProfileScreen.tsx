@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Bell,
   LogOut,
@@ -33,7 +33,13 @@ const ProfileScreen: React.FC = () => {
   const navigate = useNavigate();
   const isSuperAdmin = user?.role === UserRole.SUPER_ADMIN;
 
+  // Two-step sign-out: the first tap asks, the second signs out. Sign-out moved here from the app header.
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const handleLogout = async () => {
+    if (!confirmLogout) {
+      setConfirmLogout(true);
+      return;
+    }
     await logout();
     navigate('/login');
   };
@@ -154,14 +160,26 @@ const ProfileScreen: React.FC = () => {
           </div>
         </section>
 
-        <FFButton
-          variant="alert"
-          className="w-full"
-          icon={<LogOut className="h-4 w-4" />}
-          onClick={() => void handleLogout()}
-        >
-          Log out
-        </FFButton>
+        <div className="space-y-2">
+          {confirmLogout ? (
+            <p role="status" className="text-center text-sm text-slate-600">Sign out of FamilyFirst on this phone?</p>
+          ) : null}
+          <div className="flex gap-3">
+            {confirmLogout ? (
+              <FFButton variant="outline" className="flex-1" onClick={() => setConfirmLogout(false)}>
+                Cancel
+              </FFButton>
+            ) : null}
+            <FFButton
+              variant={confirmLogout ? 'alert' : 'outline'}
+              className="flex-1"
+              icon={<LogOut className="h-4 w-4" />}
+              onClick={() => void handleLogout()}
+            >
+              {confirmLogout ? 'Sign out' : 'Log out'}
+            </FFButton>
+          </div>
+        </div>
       </main>
     </div>
   );

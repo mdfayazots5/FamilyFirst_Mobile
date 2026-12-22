@@ -57,7 +57,7 @@ const TxRow: React.FC<{ tx: FinanceTransaction; categoryLabel: (code: string) =>
 
 const FinanceDashboardContent: React.FC = () => {
   const navigate = useNavigate();
-  const { dashboard, isLoading, error, loadDashboard, categoryLabel } = useFinance();
+  const { dashboard, isLoading, error, errorKind, loadDashboard, categoryLabel } = useFinance();
 
   useEffect(() => { loadDashboard(); }, [loadDashboard]);
 
@@ -67,7 +67,12 @@ const FinanceDashboardContent: React.FC = () => {
       <div className="min-h-screen bg-bg-cream">
         <FFPageHeader title="Family Finance" />
         <div className="px-4 pt-4">
-          <FFErrorState message={error} onRetry={() => void loadDashboard()} />
+          <FFErrorState
+            title={errorKind === 'forbidden' ? 'Finance is private' : undefined}
+            message={error}
+            type={errorKind}
+            onRetry={() => void loadDashboard()}
+          />
         </div>
       </div>
     );

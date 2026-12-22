@@ -23,6 +23,8 @@ import { APP_LOCALE, formatEventTypeLabel } from '../../../core/utils/format';
 
 interface ChildFamilyData {
   goals: FamilyGoal[];
+  /** The goals read failed: say so instead of "no goal yet" (MOB-004). */
+  goalsFailed?: boolean;
   appreciations: Appreciation[];
   siblings: GrandchildStatus[];
   events: CalendarEvent[];
@@ -95,7 +97,8 @@ const ChildFamilyScreen: React.FC = () => {
       dispatch({
         type: 'LOAD_SUCCESS',
         payload: {
-          goals,
+          goals: goals.filter((goal) => goal.status !== 'Failed'),
+          goalsFailed: goalsResult.status === 'rejected',
           appreciations,
           siblings: siblings.filter((item) => item.id !== childProfileId),
           events,
@@ -165,7 +168,11 @@ const ChildFamilyScreen: React.FC = () => {
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Target />} title="Family goals" />
-              {screenData.goals.length === 0 ? (
+              {screenData.goalsFailed ? (
+                <FFCard className="shadow-card p-5">
+                  <p className="font-body text-sm text-slate-600">Family goals could not load right now. Please check again in a moment.</p>
+                </FFCard>
+              ) : screenData.goals.length === 0 ? (
                 <FFEmptyState
                   title="No family goal yet"
                   message="A shared goal will show up here when your family sets one."
@@ -190,7 +197,7 @@ const ChildFamilyScreen: React.FC = () => {
                           </span>
                           <span>{progress}%</span>
                         </div>
-                        <p className="mt-3 font-body text-sm text-primary">Reward: {goal.reward}</p>
+                        {goal.reward ? <p className="mt-3 font-body text-sm text-primary">Reward: {goal.reward}</p> : null}
                       </FFCard>
                     );
                   })}

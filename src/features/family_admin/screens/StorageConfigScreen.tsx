@@ -87,7 +87,7 @@ const StorageConfigScreen: React.FC = () => {
             {[...Array(4)].map((_, i) => <FFShimmer key={i} className="h-28 rounded-ff" />)}
           </div>
         ) : loadError ? (
-          <FFErrorState message={loadError} onRetry={familyId ? resource.reload : undefined} />
+          <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
         ) : (
           <fieldset disabled={isSaving} className="min-w-0 space-y-4">
             <legend className="sr-only">Storage settings</legend>

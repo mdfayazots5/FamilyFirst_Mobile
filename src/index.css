@@ -40,7 +40,30 @@
   .touch-target { @apply min-h-[48px] min-w-[48px] flex items-center justify-center; }
 }
 
+@layer base {
+  /* Height of the mobile bottom navigation (AppNavShell), used by every bar and sheet that must clear it. */
+  :root { --ff-bottom-nav-height: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
+}
+
 @layer components {
+  /* Fixed save/submit bar: sits above the mobile bottom nav instead of under it (fix verification 2026-12-22). */
+  .ff-action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    bottom: var(--ff-bottom-nav-height);
+  }
+  @media (min-width: 768px) {
+    .ff-action-bar { bottom: 0; }
+  }
+  /* Bottom sheets and their scrim cover the bottom nav, so a sheet's own buttons are never hidden behind it. */
+  .ff-overlay { z-index: 60; }
+  .ff-sheet {
+    z-index: 61;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
   /* Standard card — warm navy shadow */
   .ff-card {
     @apply bg-white rounded-ff border border-black/5 p-4 transition-all duration-150;

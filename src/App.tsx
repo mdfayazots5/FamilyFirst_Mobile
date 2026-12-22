@@ -8,6 +8,7 @@ import { LocalNotificationProvider } from './core/notifications/LocalNotificatio
 import { FCMService } from './core/notifications/FCMService';
 import AppRouter from './core/router/AppRouter';
 import { apiForbiddenEvent } from './core/network/apiClient';
+import FFErrorBoundary from './shared/components/FFErrorBoundary';
 
 function AppContent() {
   const { user, isAuthReady } = useAuth();
@@ -37,7 +38,9 @@ function AppContent() {
 
   return (
     <>
-      <AppRouter />
+      <FFErrorBoundary>
+        <AppRouter />
+      </FFErrorBoundary>
       {permissionError && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-[100] mx-auto max-w-md rounded-xl bg-alert px-4 py-3 font-body text-sm text-white shadow-lg">
           {permissionError}

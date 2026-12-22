@@ -112,7 +112,7 @@ const AttendanceSummaryScreen: React.FC = () => {
     return (
       <div className="min-h-screen bg-bg-cream">
         {header}
-        <FFErrorState message={children.error} onRetry={children.reload} />
+        <FFErrorState message={children.error} type={children.errorKind} onRetry={children.reload} />
       </div>
     );
   }
@@ -151,7 +151,7 @@ const AttendanceSummaryScreen: React.FC = () => {
 
       <div className="px-4 pt-4 space-y-4">
         {summary.error ? (
-          <FFErrorState message={summary.error} onRetry={summary.reload} />
+          <FFErrorState message={summary.error} type={summary.errorKind} onRetry={summary.reload} />
         ) : (
           <>
             {/* Heatmap */}

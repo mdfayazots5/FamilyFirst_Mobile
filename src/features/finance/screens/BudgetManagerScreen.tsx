@@ -10,7 +10,7 @@ import FFShimmer from '../../../shared/components/FFShimmer';
 
 const BudgetManagerContent: React.FC = () => {
   const { user } = useAuth();
-  const { budgets, isLoading, error, loadBudgets, categoryLabel } = useFinance();
+  const { budgets, isLoading, error, errorKind, loadBudgets, categoryLabel } = useFinance();
   const [editingCategory, setEditingCategory] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
   const [saving, setSaving] = useState(false);
@@ -54,7 +54,12 @@ const BudgetManagerContent: React.FC = () => {
         {isLoading ? (
           [...Array(6)].map((_, i) => <FFShimmer key={i} className="h-20 rounded-ff" />)
         ) : error ? (
-          <FFErrorState message={error} onRetry={() => void loadBudgets()} />
+          <FFErrorState
+            title={errorKind === 'forbidden' ? 'Finance is private' : undefined}
+            message={error}
+            type={errorKind}
+            onRetry={() => void loadBudgets()}
+          />
         ) : (
           budgets.map(budget => {
             const isEditing = editingCategory === budget.category;

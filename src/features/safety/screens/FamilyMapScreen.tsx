@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { formatZoneType } from '../zoneTypeLabels';
 import { MapPin, Battery, AlertTriangle } from 'lucide-react';
 import { SafetyProvider, useSafety } from '../providers/SafetyProvider';
 import FFCard from '../../../shared/components/FFCard';
@@ -132,7 +133,7 @@ const FamilyMapContent: React.FC = () => {
           {Object.entries(ZONE_COLORS).slice(0, 4).map(([type, color]) => (
             <div key={type} className="flex items-center gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
-              <span className="font-body text-gray-600">{type}</span>
+              <span className="font-body text-gray-600">{formatZoneType(type)}</span>
             </div>
           ))}
         </div>
@@ -178,7 +179,7 @@ const FamilyMapContent: React.FC = () => {
                       : 'Location unknown')}
               </p>
               {pin.isInsideZone && pin.zoneType && (
-                <span className="font-body text-xs text-success">Inside {pin.zoneType}</span>
+                <span className="font-body text-xs text-success">Inside {formatZoneType(pin.zoneType)}</span>
               )}
             </div>
 

@@ -24,6 +24,7 @@ import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
+import { localInputToUtcIso } from '../../../core/utils/format';
 
 type BootstrapState =
   | { status: 'loading'; eventTypes: EventTypeOption[]; existingEvent: CalendarEvent | null; error: null }
@@ -142,7 +143,8 @@ const CreateEventScreen: React.FC = () => {
       endDateTime: formatInputDateTime(event.endDateTime),
       visibilityScope:
         event.visibilityScope.length > 0 ? [event.visibilityScope[0] ?? 'Family'] : ['Family'],
-      reminders: event.reminders.length > 0 ? event.reminders : ['1hr'],
+      // Keep the saved reminders, including none: the 1 hr default is for new events only (MOB-002).
+      reminders: [...event.reminders],
     });
   }, [bootstrapState]);
 
@@ -189,12 +191,15 @@ const CreateEventScreen: React.FC = () => {
     setIsSubmitting(true);
     setSubmitError(null);
 
+    // The form holds device-local times; the API stores timestamptz, so send UTC with Z (MOB-001).
+    const startUtc = localInputToUtcIso(formData.startDateTime);
     const normalizedPayload: Partial<CalendarEvent> = {
       ...formData,
       title: formData.title.trim(),
+      startDateTime: startUtc,
       endDateTime: formData.isAllDay
-        ? formData.startDateTime
-        : formData.endDateTime || formData.startDateTime,
+        ? startUtc
+        : localInputToUtcIso(formData.endDateTime) || startUtc,
       visibilityScope: [selectedVisibility],
       reminders: formData.reminders ?? [],
       recurrenceRule: formData.isRecurring ? formData.recurrenceRule || 'FREQ=WEEKLY' : undefined,

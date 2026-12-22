@@ -51,7 +51,7 @@ export default function RewardCatalogScreen() {
         {catalog.isLoading ? (
           <FFShimmer className="h-40 rounded-ff" />
         ) : catalog.error ? (
-          <FFErrorState message={catalog.error} onRetry={catalog.reload} />
+          <FFErrorState message={catalog.error} type={catalog.errorKind} onRetry={catalog.reload} />
         ) : catalog.data?.length ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {catalog.data.map(reward => (

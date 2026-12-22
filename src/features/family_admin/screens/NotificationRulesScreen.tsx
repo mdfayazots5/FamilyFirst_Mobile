@@ -96,7 +96,7 @@ const NotificationRulesScreen: React.FC = () => {
             {[...Array(6)].map((_, i) => <FFShimmer key={i} className="h-16 rounded-ff" />)}
           </div>
         ) : loadError ? (
-          <FFErrorState message={loadError} onRetry={familyId ? resource.reload : undefined} />
+          <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
         ) : rules.length === 0 ? (
           <FFEmptyState title="No notification rules" message="This family has no configurable notification rules yet." />
         ) : (

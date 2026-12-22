@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { DependencyList } from 'react';
+import { classifyApiError, type ApiErrorKind } from '../network/apiError';
 
 /**
  * Shared loader for API data in screens — the CLAUDE.md "no useState for API data" rule.
@@ -18,23 +19,24 @@ type ResourceState<T> = {
   data: T | null;
   isLoading: boolean;
   error: string | null;
+  errorKind: ApiErrorKind | null;
 };
 
 type ResourceAction<T> =
   | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; data: T }
-  | { type: 'LOAD_ERROR'; error: string }
+  | { type: 'LOAD_ERROR'; error: string; errorKind: ApiErrorKind }
   | { type: 'SET_DATA'; data: T }
   | { type: 'IDLE' };
 
 function resourceReducer<T>(state: ResourceState<T>, action: ResourceAction<T>): ResourceState<T> {
   switch (action.type) {
     case 'LOAD_START':
-      return { ...state, isLoading: true, error: null };
+      return { ...state, isLoading: true, error: null, errorKind: null };
     case 'LOAD_SUCCESS':
-      return { data: action.data, isLoading: false, error: null };
+      return { data: action.data, isLoading: false, error: null, errorKind: null };
     case 'LOAD_ERROR':
-      return { ...state, isLoading: false, error: action.error };
+      return { ...state, isLoading: false, error: action.error, errorKind: action.errorKind };
     case 'SET_DATA':
       return { ...state, data: action.data };
     case 'IDLE':
@@ -48,6 +50,8 @@ export interface ApiResource<T> {
   data: T | null;
   isLoading: boolean;
   error: string | null;
+  /** Why it failed: lets FFErrorState show a permission state instead of Retry (MOB-007). */
+  errorKind: ApiErrorKind | null;
   reload: () => void;
   setData: (data: T) => void;
 }
@@ -59,7 +63,7 @@ export function useApiResource<T>(
 ): ApiResource<T> {
   const [state, dispatch] = useReducer(
     resourceReducer as (s: ResourceState<T>, a: ResourceAction<T>) => ResourceState<T>,
-    { data: null, isLoading: loader !== null, error: null },
+    { data: null, isLoading: loader !== null, error: null, errorKind: null },
   );
   const requestIdRef = useRef(0);
   const loaderRef = useRef(loader);
@@ -75,7 +79,13 @@ export function useApiResource<T>(
     dispatch({ type: 'LOAD_START' });
     currentLoader().then(
       (data) => { if (requestId === requestIdRef.current) dispatch({ type: 'LOAD_SUCCESS', data }); },
-      () => { if (requestId === requestIdRef.current) dispatch({ type: 'LOAD_ERROR', error: errorMessage }); },
+      (caught: unknown) => {
+        if (requestId !== requestIdRef.current) return;
+        const classified = classifyApiError(caught, errorMessage);
+        // Keep the screen's own wording for transient failures; use the classified sentence for access/absence.
+        const message = classified.kind === 'forbidden' || classified.kind === 'not_found' ? classified.message : errorMessage;
+        dispatch({ type: 'LOAD_ERROR', error: message, errorKind: classified.kind });
+      },
     );
   }, [errorMessage]);
 
@@ -88,5 +98,5 @@ export function useApiResource<T>(
 
   const setData = useCallback((data: T) => dispatch({ type: 'SET_DATA', data }), []);
 
-  return { data: state.data, isLoading: state.isLoading, error: state.error, reload: run, setData };
+  return { data: state.data, isLoading: state.isLoading, error: state.error, errorKind: state.errorKind, reload: run, setData };
 }
