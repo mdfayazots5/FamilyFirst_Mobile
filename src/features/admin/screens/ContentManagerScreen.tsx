@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { HelpCircle, Lightbulb, BookOpen, X } from 'lucide-react';
-import FFCard from '../../../shared/components/FFCard';
 import FFButton from '../../../shared/components/FFButton';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFBadge from '../../../shared/components/FFBadge';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
@@ -121,26 +121,17 @@ const ContentManagerScreen: React.FC = () => {
               message={`Add your first ${activeLabel.toLowerCase()} item.`}
             />
           ) : (
-            <div className="space-y-3">
+            <FFListCard>
               {filteredItems.map(item => (
-                <FFCard key={item.id} className="p-4">
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-ff-sm bg-accent/10 flex items-center justify-center flex-shrink-0 text-accent">
-                      {getTabIcon(item.type)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-display font-semibold text-sm text-primary truncate">{item.title}</p>
-                      <p className="font-body text-xs text-gray-400 mt-0.5 line-clamp-2">{item.content}</p>
-                    </div>
-                    <div className="flex items-center gap-1 flex-shrink-0">
-                      <FFBadge variant={item.status === 'active' ? 'success' : 'gray'}>
-                        {item.status === 'active' ? 'Live' : 'Draft'}
-                      </FFBadge>
-                    </div>
-                  </div>
-                </FFCard>
+                <FFListRow
+                  key={item.id}
+                  leading={<span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">{getTabIcon(item.type)}</span>}
+                  title={item.title}
+                  subtitle={item.content}
+                  badge={<FFBadge variant={item.status === 'active' ? 'success' : 'gray'}>{item.status === 'active' ? 'Live' : 'Draft'}</FFBadge>}
+                />
               ))}
-            </div>
+            </FFListCard>
           )}
         </div>
       </main>

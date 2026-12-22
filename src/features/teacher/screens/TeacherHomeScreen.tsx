@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useReducer } from 'react';
-import { BookOpen, Calendar, CheckCircle2, ChevronRight, Clock, Home, List, Settings, Star, Users } from 'lucide-react';
+import { BookOpen, Calendar, CheckCircle2, Clock, Home, List, Settings, Star, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { AttendanceRepository, AttendanceSession } from '../repositories/AttendanceRepository';
+import FFBadge from '../../../shared/components/FFBadge';
 import FFButton from '../../../shared/components/FFButton';
-import FFCard from '../../../shared/components/FFCard';
+import FFFab from '../../../shared/components/FFFab';
+import FFLinkList from '../../../shared/components/FFLinkList';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
@@ -94,7 +97,7 @@ const TeacherHomeScreen: React.FC = () => {
   const studentCount = sessionState.data.reduce((total, session) => total + session.studentCount, 0);
 
   return (
-    <div>
+    <div className="pb-20">
       <FFPageHeader
         variant="home"
         roleLabel="Teacher"
@@ -115,17 +118,15 @@ const TeacherHomeScreen: React.FC = () => {
           name={user?.name}
           hint={pendingSessions.length > 0 ? `${pendingSessions.length} session${pendingSessions.length === 1 ? '' : 's'} to submit` : 'All sessions submitted'}
         />
-        <FFButton
-          className="w-full"
-          icon={<CheckCircle2 className="h-4 w-4" />}
-          onClick={() =>
-            activeSession
-              ? navigate(`/teacher/attendance/${activeSession.id}`)
-              : navigate('/teacher/create-session')
-          }
-        >
-          {activeSession ? 'Mark attendance' : 'Create session'}
-        </FFButton>
+        {activeSession ? (
+          <FFButton
+            className="w-full"
+            icon={<CheckCircle2 className="h-4 w-4" />}
+            onClick={() => navigate(`/teacher/attendance/${activeSession.id}`)}
+          >
+            Mark attendance
+          </FFButton>
+        ) : null}
 
         {/* FF-126: compact numbers instead of a large hero card. */}
         <FFStatRow>
@@ -133,32 +134,6 @@ const TeacherHomeScreen: React.FC = () => {
           <FFStatTile icon={<Users />} value={studentCount} label="Students today" />
         </FFStatRow>
 
-        {activeSession ? (
-          <FFCard variant="accent" className="space-y-3 p-4">
-            <FFSectionHeader icon={<Clock />} title="Active session" />
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-display text-sm font-semibold text-primary">
-                  {activeSession.subject}
-                </p>
-                <p className="mt-1 text-sm text-gray-500">
-                  {activeSession.sessionName} · {activeSession.startTime}
-                </p>
-                <p className="mt-1 text-xs text-gray-400">
-                  {activeSession.studentCount} students · {formatSessionDate(activeSession.scheduledDate)}
-                </p>
-              </div>
-              <FFButton
-                variant="accent"
-                size="sm"
-                icon={<ChevronRight className="h-4 w-4" />}
-                onClick={() => navigate(`/teacher/attendance/${activeSession.id}`)}
-              >
-                Open
-              </FFButton>
-            </div>
-          </FFCard>
-        ) : null}
 
         <section className="space-y-3">
           {/* No manual Refresh (FF-149 / UX-08): sessions reload when the app returns to the foreground. */}
@@ -187,95 +162,46 @@ const TeacherHomeScreen: React.FC = () => {
           ) : null}
 
           {sessionState.data.length > 0 ? (
-            <div className="space-y-3">
+            <FFListCard>
               {sessionState.data.map((session) => (
-                <FFCard
+                <FFListRow
                   key={session.id}
-                  hoverable
+                  title={session.subject}
+                  subtitle={`${session.sessionName} · ${session.startTime} · ${session.studentCount} students · ${formatSessionDate(session.scheduledDate)}`}
+                  badge={<FFBadge variant={session.isSubmitted ? 'success' : 'primary'}>{session.isSubmitted ? 'Submitted' : 'Ready'}</FFBadge>}
                   onClick={() =>
                     session.isSubmitted
                       ? navigate('/teacher/feedback/history')
                       : navigate(`/teacher/attendance/${session.id}`)
                   }
-                  className="p-4"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-display text-sm font-semibold text-primary">
-                        {session.subject}
-                      </p>
-                      <p className="mt-1 text-sm text-gray-500">
-                        {session.sessionName} · {session.startTime}
-                      </p>
-                      <p className="mt-1 text-xs text-gray-400">
-                        {session.studentCount} students · {formatSessionDate(session.scheduledDate)}
-                      </p>
-                    </div>
-                    <div className="flex flex-col items-end gap-2">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-body font-bold uppercase tracking-wider ${
-                          session.isSubmitted
-                            ? 'bg-success/10 text-success'
-                            : 'bg-accent/10 text-accent'
-                        }`}
-                      >
-                        {session.isSubmitted ? 'Submitted' : 'Ready'}
-                      </span>
-                      <ChevronRight className="h-4 w-4 text-gray-300" />
-                    </div>
-                  </div>
-                </FFCard>
+                />
               ))}
-            </div>
+            </FFListCard>
           ) : null}
         </section>
 
-        <section className="space-y-3">
-          <FFSectionHeader icon={<Star />} title="Recent feedback" />
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-            <FFCard hoverable onClick={() => navigate('/teacher/feedback/new')} className="p-4">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-ff-sm bg-accent/10 text-accent">
-                <Star className="h-5 w-5" />
-              </div>
-              <p className="font-display text-sm font-semibold text-primary">Share a note</p>
-              <p className="mt-1 text-sm text-gray-500">
-                Send appreciation, homework, or a weekly summary.
-              </p>
-            </FFCard>
-            <FFCard hoverable onClick={() => navigate('/teacher/feedback/history')} className="p-4">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-ff-sm bg-primary/10 text-primary">
-                <List className="h-5 w-5" />
-              </div>
-              <p className="font-display text-sm font-semibold text-primary">Review history</p>
-              <p className="mt-1 text-sm text-gray-500">
-                See what families have received and acknowledged.
-              </p>
-            </FFCard>
-          </div>
+        <section className="space-y-1">
+          <FFSectionHeader icon={<Star />} title="Feedback" />
+          <FFLinkList items={[
+            { label: 'Share a note', description: 'Appreciation, homework, or a weekly summary', icon: <Star />, onClick: () => navigate('/teacher/feedback/new') },
+            { label: 'Review history', description: 'What families have received and acknowledged', icon: <List />, onClick: () => navigate('/teacher/feedback/history') },
+          ]} />
         </section>
 
         <section className="space-y-3">
           <FFSectionHeader icon={<BookOpen />} title="History" />
           {completedSessions.length > 0 ? (
-            <div className="space-y-3">
+            <FFListCard>
               {completedSessions.slice(0, 3).map((session) => (
-                <FFCard key={session.id} className="p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-display text-sm font-semibold text-primary">
-                        {session.subject}
-                      </p>
-                      <p className="mt-1 text-sm text-gray-500">
-                        Submitted {session.submittedAt ? new Date(session.submittedAt).toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit' }) : 'today'}
-                      </p>
-                    </div>
-                    <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-success">
-                      Complete
-                    </span>
-                  </div>
-                </FFCard>
+                <FFListRow
+                  key={session.id}
+                  title={session.subject}
+                  subtitle={`Submitted ${session.submittedAt ? new Date(session.submittedAt).toLocaleTimeString(APP_LOCALE, { hour: '2-digit', minute: '2-digit' }) : 'today'}`}
+                  badge={<FFBadge variant="success">Complete</FFBadge>}
+                  onClick={() => navigate(`/teacher/attendance/${session.id}`)}
+                />
               ))}
-            </div>
+            </FFListCard>
           ) : (
             <FFEmptyState
               title="No completed sessions yet"
@@ -285,6 +211,8 @@ const TeacherHomeScreen: React.FC = () => {
           )}
         </section>
       </main>
+
+      <FFFab label="Create session" onClick={() => navigate('/teacher/create-session')} />
     </div>
   );
 };

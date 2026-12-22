@@ -1,10 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
-import { ClipboardList, Plus, Search } from 'lucide-react';
+import { ClipboardList, Search } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 import type { ApiResponse } from '../../../core/network/apiTypes';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
+import FFDetailRows from '../../../shared/components/FFDetailRows';
+import FFFab from '../../../shared/components/FFFab';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
@@ -22,78 +26,99 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const inputClass = 'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 text-sm text-primary';
 
 export default function TaskTemplatesScreen() {
+  const navigate = useNavigate();
   const templates = useApiResource(AdminRepository.getTaskTemplates, [], 'Could not load task templates.');
-  const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState('');
-  const [notice, setNotice] = useState('');
   const query = search.trim().toLowerCase();
   const matchingTemplates = templates.data?.filter(template =>
     [template.taskName, template.category, template.ageGroup].some(value => value?.toLowerCase().includes(query)),
   ) ?? [];
 
-  const openForm = () => {
-    setNotice('');
-    setShowForm(true);
-  };
-
-  const handleCreated = (template: TaskTemplate) => {
-    setShowForm(false);
-    setSearch('');
-    setNotice(`${template.taskName} was added to the catalog.`);
-    templates.reload();
-  };
-
   return (
-    <div className="pb-24">
-      <FFPageHeader title="Task Templates" subtitle="Routine templates for families" showBack
-        rightAction={
-          <FFButton size="sm" variant="ghost" className="border border-white/25 text-white" disabled={showForm}
-            icon={<Plus className="h-4 w-4" />} onClick={openForm}>New</FFButton>
-        }
-      />
-      <main className="page-enter space-y-4">
-        {showForm ? (
-          <TemplateForm onCancel={() => setShowForm(false)} onCreated={handleCreated} />
-        ) : (
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+    <div className="pb-20">
+      <FFPageHeader title="Task Templates" subtitle="Routine templates for families" />
+
+      <main className="page-enter space-y-3">
+        {templates.data?.length ? (
+          <label className="flex items-center gap-2 rounded-xl border border-primary/20 bg-white px-3">
+            <Search className="h-4 w-4 text-gray-500" aria-hidden="true" />
             <input type="search" aria-label="Search templates" placeholder="Search by name, category, or age group"
-              className="min-h-12 w-full rounded-xl border border-primary/10 bg-white pl-11 pr-4 text-sm text-primary"
+              className="ff-field-free h-11 w-full bg-transparent text-sm text-primary outline-none"
               value={search} onChange={event => setSearch(event.target.value)} />
-          </div>
-        )}
-        {notice && <p role="status" className="rounded-xl bg-success/10 p-3 text-sm text-success">{notice}</p>}
+          </label>
+        ) : null}
 
         {templates.isLoading ? (
           <FFShimmer className="h-36 rounded-ff" />
         ) : templates.error ? (
           <FFErrorState message={templates.error} type={templates.errorKind} onRetry={templates.reload} />
         ) : matchingTemplates.length ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <FFListCard>
             {matchingTemplates.map(template => (
-              <FFCard key={template.templateId} className="space-y-3 p-4">
-                <div className="flex items-start gap-3">
-                  <div className="rounded-xl bg-primary/10 p-2 text-primary"><ClipboardList className="h-5 w-5" aria-hidden="true" /></div>
-                  <div className="min-w-0">
-                    <h2 className="break-words font-display text-sm font-semibold text-primary">{template.taskName}</h2>
-                    <p className="break-words text-xs text-slate-600">{template.category} · {template.ageGroup ? `Age ${template.ageGroup}` : 'All ages'}</p>
-                  </div>
-                </div>
-                {template.instructions && <p className="break-words text-sm text-slate-600">{template.instructions}</p>}
-                <p className="border-t border-primary/10 pt-3 text-xs text-slate-600">
-                  {timeBlocks.find(block => block.value === template.timeBlock)?.label} · {template.durationMinutes} min · {template.coinValue} coins
-                  {template.isPhotoRequired && ' · Photo required'}
-                </p>
-              </FFCard>
+              <FFListRow
+                key={template.templateId}
+                leading={<span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><ClipboardList className="h-4 w-4" aria-hidden="true" /></span>}
+                title={template.taskName}
+                subtitle={[template.category, template.ageGroup ? `Age ${template.ageGroup}` : 'All ages', `${template.durationMinutes} min`, `${template.coinValue} coins`].join(' · ')}
+                onClick={() => navigate(`/admin/task-templates/${template.templateId}`)}
+              />
             ))}
-          </div>
-        ) : !showForm && (
+          </FFListCard>
+        ) : (
           <FFEmptyState icon={<ClipboardList className="h-8 w-8 text-gray-400" />}
             title={query ? 'No matching templates' : 'No templates'}
             message={query ? 'Try a different search.' : 'Add a task template to start the catalog.'}
             actionLabel={!query ? 'Add Template' : undefined}
-            onAction={!query ? openForm : undefined} />
+            onAction={!query ? () => navigate('/admin/task-templates/new') : undefined} />
         )}
+      </main>
+
+      {!templates.isLoading && !templates.error ? <FFFab label="Add task template" onClick={() => navigate('/admin/task-templates/new')} /> : null}
+    </div>
+  );
+}
+
+/** Task template Details (FF-171): /admin/task-templates/:templateId. Templates can be added but not edited by the API. */
+export function TaskTemplateDetailScreen() {
+  const { templateId } = useParams();
+  const navigate = useNavigate();
+  const templates = useApiResource(AdminRepository.getTaskTemplates, [], 'Could not load task templates.');
+  const template = (templates.data ?? []).find(item => item.templateId === templateId);
+  return (
+    <div className="page-enter">
+      <FFPageHeader title="Template details" />
+      <main className="space-y-3">
+        {templates.isLoading ? <FFShimmer className="h-40 rounded-ff" /> : null}
+        {!templates.isLoading && templates.error ? <FFErrorState message={templates.error} type={templates.errorKind} onRetry={templates.reload} /> : null}
+        {!templates.isLoading && !templates.error && !template ? (
+          <FFEmptyState title="Template not found" message="This template is no longer in the catalog."
+            actionLabel="Back to templates" onAction={() => navigate('/admin/task-templates')} />
+        ) : null}
+        {template ? (
+          <FFDetailRows rows={[
+            { label: 'Task', value: template.taskName },
+            { label: 'Category', value: template.category },
+            { label: 'Age group', value: template.ageGroup || 'All ages' },
+            { label: 'Time of day', value: timeBlocks.find(block => block.value === template.timeBlock)?.label },
+            { label: 'Duration', value: `${template.durationMinutes} min` },
+            { label: 'Coins', value: `${template.coinValue} coins` },
+            { label: 'Focus area', value: template.pillarTag },
+            { label: 'Photo proof', value: template.isPhotoRequired ? 'Required' : 'Not required' },
+            { label: 'Instructions', value: template.instructions },
+          ]} />
+        ) : null}
+      </main>
+    </div>
+  );
+}
+
+export function TaskTemplateAddScreen() {
+  const navigate = useNavigate();
+  return (
+    <div className="page-enter">
+      <FFPageHeader title="New task template" />
+      <main>
+        <TemplateForm onCancel={() => navigate('/admin/task-templates', { replace: true })} onCreated={() => navigate('/admin/task-templates', { replace: true })} />
       </main>
     </div>
   );

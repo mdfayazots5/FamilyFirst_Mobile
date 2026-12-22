@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   CalendarDays,
-  Heart,
   Phone,
   Users,
 } from 'lucide-react';
@@ -9,6 +8,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
+import FFBadge from '../../../shared/components/FFBadge';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
@@ -164,7 +165,7 @@ const ElderHomeScreen: React.FC = () => {
               Emergency call
             </FFButton>
 
-            <section className="space-y-4">
+            <section className="space-y-2">
               <FFSectionHeader icon={<Users />} title="Grandchildren" />
               {screenData.grandchildren.length === 0 ? (
                 <FFEmptyState
@@ -172,47 +173,17 @@ const ElderHomeScreen: React.FC = () => {
                   message="Grandchild updates will appear here when family profiles are available."
                 />
               ) : (
-                <div className="grid gap-3 md:grid-cols-2">
+                <FFListCard>
                   {screenData.grandchildren.map((child) => (
-                    <FFCard
+                    <FFListRow
                       key={child.id}
-                      hoverable
+                      title={child.name}
+                      subtitle={`${child.tasksCompleted} of ${child.totalTasks} tasks completed · tap to send appreciation`}
+                      badge={<FFBadge variant={child.status === 'Needs Help' ? 'alert' : child.status === 'Doing Great' ? 'success' : 'gray'}>{child.status}</FFBadge>}
                       onClick={() => navigate(`/elder/appreciate/${child.id}`)}
-                      className="p-4 shadow-card"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-display text-lg font-semibold text-primary">{child.name}</p>
-                          <p className="mt-2 font-body text-sm text-slate-500">
-                            {child.tasksCompleted} of {child.totalTasks} tasks completed
-                          </p>
-                        </div>
-                        <span
-                          className={`rounded-full px-3 py-1 font-body text-xs ${
-                            child.status === 'Needs Help'
-                              ? 'bg-alert/10 text-alert'
-                              : child.status === 'Doing Great'
-                                ? 'bg-success/10 text-success'
-                                : 'bg-primary/5 text-primary'
-                          }`}
-                        >
-                          {child.status}
-                        </span>
-                      </div>
-                      <div className="mt-4 h-3 rounded-full bg-slate-100">
-                        <div
-                          className="h-3 rounded-full bg-accent"
-                          style={{
-                            width: `${child.totalTasks > 0 ? Math.round((child.tasksCompleted / child.totalTasks) * 100) : 0}%`,
-                          }}
-                        />
-                      </div>
-                      <FFButton className="mt-4 w-full" variant="outline" icon={<Heart size={16} />}>
-                        Send appreciation
-                      </FFButton>
-                    </FFCard>
+                    />
                   ))}
-                </div>
+                </FFListCard>
               )}
             </section>
 
@@ -244,17 +215,16 @@ const ElderHomeScreen: React.FC = () => {
                   message="Try another filter or check back later for more family plans."
                 />
               ) : (
-                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <FFListCard>
                   {filteredEvents.slice(0, 3).map((event) => (
-                    <FFCard key={event.id} className="p-4 shadow-card">
-                      <p className="font-display text-base font-semibold text-primary">{event.title}</p>
-                      <p className="mt-2 font-body text-sm text-slate-500">{formatEventTypeLabel(event.type)}</p>
-                      <p className="mt-2 font-body text-sm text-slate-500">
-                        {new Date(event.startDateTime).toLocaleDateString(APP_LOCALE)}
-                      </p>
-                    </FFCard>
+                    <FFListRow
+                      key={event.id}
+                      title={event.title}
+                      subtitle={`${formatEventTypeLabel(event.type)} · ${new Date(event.startDateTime).toLocaleDateString(APP_LOCALE)}`}
+                      onClick={() => navigate(`/calendar/event/${event.id}`)}
+                    />
                   ))}
-                </div>
+                </FFListCard>
               )}
             </section>
           </>

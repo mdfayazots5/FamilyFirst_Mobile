@@ -1,11 +1,5 @@
 import React, { useEffect, useMemo, useReducer, useState } from 'react';
-import {
-  Calendar as CalendarIcon,
-  ChevronRight,
-  Clock,
-  Plus,
-  Users,
-} from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import { CalendarEvent, CalendarRepository } from '../repositories/CalendarRepository';
@@ -14,6 +8,8 @@ import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
+import FFFab from '../../../shared/components/FFFab';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
@@ -242,23 +238,11 @@ const FamilyCalendarScreen: React.FC = () => {
   );
 
   return (
-    <div>
+    <div className="pb-20">
       <FFPageHeader
         title="Family Calendar"
         subtitle="Shared plans and reminders"
         showBack={false}
-        rightAction={
-          canCreateEvent ? (
-            <FFButton
-              variant="ghost"
-              size="sm"
-              icon={<Plus className="h-4 w-4" />}
-              onClick={() => navigate('/calendar/create')}
-            >
-              Add
-            </FFButton>
-          ) : undefined
-        }
       />
 
       <main className="page-enter flex w-full flex-col gap-3">
@@ -378,97 +362,52 @@ const FamilyCalendarScreen: React.FC = () => {
                     </div>
                   </>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {groupedEvents.map(([date, events]) => (
-                      <FFCard key={date} variant="warm" className="space-y-3 p-4 shadow-card">
-                        <p className="text-sm font-display font-semibold text-primary">
-                          {new Date(date).toLocaleDateString(APP_LOCALE, {
-                            weekday: 'long',
-                            month: 'long',
-                            day: 'numeric',
-                          })}
+                      <div key={date} className="space-y-1">
+                        <p className="px-1 font-body text-xs font-semibold uppercase tracking-wide text-slate-600">
+                          {new Date(date).toLocaleDateString(APP_LOCALE, { weekday: 'long', month: 'long', day: 'numeric' })}
                         </p>
-
-                        <div className="space-y-3">
+                        <FFListCard>
                           {events.map((event) => (
-                            <FFCard
+                            <FFListRow
                               key={event.id}
-                              hoverable
+                              title={event.title}
+                              subtitle={formatEventDate(event.startDateTime, event.isAllDay)}
+                              badge={<span className={`rounded-full px-2 py-0.5 text-xs font-body font-bold ${eventBadgeClasses(event.type)}`}>{formatEventTypeLabel(event.type)}</span>}
                               onClick={() => navigate(`/calendar/event/${event.id}`)}
-                              className="p-4 shadow-card"
-                            >
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="min-w-0">
-                                  <p className="text-sm font-display font-semibold text-primary">
-                                    {event.title}
-                                  </p>
-                                  <p className="mt-1 text-sm text-gray-500">
-                                    {formatEventDate(event.startDateTime, event.isAllDay)}
-                                  </p>
-                                </div>
-                                <span
-                                  className={`rounded-full px-2.5 py-1 text-xs font-body font-bold tracking-wider ${eventBadgeClasses(event.type)}`}
-                                >
-                                  {formatEventTypeLabel(event.type)}
-                                </span>
-                              </div>
-                            </FFCard>
+                            />
                           ))}
-                        </div>
-                      </FFCard>
+                        </FFListCard>
+                      </div>
                     ))}
                   </div>
                 )}
               </FFCard>
             </section>
 
-            <section className="space-y-3">
-              <FFSectionHeader icon={<Clock />} title="Coming Up" />
-              <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+            <section className="space-y-1">
+              <p className="px-1 font-body text-xs font-semibold uppercase tracking-wide text-slate-600">Coming up</p>
+              <FFListCard>
                 {upcomingEvents.map((event) => (
-                  <FFCard
+                  <FFListRow
                     key={event.id}
-                    hoverable
+                    title={event.title}
+                    subtitle={formatEventDate(event.startDateTime, event.isAllDay)}
+                    badge={<span className={`rounded-full px-2 py-0.5 text-xs font-body font-bold ${eventBadgeClasses(event.type)}`}>{formatEventTypeLabel(event.type)}</span>}
                     onClick={() => navigate(`/calendar/event/${event.id}`)}
-                    className="space-y-3 p-4 shadow-card"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-display font-semibold text-primary">{event.title}</p>
-                        <p className="mt-1 text-sm text-gray-500">
-                          {formatEventDate(event.startDateTime, event.isAllDay)}
-                        </p>
-                      </div>
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-body font-bold tracking-wider ${eventBadgeClasses(event.type)}`}
-                      >
-                        {formatEventTypeLabel(event.type)}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between rounded-ff-sm bg-primary/5 px-3 py-2">
-                      <span className="text-sm text-primary">
-                        {event.visibilityScope.join(', ')}
-                      </span>
-                      <ChevronRight className="h-4 w-4 text-primary/60" />
-                    </div>
-                  </FFCard>
+                  />
                 ))}
-              </div>
-            </section>
-
-            <section className="space-y-3">
-              <FFSectionHeader icon={<Users />} title="Who Can See Each Event" />
-              <FFCard variant="warm" className="p-4 shadow-card">
-                <p className="text-sm text-gray-600">
-                  Children and elders only see the events shared with them, while parents and family
-                  administrators can review the full family calendar.
-                </p>
-              </FFCard>
+              </FFListCard>
+              <p className="px-1 pt-1 font-body text-xs text-slate-600">
+                Children and elders only see events shared with them; parents and family admins see the full calendar.
+              </p>
             </section>
           </>
         ) : null}
       </main>
+
+      {canCreateEvent ? <FFFab label="Create event" onClick={() => navigate('/calendar/create')} /> : null}
     </div>
   );
 };

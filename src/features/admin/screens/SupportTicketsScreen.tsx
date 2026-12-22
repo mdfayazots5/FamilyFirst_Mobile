@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Search, MessageSquare, Clock, ChevronRight, Send, X, LifeBuoy, User } from 'lucide-react';
-import FFCard from '../../../shared/components/FFCard';
+import { Search, MessageSquare, Send, X, LifeBuoy, User } from 'lucide-react';
 import FFButton from '../../../shared/components/FFButton';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFBadge from '../../../shared/components/FFBadge';
 import FFAvatar from '../../../shared/components/FFAvatar';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
@@ -22,14 +22,6 @@ const getStatusVariant = (status: string): 'success' | 'accent' | 'alert' | 'gra
     case 'pending':  return 'accent';
     case 'resolved': return 'success';
     default:         return 'gray';
-  }
-};
-
-const getPriorityDot = (priority: string) => {
-  switch (priority) {
-    case 'high':   return 'bg-alert';
-    case 'medium': return 'bg-accent';
-    default:       return 'bg-success';
   }
 };
 
@@ -134,36 +126,18 @@ const SupportTicketsScreen: React.FC = () => {
               }
             />
 
-            {filteredTickets.map(ticket => (
-              <FFCard
-                key={ticket.id}
-                hoverable
-                onClick={() => setSelectedTicket(ticket)}
-                className="p-4"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="relative flex-shrink-0">
-                    <FFAvatar name={ticket.user} size="sm" />
-                    <div className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${getPriorityDot(ticket.priority)}`} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-display font-semibold text-sm text-primary truncate">{ticket.subject}</p>
-                      <FFBadge variant={getStatusVariant(ticket.status)} size="sm">{ticket.status}</FFBadge>
-                    </div>
-                    <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                      <span className="font-body text-xs text-gray-400">{ticket.user}</span>
-                      <span className="font-body text-xs text-gray-400 flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> {ticket.createdAt}
-                      </span>
-                      <span className="font-body text-xs text-gray-400">{ticket.id}</span>
-                    </div>
-                    <p className="font-body text-xs text-gray-400 mt-1 truncate">{ticket.lastMessage}</p>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-gray-300 flex-shrink-0" />
-                </div>
-              </FFCard>
-            ))}
+            <FFListCard>
+              {filteredTickets.map(ticket => (
+                <FFListRow
+                  key={ticket.id}
+                  leading={<FFAvatar name={ticket.user} size="sm" />}
+                  title={ticket.subject}
+                  subtitle={`${ticket.user} · ${ticket.createdAt} · ${ticket.id}`}
+                  badge={<FFBadge variant={getStatusVariant(ticket.status)} size="sm">{ticket.status}</FFBadge>}
+                  onClick={() => setSelectedTicket(ticket)}
+                />
+              ))}
+            </FFListCard>
           </div>
         )}
       </main>

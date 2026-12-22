@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
-import { Calendar, Clock, Plus, Sparkles, Trash2, Users } from 'lucide-react';
+import { Plus, Sparkles } from 'lucide-react';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { getMasters } from '../../../core/repositories/MasterDataRepository';
 import { TaskItem, TaskRepository, TimeBlock, isTaskOnWeekday } from '../repositories/TaskRepository';
-import { APP_LOCALE, toLocalIsoDate } from '../../../core/utils/format';
+import { APP_LOCALE } from '../../../core/utils/format';
+import FFBadge from '../../../shared/components/FFBadge';
 import FFButton from '../../../shared/components/FFButton';
+import FFFab from '../../../shared/components/FFFab';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
@@ -32,8 +35,7 @@ type RoutineState =
 type RoutineAction =
   | { type: 'LOAD_START' }
   | { type: 'LOAD_SUCCESS'; payload: { tasks: TaskItem[]; childName: string } }
-  | { type: 'LOAD_ERROR'; error: string }
-  | { type: 'DELETE_TASK'; payload: string };
+  | { type: 'LOAD_ERROR'; error: string };
 
 const routineReducer = (state: RoutineState, action: RoutineAction): RoutineState => {
   switch (action.type) {
@@ -43,8 +45,6 @@ const routineReducer = (state: RoutineState, action: RoutineAction): RoutineStat
       return { status: 'ready', ...action.payload, error: null };
     case 'LOAD_ERROR':
       return { ...state, status: 'error', error: action.error };
-    case 'DELETE_TASK':
-      return { ...state, tasks: state.tasks.filter((task) => task.id !== action.payload) };
     default:
       return state;
   }
@@ -78,7 +78,6 @@ const RoutineBuilderScreen: React.FC = () => {
   const weekDates = useMemo(currentWeekDates, []);
   const todayIndex = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
   const selectedDateLabel = weekDates[selectedDay].toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'short' });
-  const [taskPendingDelete, setTaskPendingDelete] = useState<TaskItem | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const loadRoutine = useCallback(async () => {
@@ -124,22 +123,6 @@ const RoutineBuilderScreen: React.FC = () => {
     [routineState.tasks],
   );
 
-  const handleDeleteTask = async () => {
-    if (!user?.familyId || !taskPendingDelete) {
-      return;
-    }
-
-    setActionError(null);
-
-    try {
-      await TaskRepository.deleteTask(user.familyId, taskPendingDelete.id);
-      dispatch({ type: 'DELETE_TASK', payload: taskPendingDelete.id });
-      setTaskPendingDelete(null);
-    } catch {
-      setActionError('The task could not be removed. Try again.');
-    }
-  };
-
   const handleExamMode = async () => {
     if (!user?.familyId || !childId) {
       return;
@@ -157,7 +140,7 @@ const RoutineBuilderScreen: React.FC = () => {
   };
 
   return (
-    <div>
+    <div className="pb-20">
       <FFPageHeader
         title="Routine builder"
         subtitle={routineState.childName ? `${routineState.childName}'s weekly routine` : 'Weekly task planning'}
@@ -177,66 +160,44 @@ const RoutineBuilderScreen: React.FC = () => {
       <main className="page-enter flex w-full flex-col gap-3">
 
         {actionError ? (
-          <FFCard variant="warm" className="p-4">
+          <FFCard variant="warm" className="p-3">
             <p className="text-sm text-alert">{actionError}</p>
           </FFCard>
         ) : null}
 
-        <section className="space-y-3">
-          {/* DSN-009: no manual refresh; the routine reloads when the app returns to the foreground. */}
-          <FFSectionHeader icon={<Users />} title="Overview" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-            <FFCard className="p-4">
-              <p className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">Child</p>
-              <p className="mt-2 font-display text-sm font-semibold text-primary">
-                {routineState.childName || 'Waiting'}
-              </p>
-            </FFCard>
-            <FFCard className="p-4">
-              <p className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">Tasks</p>
-              <p className="mt-2 font-numbers text-xl text-primary">{totals.total}</p>
-            </FFCard>
-            <FFCard className="p-4">
-              <p className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">Recurring</p>
-              <p className="mt-2 font-numbers text-xl text-primary">{totals.recurring}</p>
-            </FFCard>
-            <FFCard className="p-4">
-              <p className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">Photo proof</p>
-              <p className="mt-2 font-numbers text-xl text-primary">{totals.photoProof}</p>
-            </FFCard>
-          </div>
-        </section>
+        {/* DSN-009: no manual refresh; the routine reloads when the app returns to the foreground. */}
+        <FFCard className="grid grid-cols-3 divide-x divide-black/5 py-2 text-center">
+          <div><p className="font-numbers text-lg text-primary">{totals.total}</p><p className="text-xs text-slate-600">Tasks</p></div>
+          <div><p className="font-numbers text-lg text-primary">{totals.recurring}</p><p className="text-xs text-slate-600">Repeating</p></div>
+          <div><p className="font-numbers text-lg text-primary">{totals.photoProof}</p><p className="text-xs text-slate-600">Photo proof</p></div>
+        </FFCard>
 
-        <section className="space-y-3">
-          <FFSectionHeader icon={<Calendar />} title="This week" />
-          <div role="group" aria-label="Choose a day" className="grid grid-cols-7 gap-1.5">
-            {weekdayLabels.map((label, index) => {
-              const selected = selectedDay === index;
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={selected}
-                  aria-label={weekDates[index].toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}
-                  onClick={() => setSelectedDay(index)}
-                  className={`flex min-h-14 flex-col items-center justify-center rounded-xl border font-body transition-colors ${
-                    selected ? 'border-primary bg-primary text-white' : 'border-primary/10 bg-white text-primary'
-                  }`}
-                >
-                  <span className="text-xs font-semibold">{label}</span>
-                  <span className="font-numbers text-base font-bold leading-tight">{weekDates[index].getDate()}</span>
-                  {index === todayIndex ? (
-                    <span aria-hidden="true" className={`mt-0.5 size-1.5 rounded-full ${selected ? 'bg-white' : 'bg-accent'}`} />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <div role="group" aria-label="Choose a day" className="grid grid-cols-7 gap-1.5">
+          {weekdayLabels.map((label, index) => {
+            const selected = selectedDay === index;
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={selected}
+                aria-label={weekDates[index].toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}
+                onClick={() => setSelectedDay(index)}
+                className={`flex min-h-14 flex-col items-center justify-center rounded-xl border font-body transition-colors ${
+                  selected ? 'border-primary bg-primary text-white' : 'border-primary/10 bg-white text-primary'
+                }`}
+              >
+                <span className="text-xs font-semibold">{label}</span>
+                <span className="font-numbers text-base font-bold leading-tight">{weekDates[index].getDate()}</span>
+                {index === todayIndex ? (
+                  <span aria-hidden="true" className={`mt-0.5 size-1.5 rounded-full ${selected ? 'bg-white' : 'bg-accent'}`} />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
 
         {routineState.status === 'loading' && routineState.tasks.length === 0 ? (
           <div className="space-y-3">
-            <FFCardSkeleton />
             <FFCardSkeleton />
             <FFCardSkeleton />
           </div>
@@ -257,113 +218,45 @@ const RoutineBuilderScreen: React.FC = () => {
         ) : null}
 
         {routineState.tasks.length > 0 ? (
-          <section className="space-y-4">
-            <FFSectionHeader icon={<Clock />} title={selectedDay === todayIndex ? `Today · ${selectedDateLabel}` : selectedDateLabel} />
-            <div className="grid gap-3 lg:grid-cols-3">
-              {visibleBlocks.map((block) => {
-                const blockTasks = getTasksForBlock(routineState.tasks, block.id, selectedDay);
-
-                return (
-                  <FFCard key={block.id} className="space-y-3 p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="font-display text-sm font-semibold text-primary">{block.label}</p>
-                        <p className="mt-1 text-sm text-gray-500">{block.detail}</p>
-                      </div>
-                      <FFButton
-                        variant="outline"
-                        size="sm"
-                        icon={<Plus className="h-4 w-4" />}
-                        onClick={() => navigate(`/parent/routine/${childId}/add?block=${block.id}&day=${selectedDay}`)}
-                      >
-                        Add
-                      </FFButton>
-                    </div>
-
-                    {blockTasks.length === 0 ? (
-                      <FFEmptyState
-                        title={`No ${block.label.toLowerCase()} tasks`}
-                        message="Add a routine step for this part of the day."
-                        onAction={() => navigate(`/parent/routine/${childId}/add?block=${block.id}&day=${selectedDay}`)}
-                        actionLabel="Add task"
-                        icon={<Calendar className="h-8 w-8" />}
-                      />
-                    ) : (
-                      <div className="space-y-3">
-                        {blockTasks.map((task) => (
-                          <FFCard key={task.id} variant="warm" className="space-y-3 p-4">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0">
-                                <p className="font-display text-sm font-semibold text-primary">{task.name}</p>
-                                <p className="mt-1 text-sm text-gray-500">
-                                  {task.duration} min · {task.coinValue} coins
-                                </p>
-                              </div>
-                              <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-primary">
-                                {task.pillarTag}
-                              </span>
-                            </div>
-
-                            <div className="flex flex-wrap gap-2">
-                              {task.isPhotoRequired ? (
-                                <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-accent">
-                                  Photo proof
-                                </span>
-                              ) : null}
-                              {task.isRecurring ? (
-                                <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-body font-bold text-success">
-                                  {/* A task that starts later (new, or edited: edits start tomorrow) says when. FLOW-002. */}
-                                  {task.activeFromDate && task.activeFromDate.slice(0, 10) > toLocalIsoDate()
-                                    ? `Repeats · starts ${new Date(`${task.activeFromDate.slice(0, 10)}T00:00:00`).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' })}`
-                                    : 'Repeats'}
-                                </span>
-                              ) : (
-                                <span className="rounded-full bg-primary/5 px-3 py-1 text-xs font-body font-bold text-primary">
-                                  {task.activeFromDate
-                                    ? `One-off · ${new Date(`${task.activeFromDate.slice(0, 10)}T00:00:00`).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' })}`
-                                    : 'One-off'}
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="flex gap-3">
-                              <FFButton
-                                variant="outline"
-                                size="sm"
-                                className="flex-1"
-                                onClick={() => navigate(`/parent/routine/${childId}/edit/${task.id}`)}
-                              >
-                                Edit
-                              </FFButton>
-                              <FFButton
-                                variant="alert"
-                                size="sm"
-                                className="flex-1"
-                                icon={<Trash2 className="h-4 w-4" />}
-                                onClick={() => setTaskPendingDelete(task)}
-                              >
-                                Delete
-                              </FFButton>
-                            </div>
-                          </FFCard>
-                        ))}
-                      </div>
-                    )}
-                  </FFCard>
-                );
-              })}
-            </div>
+          <section className="space-y-3">
+            <p className="font-body text-[13px] font-semibold text-primary">
+              {selectedDay === todayIndex ? `Today · ${selectedDateLabel}` : selectedDateLabel}
+            </p>
+            {visibleBlocks.map((block) => {
+              const blockTasks = getTasksForBlock(routineState.tasks, block.id, selectedDay);
+              return (
+                <div key={block.id} className="space-y-1">
+                  <p className="font-body text-xs font-semibold uppercase tracking-wide text-slate-600">{block.label}</p>
+                  {blockTasks.length === 0 ? (
+                    <p className="rounded-ff border border-dashed border-black/10 px-3 py-2.5 font-body text-xs text-slate-600">
+                      No {block.label.toLowerCase()} tasks
+                    </p>
+                  ) : (
+                    <FFListCard>
+                      {blockTasks.map((task) => (
+                        <FFListRow
+                          key={task.id}
+                          title={task.name}
+                          subtitle={[
+                            `${task.duration} min`,
+                            `${task.coinValue} coins`,
+                            task.isRecurring ? 'Repeats' : 'One-off',
+                            task.isPhotoRequired ? 'Photo proof' : '',
+                          ].filter(Boolean).join(' · ')}
+                          badge={<FFBadge variant="gray">{task.pillarTag}</FFBadge>}
+                          onClick={() => navigate(`/parent/routine/${childId}/task/${task.id}`)}
+                        />
+                      ))}
+                    </FFListCard>
+                  )}
+                </div>
+              );
+            })}
           </section>
         ) : null}
-
-        <FFButton
-          className="w-full"
-          icon={<Plus className="h-4 w-4" />}
-          onClick={() => navigate(`/parent/routine/${childId}/add?day=${selectedDay}`)}
-        >
-          Add task for {weekdayTitles[selectedDay]}
-        </FFButton>
       </main>
+
+      <FFFab label={`Add task for ${weekdayTitles[selectedDay]}`} onClick={() => navigate(`/parent/routine/${childId}/add?day=${selectedDay}`)} />
 
       {showExamModeConfirm ? (
         <>
@@ -394,40 +287,6 @@ const RoutineBuilderScreen: React.FC = () => {
         </>
       ) : null}
 
-      {taskPendingDelete ? (
-        <>
-          <button
-            type="button"
-            className="fixed inset-0 ff-overlay bg-primary/40"
-            onClick={() => setTaskPendingDelete(null)}
-            aria-label="Close delete confirmation"
-          />
-          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
-            <div className="mx-auto max-w-3xl space-y-4">
-              <FFSectionHeader icon={<Trash2 />} title="Delete task" />
-              <FFCard variant="warm" className="space-y-3 p-4">
-                <p className="font-display text-sm font-semibold text-primary">{taskPendingDelete.name}</p>
-                <p className="text-sm text-gray-600">
-                  Remove this task from the routine. Existing history stays intact, but the task will no longer appear in the plan.
-                </p>
-              </FFCard>
-              <div className="flex gap-3">
-                <FFButton variant="outline" className="flex-1" onClick={() => setTaskPendingDelete(null)}>
-                  Keep task
-                </FFButton>
-                <FFButton
-                  variant="alert"
-                  className="flex-1"
-                  icon={<Trash2 className="h-4 w-4" />}
-                  onClick={() => void handleDeleteTask()}
-                >
-                  Delete task
-                </FFButton>
-              </div>
-            </div>
-          </div>
-        </>
-      ) : null}
     </div>
   );
 };

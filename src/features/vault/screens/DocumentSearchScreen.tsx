@@ -6,6 +6,7 @@ import { useAuth } from '../../../core/auth/AuthContext';
 import { VaultRepository } from '../repositories/VaultRepository';
 import type { VaultDocument } from '../repositories/VaultRepository';
 import DocumentCard from '../widgets/DocumentCard';
+import { FFListCard } from '../../../shared/components/FFListRow';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFShimmer from '../../../shared/components/FFShimmer';
 
@@ -111,6 +112,7 @@ const DocumentSearchScreen: React.FC = () => {
         ) : (
           <div className="space-y-2">
             <p className="font-body text-xs text-gray-500 px-1">{results.length} result{results.length !== 1 ? 's' : ''}</p>
+            <FFListCard>
             {results.map(doc => (
               <DocumentCard
                 key={doc.documentId}
@@ -118,6 +120,7 @@ const DocumentSearchScreen: React.FC = () => {
                 onClick={() => navigate(`/vault/${doc.documentId}`)}
               />
             ))}
+            </FFListCard>
           </div>
         )}
       </main>

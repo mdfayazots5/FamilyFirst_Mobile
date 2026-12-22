@@ -1,13 +1,19 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart } from 'lucide-react';
 import { MedicalProvider, useMedical } from '../providers/MedicalProvider';
-import HealthSummaryCard from '../widgets/HealthSummaryCard';
+import FFBadge from '../../../shared/components/FFBadge';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
+import FFErrorState from '../../../shared/components/FFErrorState';
+import FFFab from '../../../shared/components/FFFab';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
-import FFErrorState from '../../../shared/components/FFErrorState';
+import { APP_LOCALE } from '../../../core/utils/format';
 
+/**
+ * Health records list (FF-171): one card of rows (name, "Allergies · medications · next vaccine", Incomplete badge).
+ * A row opens the member's profile (/medical/:memberId); Add is the floating + (/medical/new).
+ */
 const HealthHomeContent: React.FC = () => {
   const navigate = useNavigate();
   const { summaries, isLoading, error, loadSummaries } = useMedical();
@@ -15,26 +21,12 @@ const HealthHomeContent: React.FC = () => {
   useEffect(() => { loadSummaries(); }, [loadSummaries]);
 
   return (
-    <div>
-      <FFPageHeader
-        title="Health Records"
-        subtitle="Family health profiles · Emergency cards"
-        rightAction={
-          <button
-            onClick={() => navigate('/medical/new')}
-            className="p-2 rounded-xl bg-white/10"
-            aria-label="Add health profile"
-          >
-            <Heart className="w-5 h-5 text-white" />
-          </button>
-        }
-      />
+    <div className="pb-20">
+      <FFPageHeader title="Health Records" subtitle="Family health profiles · Emergency cards" />
 
-      <div className="space-y-3 page-enter">
+      <div className="page-enter space-y-3">
         {isLoading ? (
-          <div className="space-y-3">
-            {[...Array(3)].map((_, i) => <FFShimmer key={i} className="h-24 rounded-ff" />)}
-          </div>
+          <FFShimmer className="h-40 rounded-ff" />
         ) : error ? (
           <FFErrorState message={error} onRetry={loadSummaries} />
         ) : summaries.length === 0 ? (
@@ -45,15 +37,34 @@ const HealthHomeContent: React.FC = () => {
             onAction={() => navigate('/medical/new')}
           />
         ) : (
-          summaries.map(s => (
-            <HealthSummaryCard
-              key={s.memberId}
-              summary={s}
-              onClick={() => navigate(`/medical/${s.memberId}`)}
-            />
-          ))
+          <FFListCard>
+            {summaries.map((summary) => {
+              const nextVaccine = summary.nextVaccinationDue
+                ? `Vaccine ${new Date(summary.nextVaccinationDue).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' })}`
+                : '';
+              const medications = summary.activeMedicationCount > 0
+                ? `${summary.activeMedicationCount} medication${summary.activeMedicationCount > 1 ? 's' : ''}`
+                : '';
+              return (
+                <FFListRow
+                  key={summary.memberId}
+                  leading={
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-alert/10 font-numbers text-sm font-bold text-alert">
+                      {summary.bloodGroup || '?'}
+                    </span>
+                  }
+                  title={summary.memberName}
+                  subtitle={[summary.hasAllergies ? 'Allergies' : '', medications, nextVaccine].filter(Boolean).join(' · ') || 'No alerts'}
+                  badge={!summary.isProfileComplete ? <FFBadge variant="gray">Incomplete</FFBadge> : undefined}
+                  onClick={() => navigate(`/medical/${summary.memberId}`)}
+                />
+              );
+            })}
+          </FFListCard>
         )}
       </div>
+
+      <FFFab label="Add health profile" onClick={() => navigate('/medical/new')} />
     </div>
   );
 };

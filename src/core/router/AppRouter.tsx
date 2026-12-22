@@ -14,6 +14,14 @@ import ParentHomeScreen from '../../features/parent/screens/ParentHomeScreen';
 import ChildDetailScreen from '../../features/parent/screens/ChildDetailScreen';
 import FamilySetupWizard from '../../features/family/screens/FamilySetupWizard';
 import FamilyMembersScreen from '../../features/family/screens/FamilyMembersScreen';
+import RoutineTaskDetailScreen from '../../features/tasks/screens/RoutineTaskDetailScreen';
+import { VaccinationAddScreen, VaccinationDetailScreen } from '../../features/medical/screens/VaccinationScreens';
+import SafeZoneDetailScreen from '../../features/safety/screens/SafeZoneDetailScreen';
+import ChildPinScreen from '../../features/child/screens/ChildPinScreen';
+import { FeedbackDetailScreen as TeacherFeedbackDetailScreen, FeedbackEditScreen } from '../../features/teacher/screens/FeedbackScreens';
+import { RewardAddScreen, RewardDetailScreen, RewardEditScreen } from '../../features/parent/screens/RewardScreens';
+import { GoalAddScreen, GoalDetailScreen, GoalEditScreen } from '../../features/family/screens/GoalScreens';
+import { MemberDetailScreen, MemberEditScreen, MemberPinScreen } from '../../features/family/screens/MemberScreens';
 import AddMemberScreen from '../../features/family/screens/AddMemberScreen';
 import ParentProfileScreen from '../../features/parent/screens/ParentProfileScreen';
 import TeacherHomeScreen from '../../features/teacher/screens/TeacherHomeScreen';
@@ -44,7 +52,8 @@ import ElderSettingsScreen from '../../features/elder/screens/ElderSettingsScree
 import AdminDashboardScreen from '../../features/admin/screens/AdminDashboardScreen';
 import FamilyManagementScreen from '../../features/admin/screens/FamilyManagementScreen';
 import AdminFamilyDetailScreen from '../../features/admin/screens/AdminFamilyDetailScreen';
-import TaskTemplatesScreen from '../../features/admin/screens/TaskTemplatesScreen';
+import TaskTemplatesScreen, { TaskTemplateAddScreen, TaskTemplateDetailScreen } from '../../features/admin/screens/TaskTemplatesScreen';
+import { RewardCatalogAddScreen, RewardCatalogDetailScreen, RewardCatalogEditScreen } from '../../features/admin/screens/RewardCatalogScreens';
 import RewardCatalogScreen from '../../features/admin/screens/RewardCatalogScreen';
 import NotificationCampaignScreen from '../../features/admin/screens/NotificationCampaignScreen';
 import AppConfigScreen from '../../features/admin/screens/AppConfigScreen';
@@ -67,7 +76,9 @@ import ModuleVisibilityScreen from '../../features/family_admin/screens/ModuleVi
 import NotificationRulesScreen from '../../features/family_admin/screens/NotificationRulesScreen';
 import StorageConfigScreen from '../../features/family_admin/screens/StorageConfigScreen';
 import SafetyAlertThresholdsScreen from '../../features/family_admin/screens/SafetyAlertThresholdsScreen';
-import { DocumentCategoryConfigScreen, EscalationSettingsScreen, ReportAutomationScreen, SafeZoneRulesScreen } from '../../features/family_admin/screens/AdvancedConfigScreens';
+import { EscalationSettingsScreen, ReportAutomationScreen, SafeZoneRulesScreen } from '../../features/family_admin/screens/AdvancedConfigScreens';
+import { DocumentCategoryConfigScreen, DocumentCategoryEditScreen } from '../../features/family_admin/screens/DocumentCategoryScreens';
+import { EmergencyContactAddScreen, EmergencyContactDetailScreen, EmergencyContactEditScreen, EmergencyContactsScreen } from '../../features/family_admin/screens/EmergencyContactScreens';
 import EmergencyAccessRulesScreen from '../../features/family_admin/screens/EmergencyAccessRulesScreen';
 import FinancePrivacyScreen from '../../features/family_admin/screens/FinancePrivacyScreen';
 import VaultHomeScreen from '../../features/vault/screens/VaultHomeScreen';
@@ -93,6 +104,7 @@ import EmergencyButtonScreen from '../../features/safety/screens/EmergencyButton
 import LocationSettingsScreen from '../../features/safety/screens/LocationSettingsScreen';
 import FinanceDashboardScreen from '../../features/finance/screens/FinanceDashboardScreen';
 import BudgetManagerScreen from '../../features/finance/screens/BudgetManagerScreen';
+import BudgetEditScreen from '../../features/finance/screens/BudgetEditScreen';
 import FinanceSettingsScreen from '../../features/finance/screens/FinanceSettingsScreen';
 
 const EmergencyCardPublicRoute: React.FC = () => {
@@ -174,17 +186,27 @@ const AppRouter: React.FC = () => {
         <Route element={<ProtectedRoute allowedRoles={[UserRole.PARENT, UserRole.FAMILY_ADMIN]}><Outlet /></ProtectedRoute>}>
           <Route path="parent" element={<ParentHomeScreen />} />
           <Route path="parent/members" element={<FamilyMembersScreen />} />
+          <Route path="parent/members/:memberId" element={<MemberDetailScreen />} />
+          <Route path="parent/members/:memberId/edit" element={<MemberEditScreen />} />
+          <Route path="parent/members/:memberId/pin" element={<MemberPinScreen />} />
           <Route path="parent/children/:childId" element={<ChildDetailScreen />} />
           <Route path="parent/feedback" element={<FeedbackInboxScreen />} />
           <Route path="parent/feedback/:feedbackId" element={<FeedbackDetailScreen />} />
           <Route path="parent/routine/:childId" element={<RoutineBuilderScreen />} />
           <Route path="parent/routine/:childId/add" element={<AddTaskScreen />} />
+          <Route path="parent/routine/:childId/task/:taskId" element={<RoutineTaskDetailScreen />} />
           <Route path="parent/routine/:childId/edit/:taskId" element={<AddTaskScreen />} />
           <Route path="parent/verification" element={
             <ProtectedRoute allowedRoles={[UserRole.PARENT, UserRole.FAMILY_ADMIN]}><VerificationQueueScreen /></ProtectedRoute>
           } />
           <Route path="parent/rewards" element={<RewardShopScreen />} />
+          <Route path="parent/rewards/new" element={<RewardAddScreen />} />
+          <Route path="parent/rewards/:rewardId" element={<RewardDetailScreen />} />
+          <Route path="parent/rewards/:rewardId/edit" element={<RewardEditScreen />} />
           <Route path="parent/goals" element={<FamilyGoalsScreen />} />
+          <Route path="parent/goals/new" element={<GoalAddScreen />} />
+          <Route path="parent/goals/:goalId" element={<GoalDetailScreen />} />
+          <Route path="parent/goals/:goalId/edit" element={<GoalEditScreen />} />
           <Route path="parent/ledger" element={<FamilyLedgerScreen />} />
           <Route path="parent/settings" element={<ParentSettingsScreen />} />
           <Route path="parent/profile" element={<ParentProfileScreen />} />
@@ -203,6 +225,11 @@ const AppRouter: React.FC = () => {
           <Route path="family-admin/report-automation" element={<ReportAutomationScreen />} />
           <Route path="family-admin/escalation" element={<EscalationSettingsScreen />} />
           <Route path="family-admin/document-categories" element={<DocumentCategoryConfigScreen />} />
+          <Route path="family-admin/document-categories/:code" element={<DocumentCategoryEditScreen />} />
+          <Route path="family-admin/emergency-contacts" element={<EmergencyContactsScreen />} />
+          <Route path="family-admin/emergency-contacts/new" element={<EmergencyContactAddScreen />} />
+          <Route path="family-admin/emergency-contacts/:index" element={<EmergencyContactDetailScreen />} />
+          <Route path="family-admin/emergency-contacts/:index/edit" element={<EmergencyContactEditScreen />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={[UserRole.TEACHER]}><Outlet /></ProtectedRoute>}>
@@ -211,6 +238,8 @@ const AppRouter: React.FC = () => {
           <Route path="teacher/create-session" element={<CreateSessionScreen />} />
           <Route path="teacher/feedback/new" element={<FeedbackSubmissionScreen />} />
           <Route path="teacher/feedback/history" element={<FeedbackHistoryScreen />} />
+          <Route path="teacher/feedback/:feedbackId" element={<TeacherFeedbackDetailScreen />} />
+          <Route path="teacher/feedback/:feedbackId/edit" element={<FeedbackEditScreen />} />
           <Route path="teacher/settings" element={<TeacherSettingsScreen />} />
           <Route path="teacher/profile" element={<TeacherProfileScreen />} />
         </Route>
@@ -222,6 +251,7 @@ const AppRouter: React.FC = () => {
           <Route path="child/scores" element={<MyScoresScreen />} />
           <Route path="child/family" element={<ChildFamilyScreen />} />
           <Route path="child/settings" element={<ChildSettingsScreen />} />
+          <Route path="child/settings/pin" element={<ChildPinScreen />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={[UserRole.ELDER]}><Outlet /></ProtectedRoute>}>
@@ -235,7 +265,12 @@ const AppRouter: React.FC = () => {
           <Route path="admin/families" element={<FamilyManagementScreen />} />
           <Route path="admin/families/:familyId" element={<AdminFamilyDetailScreen />} />
           <Route path="admin/task-templates" element={<TaskTemplatesScreen />} />
+          <Route path="admin/task-templates/new" element={<TaskTemplateAddScreen />} />
+          <Route path="admin/task-templates/:templateId" element={<TaskTemplateDetailScreen />} />
           <Route path="admin/reward-catalog" element={<RewardCatalogScreen />} />
+          <Route path="admin/reward-catalog/new" element={<RewardCatalogAddScreen />} />
+          <Route path="admin/reward-catalog/:rewardId" element={<RewardCatalogDetailScreen />} />
+          <Route path="admin/reward-catalog/:rewardId/edit" element={<RewardCatalogEditScreen />} />
           <Route path="admin/campaigns" element={<NotificationCampaignScreen />} />
           <Route path="admin/config" element={<AppConfigScreen />} />
           <Route path="admin/analytics" element={<AnalyticsScreen />} />
@@ -265,6 +300,8 @@ const AppRouter: React.FC = () => {
               <Route path="medical/:memberId/edit" element={<EditHealthProfileScreen />} />
               <Route path="medical/:memberId/emergency-card" element={<EmergencyCardScreen />} />
               <Route path="medical/:memberId/vaccinations" element={<VaccinationTrackerScreen />} />
+              <Route path="medical/:memberId/vaccinations/new" element={<VaccinationAddScreen />} />
+              <Route path="medical/:memberId/vaccinations/:vaccinationId" element={<VaccinationDetailScreen />} />
             </Route>
             <Route element={<ProtectedRoute allowedRoles={RouteRoles.medicalProfileRead}><Outlet /></ProtectedRoute>}>
               <Route path="medical/:memberId" element={<MemberHealthProfileScreen />} />
@@ -296,6 +333,7 @@ const AppRouter: React.FC = () => {
               <Route path="safety/map" element={<FamilyMapScreen />} />
               <Route path="safety/zones" element={<SafeZoneManagerScreen />} />
               <Route path="safety/zones/add" element={<AddEditSafeZoneScreen />} />
+              <Route path="safety/zones/:zoneId" element={<SafeZoneDetailScreen />} />
               <Route path="safety/zones/edit/:zoneId" element={<AddEditSafeZoneScreen />} />
               <Route path="safety/alerts" element={<LocationAlertHistoryScreen />} />
               <Route path="safety/sos-alert" element={<SosAlertScreen />} />
@@ -315,6 +353,7 @@ const AppRouter: React.FC = () => {
               <Route path="finance/transactions" element={<FinanceDashboardScreen />} />
               <Route path="finance/categories" element={<FinanceDashboardScreen />} />
               <Route path="finance/budget" element={<BudgetManagerScreen />} />
+              <Route path="finance/budget/:category" element={<BudgetEditScreen />} />
               <Route path="finance/commitments" element={<FinanceDashboardScreen />} />
               <Route path="finance/settings" element={<FinanceSettingsScreen />} />
             </>

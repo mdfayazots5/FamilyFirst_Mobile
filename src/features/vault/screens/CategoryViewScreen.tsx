@@ -6,6 +6,8 @@ import { VaultRepository } from '../repositories/VaultRepository';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 import type { VaultDocument } from '../repositories/VaultRepository';
 import DocumentCard from '../widgets/DocumentCard';
+import { FFListCard } from '../../../shared/components/FFListRow';
+import FFFab from '../../../shared/components/FFFab';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFButton from '../../../shared/components/FFButton';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
@@ -36,16 +38,10 @@ const CategoryViewScreen: React.FC = () => {
   const load = resource.reload;
 
   return (
-    <div>
+    <div className="pb-20">
       <FFPageHeader
         title={categoryName}
         subtitle={documents.length > 0 ? `${documents.length} document${documents.length !== 1 ? 's' : ''}` : undefined}
-        showBack
-        rightAction={
-          <FFButton size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => navigate('/vault/upload')}>
-            Add
-          </FFButton>
-        }
       />
 
       <main className="space-y-4 page-enter">
@@ -85,7 +81,7 @@ const CategoryViewScreen: React.FC = () => {
             onAction={() => navigate('/vault/upload')}
           />
         ) : (
-          <div className="space-y-2">
+          <FFListCard>
             {documents.map(doc => (
               <DocumentCard
                 key={doc.documentId}
@@ -93,9 +89,11 @@ const CategoryViewScreen: React.FC = () => {
                 onClick={() => navigate(`/vault/${doc.documentId}`)}
               />
             ))}
-          </div>
+          </FFListCard>
         )}
       </main>
+
+      <FFFab label="Add document" onClick={() => navigate('/vault/upload')} />
 
       {/* FAB */}
       <button

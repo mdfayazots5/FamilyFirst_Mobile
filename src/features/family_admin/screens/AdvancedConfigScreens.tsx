@@ -8,9 +8,7 @@ import { FamilyRepository, familyMemberIdOf } from '../../family/repositories/Fa
 import {
   AdvancedConfigRepository,
   DIGEST_MODULES,
-  DOCUMENT_VISIBILITY,
   WEEK_DAYS,
-  type DocumentCategoryConfig,
   type EscalationConfig,
   type ReportAutomation,
   type SafeZoneRules,
@@ -226,52 +224,6 @@ export const EscalationSettingsScreen: React.FC = () => {
               </div>
             </label>
           </FFFieldGrid>
-        </FFFormCard>
-      )}
-    </Frame>
-  );
-};
-
-/** AC-03 · FF-049 */
-export const DocumentCategoryConfigScreen: React.FC = () => {
-  const config = useConfig<DocumentCategoryConfig[]>(AdvancedConfigRepository.getDocumentCategories, AdvancedConfigRepository.saveDocumentCategories, 'Could not load document categories.');
-  const move = (list: DocumentCategoryConfig[], index: number, by: number) => {
-    const next = [...list];
-    const [item] = next.splice(index, 1);
-    next.splice(index + by, 0, item);
-    return next.map((category, position) => ({ ...category, sortOrder: position + 1 }));
-  };
-  const moveButton = 'flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 font-body text-sm font-bold text-primary disabled:opacity-40';
-  return (
-    <Frame title="Document categories" config={config}>
-      {(draft, set) => (
-        <FFFormCard className="divide-y divide-black/5 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
-          {draft.map((category, index) => {
-            const update = (patch: Partial<DocumentCategoryConfig>) => set(draft.map((c) => (c.code === category.code ? { ...c, ...patch } : c)));
-            return (
-              <div key={category.code} className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <input aria-label={`Name for ${category.code}`} className={`${stackedFieldClass} mt-0 min-w-0 flex-1`} maxLength={60} value={category.displayName}
-                    onChange={(event) => update({ displayName: event.target.value })} />
-                  <button type="button" className={moveButton} aria-label="Move up" disabled={index === 0} onClick={() => set(move(draft, index, -1))}>↑</button>
-                  <button type="button" className={moveButton} aria-label="Move down" disabled={index === draft.length - 1} onClick={() => set(move(draft, index, 1))}>↓</button>
-                </div>
-                <FFFieldGrid>
-                  <FFCheckRow checked={category.isEnabled} onChange={(checked) => update({ isEnabled: checked })}>Shown</FFCheckRow>
-                  <FFCheckRow checked={category.trackExpiry} onChange={(checked) => update({ trackExpiry: checked })}>Track expiry</FFCheckRow>
-                  <label className={labelClass}>Remind (days before)
-                    <input type="number" min={1} max={365} inputMode="numeric" className={stackedFieldClass} value={category.expiryLeadDays}
-                      onChange={(event) => update({ expiryLeadDays: Number(event.target.value) })} />
-                  </label>
-                  <label className={labelClass}>Visible to
-                    <select className={stackedFieldClass} value={category.defaultVisibility} onChange={(event) => update({ defaultVisibility: event.target.value })}>
-                      {DOCUMENT_VISIBILITY.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
-                    </select>
-                  </label>
-                </FFFieldGrid>
-              </div>
-            );
-          })}
         </FFFormCard>
       )}
     </Frame>

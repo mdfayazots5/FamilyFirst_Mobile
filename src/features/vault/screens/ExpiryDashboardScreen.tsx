@@ -5,6 +5,7 @@ import { useAuth } from '../../../core/auth/AuthContext';
 import { VaultRepository } from '../repositories/VaultRepository';
 import type { VaultDocument } from '../repositories/VaultRepository';
 import DocumentCard from '../widgets/DocumentCard';
+import { FFListCard } from '../../../shared/components/FFListRow';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
@@ -72,7 +73,7 @@ const ExpiryDashboardScreen: React.FC = () => {
             message="No documents expiring within the next 90 days."
           />
         ) : (
-          <div className="space-y-2">
+          <FFListCard>
             {documents.map(doc => (
               <DocumentCard
                 key={doc.documentId}
@@ -80,7 +81,7 @@ const ExpiryDashboardScreen: React.FC = () => {
                 onClick={() => navigate(`/vault/${doc.documentId}`)}
               />
             ))}
-          </div>
+          </FFListCard>
         )}
       </main>
     </div>

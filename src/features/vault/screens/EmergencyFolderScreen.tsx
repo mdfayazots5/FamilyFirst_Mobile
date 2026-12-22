@@ -6,6 +6,7 @@ import { useAuth } from '../../../core/auth/AuthContext';
 import { VaultRepository } from '../repositories/VaultRepository';
 import type { VaultDocument } from '../repositories/VaultRepository';
 import DocumentCard from '../widgets/DocumentCard';
+import { FFListCard } from '../../../shared/components/FFListRow';
 import FFCard from '../../../shared/components/FFCard';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
@@ -166,7 +167,7 @@ const EmergencyFolderScreen: React.FC = () => {
               )}
             </FFCard>
           ) : (
-            <div className="space-y-2">
+            <FFListCard>
               {documents.map(doc => (
                 <DocumentCard
                   key={doc.documentId}
@@ -174,7 +175,7 @@ const EmergencyFolderScreen: React.FC = () => {
                   onClick={() => openDocument(doc)}
                 />
               ))}
-            </div>
+            </FFListCard>
           )}
         </div>
       </main>

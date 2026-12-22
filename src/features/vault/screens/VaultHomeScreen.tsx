@@ -8,6 +8,7 @@ import { useAuth } from '../../../core/auth/AuthContext';
 import { VaultProvider, useVault } from '../providers/VaultProvider';
 import CategoryTile from '../widgets/CategoryTile';
 import DocumentCard from '../widgets/DocumentCard';
+import { FFListCard } from '../../../shared/components/FFListRow';
 import FFButton from '../../../shared/components/FFButton';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFShimmer from '../../../shared/components/FFShimmer';
@@ -157,7 +158,7 @@ const VaultHomeContent: React.FC = () => {
                 onAction={() => navigate('/vault/upload')}
               />
             ) : (
-              <div className="space-y-2">
+              <FFListCard>
                 {documents.slice(0, 5).map(doc => (
                   <DocumentCard
                     key={doc.documentId}
@@ -165,7 +166,7 @@ const VaultHomeContent: React.FC = () => {
                     onClick={() => navigate(`/vault/${doc.documentId}`)}
                   />
                 ))}
-              </div>
+              </FFListCard>
             )}
           </div>
         </div>

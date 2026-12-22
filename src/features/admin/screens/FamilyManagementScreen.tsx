@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, Users, Calendar, UserCheck } from 'lucide-react';
+import { Search, Users } from 'lucide-react';
 import {
   AdminRepository,
   type AdminFamilyFilter,
 } from '../repositories/AdminRepository';
-import FFCard from '../../../shared/components/FFCard';
 import FFBadge from '../../../shared/components/FFBadge';
 import FFButton from '../../../shared/components/FFButton';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
@@ -142,42 +142,18 @@ const FamilyResults: React.FC<{ query: string; filterStatus: AdminFamilyFilter }
         }
       />
 
-      {data.items.map(family => (
-        <FFCard key={family.id} hoverable className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-ff-sm bg-primary/10 flex items-center justify-center flex-shrink-0">
-              <Users className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <p className="font-display font-semibold text-sm text-primary truncate">{family.name}</p>
-                <FFBadge variant={getStatusVariant(family.status)}>{family.status}</FFBadge>
-              </div>
-              <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                <span className="font-body text-xs text-gray-400 flex items-center gap-1">
-                  <UserCheck className="w-3 h-3" /> {family.memberCount} members
-                </span>
-                {family.city ? (
-                  <span className="font-body text-xs text-gray-400">{family.city}</span>
-                ) : null}
-                <span className="font-body text-xs text-gray-400 flex items-center gap-1">
-                  <Calendar className="w-3 h-3" />
-                  {new Date(family.createdAt).toLocaleDateString(APP_LOCALE)}
-                </span>
-              </div>
-            </div>
-            <FFButton
-              variant="outline"
-              size="sm"
-              className="flex-shrink-0"
-              aria-label={`View ${family.name}`}
-              onClick={() => navigate(`/admin/families/${family.id}`, { state: { fromFamilies: true } })}
-            >
-              View
-            </FFButton>
-          </div>
-        </FFCard>
-      ))}
+      <FFListCard>
+        {data.items.map(family => (
+          <FFListRow
+            key={family.id}
+            leading={<span className="flex size-9 items-center justify-center rounded-xl bg-primary/10"><Users className="h-4 w-4 text-primary" /></span>}
+            title={family.name}
+            subtitle={[`${family.memberCount} members`, family.city, new Date(family.createdAt).toLocaleDateString(APP_LOCALE)].filter(Boolean).join(' · ')}
+            badge={<FFBadge variant={getStatusVariant(family.status)}>{family.status}</FFBadge>}
+            onClick={() => navigate(`/admin/families/${family.id}`, { state: { fromFamilies: true } })}
+          />
+        ))}
+      </FFListCard>
 
       {loadMoreError && <p role="alert" className="text-center text-sm text-alert">Could not load more families. Please try again.</p>}
       {data.hasNextPage && (
