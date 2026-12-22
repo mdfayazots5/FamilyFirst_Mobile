@@ -20,8 +20,9 @@ describe('classifyApiError (FF-102: no raw status text, Retry only when it helps
   });
 
   it('maps 404 to not_found with a human message, never the raw status text', () => {
-    const result = classifyApiError(httpError(404));
+    const result = classifyApiError(httpError(404), 'We could not load family goals. Please try again.');
     expect(result.kind).toBe('not_found');
+    expect(result.message).not.toMatch(/try again/i);
     expect(result.message).not.toMatch(/status code/i);
   });
 
@@ -39,7 +40,9 @@ describe('classifyApiError (FF-102: no raw status text, Retry only when it helps
 
   it('maps a request with no response to offline', () => {
     const error = new AxiosError('Network Error', 'ERR_NETWORK');
-    expect(classifyApiError(error).kind).toBe('offline');
+    const result = classifyApiError(error, 'We could not load family goals. Please try again.');
+    expect(result.kind).toBe('offline');
+    expect(result.message).toMatch(/offline/i);
   });
 
   it('never shows developer text from a non-HTTP error', () => {

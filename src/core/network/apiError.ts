@@ -48,7 +48,11 @@ export function classifyApiError(error: unknown, fallback?: string): ClassifiedA
 
     // A server sentence is DB-driven and human (IErrorCodeService); prefer it except for 5xx and 404.
     const useServer = serverMessage && !isRawTransportMessage(serverMessage) && kind !== 'server' && kind !== 'not_found';
-    return { kind, status, message: useServer ? serverMessage : fallback ?? defaultMessages[kind] };
+    if (useServer) return { kind, status, message: serverMessage };
+    // Offline and not-found have a known cause: say it. A screen's generic fallback ("could not load… try again")
+    // hid "you are offline" and suggested retrying a missing record (forced-error check, 2026-12-22).
+    const message = kind === 'offline' || kind === 'not_found' ? defaultMessages[kind] : fallback ?? defaultMessages[kind];
+    return { kind, status, message };
   }
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
