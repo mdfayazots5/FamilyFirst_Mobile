@@ -300,7 +300,7 @@ const FamilyGoalsScreen: React.FC = () => {
           )}
 
           {state.showComposer && loaded ? (
-            <FFCard className="space-y-4 p-4">
+            <FFCard className="space-y-3 p-4">
               <FFSectionHeader icon={<Target />} title="New goal" />
               <form className="space-y-4" onSubmit={handleCreateGoal} noValidate>
                 <div className="space-y-2">
@@ -327,7 +327,7 @@ const FamilyGoalsScreen: React.FC = () => {
                     placeholder="What is the family working toward?"
                   />
                 </div>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-3">
                   <div className="space-y-2">
                     <label htmlFor="goal-target" className="block text-sm font-semibold text-slate-600">Target</label>
                     <input
@@ -392,7 +392,7 @@ const FamilyGoalsScreen: React.FC = () => {
             </FFCard>
           ) : null}
 
-          <FFCard className="space-y-4 p-4">
+          <FFCard className="space-y-3 p-4">
             <FFSectionHeader icon={<Trophy />} title="Goals" />
 
             {state.isLoading ? (
@@ -428,7 +428,7 @@ const FamilyGoalsScreen: React.FC = () => {
                   const badge = statusBadge[goal.status] ?? statusBadge.Active;
                   const draft = progressDrafts[goal.id] ?? String(goal.currentValue);
                   return (
-                    <FFCard key={goal.id} variant="warm" className="space-y-4 p-4">
+                    <FFCard key={goal.id} variant="warm" className="space-y-3 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 space-y-1">
                           <p className="font-display text-base font-semibold text-primary">{goal.title}</p>

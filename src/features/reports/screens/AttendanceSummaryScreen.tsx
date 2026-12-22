@@ -162,7 +162,7 @@ const AttendanceSummaryScreen: React.FC = () => {
               <FFSectionHeader title={`${PERIOD_DAYS}-Day Activity`} />
               <FFCard className="p-4 mt-2">
                 {/* Legend */}
-                <div className="flex flex-wrap gap-4 mb-4">
+                <div className="flex flex-wrap gap-3 mb-4">
                   {HEATMAP_LEGEND.map(({ status, cell, label }) => (
                     <div key={status} className="flex items-center gap-1.5">
                       <div className={`w-2.5 h-2.5 rounded-full ${cell}`} />

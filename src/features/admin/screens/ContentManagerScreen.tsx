@@ -64,7 +64,7 @@ const ContentManagerScreen: React.FC = () => {
         <div className="rounded-ff bg-gradient-to-br from-[#1A2E4A] to-[#243755] p-4">
           <p className="font-body text-white/70 text-xs">Content overview</p>
           <p className="font-display font-bold text-lg text-white mt-0.5">All content synced</p>
-          <div className="flex items-center gap-4 mt-3">
+          <div className="flex items-center gap-3 mt-3">
             <div>
               <p className="font-numbers font-medium text-xl text-white">{items.length}</p>
               <p className="font-body text-xs text-white/60">Total items</p>
@@ -181,7 +181,7 @@ const ContentManagerScreen: React.FC = () => {
               </div>
 
               {/* Modal body */}
-              <div className="p-4 space-y-4">
+              <div className="p-4 space-y-3">
                 <div className="space-y-1.5">
                   <label className="font-body font-semibold text-xs text-gray-500 uppercase tracking-wider">
                     Title

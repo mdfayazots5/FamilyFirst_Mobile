@@ -174,7 +174,7 @@ const RoutineBuilderScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
 
         {actionError ? (
           <FFCard variant="warm" className="p-4">
@@ -259,13 +259,13 @@ const RoutineBuilderScreen: React.FC = () => {
         {routineState.tasks.length > 0 ? (
           <section className="space-y-4">
             <FFSectionHeader icon={<Clock />} title={selectedDay === todayIndex ? `Today · ${selectedDateLabel}` : selectedDateLabel} />
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-3 lg:grid-cols-3">
               {visibleBlocks.map((block) => {
                 const blockTasks = getTasksForBlock(routineState.tasks, block.id, selectedDay);
 
                 return (
-                  <FFCard key={block.id} className="space-y-4 p-4">
-                    <div className="flex items-start justify-between gap-4">
+                  <FFCard key={block.id} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-display text-sm font-semibold text-primary">{block.label}</p>
                         <p className="mt-1 text-sm text-gray-500">{block.detail}</p>

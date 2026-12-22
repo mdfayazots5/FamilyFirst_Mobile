@@ -133,20 +133,24 @@ const AppNavShell: React.FC = () => {
         {header?.rightAction ? <div className={headerActionSlotClass}>{header.rightAction}</div> : null}
 
         <div className="flex shrink-0 items-center sm:gap-3">
-          <button
-            type="button"
-            onClick={() => navigate('/notifications')}
-            className="touch-target relative rounded-ff-sm p-2.5 text-slate-600 transition-all hover:bg-gray-50 hover:text-primary"
-            title="Notifications"
-            aria-label="Open notifications"
-          >
-            <Bell size={20} />
-            {unreadCount > 0 && (
-              <span className="absolute right-2 top-2 flex min-h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-accent px-1 text-xs font-black text-primary shadow-sm">
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
-            )}
-          </button>
+          {/* On Notifications itself the bell is redundant; dropping it gives the title room so "Notifications" no
+              longer breaks its last letter onto a second line at font scale 1.3 (FF-161 retest). */}
+          {pathname !== '/notifications' ? (
+            <button
+              type="button"
+              onClick={() => navigate('/notifications')}
+              className="touch-target relative rounded-ff-sm p-2.5 text-slate-600 transition-all hover:bg-gray-50 hover:text-primary"
+              title="Notifications"
+              aria-label="Open notifications"
+            >
+              <Bell size={20} />
+              {unreadCount > 0 && (
+                <span className="absolute right-2 top-2 flex min-h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-accent px-1 text-xs font-black text-primary shadow-sm">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
+            ) : null}
 
           <button
             type="button"

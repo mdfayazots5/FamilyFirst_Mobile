@@ -77,7 +77,7 @@ const SosAlertScreen: React.FC = () => {
 
   if (resolved) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 px-6">
+      <div className="flex flex-col items-center justify-center gap-3 px-4">
         <div className="bg-white rounded-ff p-4 text-center shadow-card w-full max-w-sm">
           <CheckCircle className="w-16 h-16 text-success mx-auto mb-4" />
           <h1 className="font-display font-bold text-xl text-primary">Alert Resolved</h1>
@@ -94,7 +94,7 @@ const SosAlertScreen: React.FC = () => {
 
   if (!alert) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 px-6">
+      <div className="flex flex-col items-center justify-center gap-3 px-4">
         <AlertTriangle className="w-12 h-12 text-gray-300" />
         <p className="font-body text-gray-500 text-sm text-center">Alert not found or already resolved.</p>
         <button onClick={() => navigate('/safety/alerts')} className="font-body text-accent text-sm font-medium">
@@ -109,7 +109,7 @@ const SosAlertScreen: React.FC = () => {
   return (
     <div className="bg-alert flex flex-col">
       {/* SOS header — alert red intentional for emergency */}
-      <div className="px-5 pt-14 pb-8 text-center">
+      <div className="px-4 pt-14 pb-8 text-center">
         <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
           <AlertTriangle className="w-10 h-10 text-white" />
         </div>

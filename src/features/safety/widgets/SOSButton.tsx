@@ -83,7 +83,7 @@ const SOSButton: React.FC = () => {
   if (state === 'dispatched') {
     return (
       <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-3">
-        <div className="bg-red-600 text-white rounded-ff px-6 py-4 text-center shadow-2xl max-w-xs">
+        <div className="bg-red-600 text-white rounded-ff px-4 py-4 text-center shadow-2xl max-w-xs">
           <Zap className="w-8 h-8 mx-auto mb-2" />
           <p className="text-base font-bold">Your parents have been notified.</p>
           <p className="text-sm text-red-200 mt-1">Stay safe. Help is on the way.</p>
@@ -108,7 +108,7 @@ const SOSButton: React.FC = () => {
         <p className="text-sm font-bold text-red-600">Sending alert…</p>
         <button
           onClick={cancelHold}
-          className="text-sm font-semibold text-gray-600 bg-white px-6 py-2 rounded-full shadow border border-gray-200"
+          className="text-sm font-semibold text-gray-600 bg-white px-4 py-2 rounded-full shadow border border-gray-200"
         >
           Cancel
         </button>

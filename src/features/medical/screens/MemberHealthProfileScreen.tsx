@@ -63,7 +63,7 @@ const MemberHealthProfileScreen: React.FC = () => {
 
   if (!profile) {
     return (
-      <div className="flex flex-col items-center justify-center p-4 gap-4">
+      <div className="flex flex-col items-center justify-center p-4 gap-3">
         <p className="font-body text-sm text-gray-500">Profile not found.</p>
         <FFButton onClick={() => navigate(-1)}>Go Back</FFButton>
       </div>
@@ -103,7 +103,7 @@ const MemberHealthProfileScreen: React.FC = () => {
 
       {/* Blood group strip — below header, still primary bg */}
       <div className="rounded-ff bg-primary p-4">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <div className="w-16 h-16 rounded-ff bg-alert/20 border border-alert/30 flex flex-col items-center justify-center">
             <Heart className="w-5 h-5 text-alert mb-0.5" fill="currentColor" />
             <span className="font-numbers font-bold text-lg text-white">

@@ -22,7 +22,7 @@ const PinPad: React.FC<PinPadProps> = ({ onPinChange, pin, maxLength = 4 }) => {
   const numbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'delete'];
 
   return (
-    <div className="grid grid-cols-3 gap-4 max-w-[320px] mx-auto">
+    <div className="grid grid-cols-3 gap-3 max-w-[320px] mx-auto">
       {numbers.map((num, index) => {
         if (num === '') return <div key={`empty-${index}`} />;
         

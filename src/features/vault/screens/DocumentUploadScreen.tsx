@@ -104,7 +104,7 @@ const DocumentUploadScreen: React.FC = () => {
           <div className="space-y-3">
             <p className="font-body text-sm text-gray-500 mb-4">Choose how to add your document</p>
 
-            <label className="flex items-center gap-4 p-4 bg-white border border-black/5 rounded-ff shadow-card cursor-pointer hover:shadow-card-hover transition-all">
+            <label className="flex items-center gap-3 p-4 bg-white border border-black/5 rounded-ff shadow-card cursor-pointer hover:shadow-card-hover transition-all">
               <div className="p-3 bg-primary/10 rounded-xl flex-shrink-0">
                 <Camera className="w-5 h-5 text-primary" />
               </div>
@@ -115,7 +115,7 @@ const DocumentUploadScreen: React.FC = () => {
               <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileChange} />
             </label>
 
-            <label className="flex items-center gap-4 p-4 bg-white border border-black/5 rounded-ff shadow-card cursor-pointer hover:shadow-card-hover transition-all">
+            <label className="flex items-center gap-3 p-4 bg-white border border-black/5 rounded-ff shadow-card cursor-pointer hover:shadow-card-hover transition-all">
               <div className="p-3 bg-accent/10 rounded-xl flex-shrink-0">
                 <File className="w-5 h-5 text-accent" />
               </div>
@@ -233,7 +233,7 @@ const DocumentUploadScreen: React.FC = () => {
 
         {/* Step: uploading */}
         {step === 'uploading' && (
-          <div className="flex flex-col items-center justify-center py-16 space-y-4">
+          <div className="flex flex-col items-center justify-center py-16 space-y-3">
             <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
               <Upload className="w-8 h-8 text-primary animate-pulse" />
             </div>
@@ -244,7 +244,7 @@ const DocumentUploadScreen: React.FC = () => {
 
         {/* Step: success */}
         {step === 'success' && (
-          <div className="flex flex-col items-center justify-center py-16 space-y-4">
+          <div className="flex flex-col items-center justify-center py-16 space-y-3">
             <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center">
               <CheckCircle className="w-8 h-8 text-success" />
             </div>
@@ -273,7 +273,7 @@ const DocumentUploadScreen: React.FC = () => {
 
         {/* Step: error */}
         {step === 'error' && (
-          <div className="flex flex-col items-center justify-center py-16 space-y-4">
+          <div className="flex flex-col items-center justify-center py-16 space-y-3">
             <div className="w-16 h-16 bg-alert/10 rounded-full flex items-center justify-center">
               <AlertCircle className="w-8 h-8 text-alert" />
             </div>

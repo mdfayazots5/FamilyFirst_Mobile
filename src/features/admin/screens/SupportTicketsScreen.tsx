@@ -207,7 +207,7 @@ const SupportTicketsScreen: React.FC = () => {
               </div>
 
               {/* Chat area */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-bg-cream">
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-bg-cream">
                 {/* User message */}
                 <div className="flex gap-3 max-w-[90%]">
                   <FFAvatar name={selectedTicket.user} size="sm" />

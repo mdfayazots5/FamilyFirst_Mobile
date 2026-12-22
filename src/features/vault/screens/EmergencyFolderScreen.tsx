@@ -80,7 +80,7 @@ const EmergencyFolderScreen: React.FC = () => {
       {fromCache && <EmergencyCacheBanner />}
 
       {/* Emergency header — alert red is intentional for emergency context */}
-      <div className="bg-alert px-5 pt-12 pb-5 sticky top-0 z-40">
+      <div className="bg-alert px-4 pt-12 pb-5 sticky top-0 z-40">
         <div className="flex items-center gap-3">
           {/* No back arrow (founder decision 2026-12-22, UX-05): Android back returns. */}
           <div className="flex items-center gap-2">

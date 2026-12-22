@@ -152,7 +152,7 @@ const FamilyResults: React.FC<{ query: string; filterStatus: AdminFamilyFilter }
                 <p className="font-display font-semibold text-sm text-primary truncate">{family.name}</p>
                 <FFBadge variant={getStatusVariant(family.status)}>{family.status}</FFBadge>
               </div>
-              <div className="flex items-center gap-4 mt-0.5 flex-wrap">
+              <div className="flex items-center gap-3 mt-0.5 flex-wrap">
                 <span className="font-body text-xs text-gray-400 flex items-center gap-1">
                   <UserCheck className="w-3 h-3" /> {family.memberCount} members
                 </span>

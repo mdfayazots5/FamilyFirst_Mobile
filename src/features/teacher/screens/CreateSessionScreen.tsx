@@ -58,7 +58,7 @@ const CreateSessionScreen: React.FC = () => {
         showBack
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
 
         {submitError ? (
           <FFCard variant="warm" className="p-4">
@@ -69,7 +69,7 @@ const CreateSessionScreen: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <section className="space-y-3">
             <FFSectionHeader icon={<Users />} title="Class details" />
-            <FFCard className="space-y-4 p-4">
+            <FFCard className="space-y-3 p-4">
               <label className="block space-y-2">
                 <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
                   Subject
@@ -100,7 +100,7 @@ const CreateSessionScreen: React.FC = () => {
 
           <section className="space-y-3">
             <FFSectionHeader icon={<Calendar />} title="Schedule" />
-            <FFCard className="grid gap-4 p-4 sm:grid-cols-2">
+            <FFCard className="grid gap-3 p-4 sm:grid-cols-2">
               <label className="block space-y-2">
                 <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
                   Date
@@ -143,7 +143,7 @@ const CreateSessionScreen: React.FC = () => {
 
           <section className="space-y-3">
             <FFSectionHeader icon={<Repeat />} title="Recurrence" />
-            <FFCard className="flex items-center justify-between gap-4 p-4">
+            <FFCard className="flex items-center justify-between gap-3 p-4">
               <div className="min-w-0">
                 <p className="font-display text-sm font-semibold text-primary">Repeat weekly</p>
                 <p className="mt-1 text-sm text-gray-500">

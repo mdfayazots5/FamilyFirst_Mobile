@@ -32,7 +32,7 @@ const ShareDocumentViewScreen: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-bg-cream">
-        <div className="bg-primary px-5 pt-12 pb-5">
+        <div className="bg-primary px-4 pt-12 pb-5">
           <div className="h-5 w-48 bg-white/20 rounded-full" />
         </div>
         <div className="px-4 pt-4 space-y-4">
@@ -48,7 +48,7 @@ const ShareDocumentViewScreen: React.FC = () => {
 
   if (error || !doc) {
     return (
-      <div className="min-h-screen bg-bg-cream flex flex-col items-center justify-center px-8 gap-4">
+      <div className="min-h-screen bg-bg-cream flex flex-col items-center justify-center px-8 gap-3">
         <div className="w-16 h-16 bg-alert/10 rounded-full flex items-center justify-center">
           <AlertCircle className="w-8 h-8 text-alert" />
         </div>
@@ -72,7 +72,7 @@ const ShareDocumentViewScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-bg-cream pb-16 overflow-x-hidden">
       {/* Header */}
-      <div className="bg-primary px-5 pt-12 pb-5">
+      <div className="bg-primary px-4 pt-12 pb-5">
         <div className="flex items-center gap-2 mb-1">
           <Shield className="w-4 h-4 text-accent" />
           <span className="font-body text-xs text-white/60 font-semibold uppercase tracking-wide">Secure Shared Document</span>
@@ -81,7 +81,7 @@ const ShareDocumentViewScreen: React.FC = () => {
         <p className="font-body text-xs text-white/50 mt-0.5">{doc.categoryName}</p>
       </div>
 
-      <main className="px-4 pt-4 pb-16 space-y-4">
+      <main className="px-4 pt-4 pb-16 space-y-3">
         {/* Read-only notice */}
         <div className="flex items-center gap-2 bg-accent/10 border border-accent/20 rounded-xl px-4 py-3">
           <Lock className="w-4 h-4 text-accent flex-shrink-0" />

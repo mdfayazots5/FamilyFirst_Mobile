@@ -110,7 +110,7 @@ const TeacherHomeScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
         <FFGreeting
           name={user?.name}
           hint={pendingSessions.length > 0 ? `${pendingSessions.length} session${pendingSessions.length === 1 ? '' : 's'} to submit` : 'All sessions submitted'}
@@ -136,7 +136,7 @@ const TeacherHomeScreen: React.FC = () => {
         {activeSession ? (
           <FFCard variant="accent" className="space-y-3 p-4">
             <FFSectionHeader icon={<Clock />} title="Active session" />
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-display text-sm font-semibold text-primary">
                   {activeSession.subject}
@@ -199,7 +199,7 @@ const TeacherHomeScreen: React.FC = () => {
                   }
                   className="p-4"
                 >
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-display text-sm font-semibold text-primary">
                         {session.subject}
@@ -260,7 +260,7 @@ const TeacherHomeScreen: React.FC = () => {
             <div className="space-y-3">
               {completedSessions.slice(0, 3).map((session) => (
                 <FFCard key={session.id} className="p-4">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-display text-sm font-semibold text-primary">
                         {session.subject}

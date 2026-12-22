@@ -259,7 +259,7 @@ const AttendanceMarkingScreen: React.FC = () => {
         showBack
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
 
         {isOffline ? (
           <FFCard variant="warm" className="p-4">
@@ -351,7 +351,7 @@ const AttendanceMarkingScreen: React.FC = () => {
             <div className="space-y-3">
               {loadState.records.map((record) => (
                 <FFCard key={record.id} className="p-4">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="font-display text-sm font-semibold text-primary">
                         {record.childName}

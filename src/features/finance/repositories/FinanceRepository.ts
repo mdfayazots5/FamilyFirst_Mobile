@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import apiClient from '../../../core/network/apiClient';
 import { MasterApiReference, resolvePath } from '../../../core/api/MasterApiReference';
 import type { ApiResponse } from '../../../core/network/apiTypes';
@@ -128,6 +129,22 @@ export interface FinanceSettings {
 export const FinanceRepository = {
   getFinanceCategories: async (): Promise<FinanceLookupOption[]> => {
     return mapLookupItems(await getMasters('FinanceCategory'));
+  },
+
+  /**
+   * GET …/finance/access (FF-155): whether the caller is the family's finance manager and the module is on.
+   * Returns null when the API predates this endpoint (404), so callers fall back to loading as before.
+   */
+  getAccess: async (familyId: string): Promise<{ isFinanceManager: boolean; isModuleEnabled: boolean } | null> => {
+    try {
+      const r = await apiClient.get<ApiResponse<{ isFinanceManager: boolean; isModuleEnabled: boolean }>>(
+        resolvePath(MasterApiReference.Finance.Access, { familyId }),
+      );
+      return requireApiData(r.data, 'FinanceRepository.getAccess');
+    } catch (caught) {
+      if (isAxiosError(caught) && caught.response?.status === 404) return null;
+      throw caught;
+    }
   },
 
   getDashboard: async (familyId: string): Promise<FinanceDashboard> => {

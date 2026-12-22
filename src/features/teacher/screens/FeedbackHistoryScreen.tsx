@@ -130,7 +130,7 @@ const FeedbackHistoryScreen: React.FC = () => {
         showBack
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
 
         <FFCard className="p-4">
           <label className="flex items-center gap-3 rounded-xl border border-black/5 bg-white px-4">
@@ -182,8 +182,8 @@ const FeedbackHistoryScreen: React.FC = () => {
           {filteredFeedback.length > 0 ? (
             <div className="space-y-3">
               {filteredFeedback.map((item) => (
-                <FFCard key={item.id} className="space-y-4 p-4">
-                  <div className="flex items-start justify-between gap-4">
+                <FFCard key={item.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`inline-flex rounded-full px-3 py-1 text-xs font-body font-bold uppercase tracking-wider ${typeTone[item.type]}`}>

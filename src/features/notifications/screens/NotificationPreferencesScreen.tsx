@@ -278,7 +278,7 @@ const NotificationPreferencesScreen: React.FC = () => {
     const isEnabled = Boolean(state.prefs[key]);
 
     return (
-      <FFCard key={title} className="flex items-center justify-between gap-4 p-4 shadow-card">
+      <FFCard key={title} className="flex items-center justify-between gap-3 p-4 shadow-card">
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-ff-sm bg-primary/5 text-primary">
             {icon}
@@ -323,7 +323,7 @@ const NotificationPreferencesScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
         {user?.id && FCMService.isConfigured && (
           <FFCard className="space-y-3 p-4">
             <FFButton onClick={() => void enablePush()} isLoading={pushStatus === 'loading'} disabled={pushStatus === 'ready'}>
@@ -381,7 +381,7 @@ const NotificationPreferencesScreen: React.FC = () => {
 
             <section className="space-y-3">
               <FFSectionHeader icon={<Moon />} title="Quiet Hours" />
-              <FFCard className="space-y-4 p-4 shadow-card">
+              <FFCard className="space-y-3 p-4 shadow-card">
                 {renderToggle(
                   'quietHoursEnabled',
                   'Quiet hours',
@@ -390,7 +390,7 @@ const NotificationPreferencesScreen: React.FC = () => {
                 )}
 
                 {state.prefs.quietHoursEnabled ? (
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     <label className="block space-y-2">
                       <span className="text-sm font-body font-semibold text-primary">Starts</span>
                       <input
@@ -428,7 +428,7 @@ const NotificationPreferencesScreen: React.FC = () => {
 
             <section className="space-y-3">
               <FFSectionHeader icon={<Clock />} title="Digest Times" />
-              <FFCard className="space-y-4 p-4 shadow-card">
+              <FFCard className="space-y-3 p-4 shadow-card">
                 {renderToggle(
                   'weeklyDigestEnabled',
                   'Weekly digest',
@@ -436,7 +436,7 @@ const NotificationPreferencesScreen: React.FC = () => {
                   <Clock className="h-4 w-4" />,
                 )}
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block space-y-2">
                     <span className="text-sm font-body font-semibold text-primary">
                       Morning digest

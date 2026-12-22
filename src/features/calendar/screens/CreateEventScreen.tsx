@@ -230,7 +230,7 @@ const CreateEventScreen: React.FC = () => {
         showBack
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
 
         {submitError ? (
           <FFCard variant="warm" className="p-4 shadow-card">
@@ -274,7 +274,7 @@ const CreateEventScreen: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <section className="space-y-3">
               <FFSectionHeader icon={<CalendarIcon />} title="Event Details" />
-              <FFCard className="space-y-4 p-4 shadow-card">
+              <FFCard className="space-y-3 p-4 shadow-card">
                 <label className="block space-y-2">
                   <span className="text-sm font-body font-semibold text-primary">Title</span>
                   <input
@@ -304,8 +304,8 @@ const CreateEventScreen: React.FC = () => {
 
             <section className="space-y-3">
               <FFSectionHeader icon={<Clock />} title="Schedule" />
-              <FFCard className="space-y-4 p-4 shadow-card">
-                <div className="flex items-center justify-between gap-4 rounded-ff-sm bg-primary/5 p-4">
+              <FFCard className="space-y-3 p-4 shadow-card">
+                <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-primary/5 p-4">
                   <div className="min-w-0">
                     <p className="text-sm font-display font-semibold text-primary">All-day event</p>
                     <p className="mt-1 text-sm text-gray-500">
@@ -322,7 +322,7 @@ const CreateEventScreen: React.FC = () => {
                   </FFButton>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block space-y-2">
                     <span className="text-sm font-body font-semibold text-primary">Start</span>
                     <input
@@ -348,7 +348,7 @@ const CreateEventScreen: React.FC = () => {
                   ) : null}
                 </div>
 
-                <div className="flex items-center justify-between gap-4 rounded-ff-sm bg-primary/5 p-4">
+                <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-primary/5 p-4">
                   <div className="min-w-0">
                     <p className="text-sm font-display font-semibold text-primary">Recurring plan</p>
                     <p className="mt-1 text-sm text-gray-500">
@@ -382,7 +382,7 @@ const CreateEventScreen: React.FC = () => {
 
             <section className="space-y-3">
               <FFSectionHeader icon={<Users />} title="Visibility" />
-              <FFCard className="space-y-4 p-4 shadow-card">
+              <FFCard className="space-y-3 p-4 shadow-card">
                 <p className="text-sm text-gray-500">
                   Choose the main audience for this event. The mobile flow currently saves one
                   visibility selection per event.
@@ -404,7 +404,7 @@ const CreateEventScreen: React.FC = () => {
 
             <section className="space-y-3">
               <FFSectionHeader icon={<Bell />} title="Reminders" />
-              <FFCard className="space-y-4 p-4 shadow-card">
+              <FFCard className="space-y-3 p-4 shadow-card">
                 <div className="grid gap-3 sm:grid-cols-3">
                   {CALENDAR_REMINDER_OPTIONS.map((option) => {
                     const selected = formData.reminders?.includes(option) ?? false;
@@ -427,7 +427,7 @@ const CreateEventScreen: React.FC = () => {
 
             <section className="space-y-3">
               <FFSectionHeader icon={<MapPin />} title="Location and Notes" />
-              <FFCard className="space-y-4 p-4 shadow-card">
+              <FFCard className="space-y-3 p-4 shadow-card">
                 <label className="block space-y-2">
                   <span className="text-sm font-body font-semibold text-primary">Location</span>
                   <input

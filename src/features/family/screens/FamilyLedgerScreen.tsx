@@ -170,7 +170,7 @@ const FamilyLedgerScreen: React.FC = () => {
             </div>
           )}
 
-          <FFCard className="space-y-4 p-4">
+          <FFCard className="space-y-3 p-4">
             <FFSectionHeader icon={<Filter />} title="Filter" />
             <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
               <div className="relative">
@@ -197,7 +197,7 @@ const FamilyLedgerScreen: React.FC = () => {
             </div>
           </FFCard>
 
-          <FFCard className="space-y-4 p-4">
+          <FFCard className="space-y-3 p-4">
             <FFSectionHeader icon={<Coins />} title="Transactions" />
 
             {state.isLoading ? (

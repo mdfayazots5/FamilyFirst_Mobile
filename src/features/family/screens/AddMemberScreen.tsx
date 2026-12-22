@@ -134,7 +134,7 @@ const AddMemberScreen: React.FC = () => {
       <div className="page-enter">
         <FFPageHeader title="Member added" subtitle="The invite is ready to continue" />
         <main>
-          <FFCard className="space-y-4 p-4 text-center">
+          <FFCard className="space-y-3 p-4 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-ff bg-success/10 text-success">
               <CheckCircle2 className="h-8 w-8" />
             </div>
@@ -170,7 +170,7 @@ const AddMemberScreen: React.FC = () => {
           className="space-y-4"
         >
 
-          <FFCard className="space-y-4 p-4">
+          <FFCard className="space-y-3 p-4">
             <FFSectionHeader icon={<UserPlus />} title="Member details" />
 
             {state.isOptionsLoading ? (
@@ -187,7 +187,7 @@ const AddMemberScreen: React.FC = () => {
 
             {!state.isOptionsLoading && state.roleOptions.length > 0 ? (
               <form className="space-y-4" onSubmit={handleSubmit}>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
                     <label htmlFor="memberName" className="block text-xs font-semibold text-gray-500">
                       Full name
@@ -227,7 +227,7 @@ const AddMemberScreen: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
                     <label htmlFor="memberRole" className="block text-xs font-semibold text-gray-500">
                       Role

@@ -23,7 +23,7 @@ import { APP_LOCALE } from '../../../core/utils/format';
 
 type RewardTab = 'active' | 'pending';
 
-const rewardGrid = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4';
+const rewardGrid = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3';
 
 interface RewardShopData {
   rewards: Reward[];
@@ -154,7 +154,7 @@ const RewardShopScreen: React.FC = () => {
         ) : undefined}
       />
 
-      <div className="flex flex-col gap-4 py-4">
+      <div className="flex flex-col gap-3 py-4">
         <div role="group" aria-label="Reward shop views" className="grid grid-cols-2 gap-1 rounded-ff border border-primary/10 bg-white p-1.5 sm:w-fit">
           <FFButton size="sm" variant={tab === 'active' ? 'primary' : 'ghost'} className="min-w-0! whitespace-normal! px-2! sm:px-4!" aria-pressed={tab === 'active'} onClick={() => setTab('active')}>
             Reward catalogue
@@ -255,7 +255,7 @@ const RewardShopScreen: React.FC = () => {
                   <div className="space-y-3">
                     {rewardData.pending.map((item) => (
                       <FFCard key={item.id} className="shadow-card p-4">
-                        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="font-display text-base font-semibold text-primary">{item.rewardName}</p>

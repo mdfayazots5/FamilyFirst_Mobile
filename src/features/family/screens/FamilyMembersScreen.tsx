@@ -148,7 +148,7 @@ const FamilyMembersScreen: React.FC = () => {
             </FFCard>
           </div>
 
-          <FFCard className="space-y-4 p-4">
+          <FFCard className="space-y-3 p-4">
             <FFSectionHeader icon={<Users />} title="My family" />
             {notice && <p role="status" className="rounded-xl bg-success/10 p-3 text-sm font-semibold text-success">{notice}</p>}
 

@@ -23,9 +23,9 @@ const TeacherProfileScreen: React.FC = () => {
         showBack
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
         <FFCard variant="primary" className="p-4">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <FFAvatar name={user?.name || 'Teacher'} size="xl" />
             <div className="min-w-0 flex-1">
               <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">
@@ -46,7 +46,7 @@ const TeacherProfileScreen: React.FC = () => {
 
         <section className="space-y-3">
           <FFSectionHeader icon={<User />} title="Account" />
-          <FFCard className="space-y-4 p-4">
+          <FFCard className="space-y-3 p-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               <div className="rounded-ff-sm bg-[#FDF9F4] p-4">
                 <p className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">

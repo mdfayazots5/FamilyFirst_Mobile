@@ -61,7 +61,7 @@ export default function FamilyMemberEditor({ familyId, member, memberId, canChan
   };
 
   return (
-    <form aria-label={`Edit ${memberName}`} onSubmit={save} className="mt-4 space-y-4 border-t border-primary/10 pt-4">
+    <form aria-label={`Edit ${memberName}`} onSubmit={save} className="mt-4 space-y-3 border-t border-primary/10 pt-4">
       <fieldset disabled={pending !== null || confirmRemove} className="grid gap-3 sm:grid-cols-3">
         <label className="text-sm font-semibold text-primary">
           Display name

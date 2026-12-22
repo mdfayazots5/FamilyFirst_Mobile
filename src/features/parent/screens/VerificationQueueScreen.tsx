@@ -135,9 +135,9 @@ const VerificationQueueScreen: React.FC = () => {
         showBack
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         <FFCard className="shadow-card p-4">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="font-display text-lg font-bold text-primary">Review proof with care and speed</h1>
               <p className="mt-2 font-body text-sm text-slate-500">
@@ -177,7 +177,7 @@ const VerificationQueueScreen: React.FC = () => {
             <div className="space-y-4">
               {queue.map((item) => (
                 <FFCard key={item.id} className="shadow-card p-4">
-                  <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+                  <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr]">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-display text-lg font-semibold text-primary">{item.taskName}</p>
@@ -210,7 +210,7 @@ const VerificationQueueScreen: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex flex-col justify-between gap-4">
+                    <div className="flex flex-col justify-between gap-3">
                       <div className="space-y-4">
                         <FFSectionHeader icon={<Eye />} title="Review guidance" />
                         <p className="font-body text-sm leading-6 text-slate-500">

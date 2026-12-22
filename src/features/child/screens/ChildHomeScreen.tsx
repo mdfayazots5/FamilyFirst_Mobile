@@ -115,7 +115,7 @@ const ChildHomeScreen: React.FC = () => {
         roleLabel="Child"
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         <FFGreeting
           name={user?.name}
           hint={screenData && completions.length > 0

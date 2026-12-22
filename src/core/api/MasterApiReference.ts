@@ -106,6 +106,7 @@ export const MasterApiReference = {
     NotificationRule: '/families/:familyId/admin/notification-rules/:ruleId',
   },
   Finance: {
+    Access: '/families/:familyId/finance/access',
     Dashboard: '/families/:familyId/finance/dashboard',
     Transactions: '/families/:familyId/finance/transactions',
     TransactionQuestion: '/families/:familyId/finance/transactions/:transactionId/question',

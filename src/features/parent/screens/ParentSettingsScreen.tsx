@@ -27,12 +27,12 @@ const ParentSettingsScreen: React.FC = () => {
     <div>
       <FFPageHeader title="Parent settings" subtitle="Household controls and preferences" showBack />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         <section className="space-y-4">
           <FFSectionHeader icon={<Users />} title="Family access" />
 
           <FFCard hoverable onClick={() => navigate('/parent/admin')} className="shadow-card p-4">
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-display text-lg font-semibold text-primary">Role and permissions</p>
                 <p className="mt-2 font-body text-sm text-slate-500">
@@ -44,7 +44,7 @@ const ParentSettingsScreen: React.FC = () => {
           </FFCard>
 
           <FFCard hoverable onClick={() => navigate('/child-login')} className="shadow-card p-4">
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
                   <Repeat size={18} />
@@ -65,7 +65,7 @@ const ParentSettingsScreen: React.FC = () => {
           <FFSectionHeader icon={<Bell />} title="Preferences" />
 
           <FFCard hoverable onClick={() => navigate('/notifications/preferences')} className="shadow-card p-4">
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-display text-lg font-semibold text-primary">Notifications</p>
                 <p className="mt-2 font-body text-sm text-slate-500">

@@ -125,7 +125,7 @@ const ElderHomeScreen: React.FC = () => {
         roleLabel="Elder"
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         <FFGreeting name={user?.name} salutation="Namaste" />
 
         {state.status === 'loading' && !screenData ? (
@@ -172,7 +172,7 @@ const ElderHomeScreen: React.FC = () => {
                   message="Grandchild updates will appear here when family profiles are available."
                 />
               ) : (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2">
                   {screenData.grandchildren.map((child) => (
                     <FFCard
                       key={child.id}
@@ -180,7 +180,7 @@ const ElderHomeScreen: React.FC = () => {
                       onClick={() => navigate(`/elder/appreciate/${child.id}`)}
                       className="p-4 shadow-card"
                     >
-                      <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="font-display text-lg font-semibold text-primary">{child.name}</p>
                           <p className="mt-2 font-body text-sm text-slate-500">
@@ -244,7 +244,7 @@ const ElderHomeScreen: React.FC = () => {
                   message="Try another filter or check back later for more family plans."
                 />
               ) : (
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {filteredEvents.slice(0, 3).map((event) => (
                     <FFCard key={event.id} className="p-4 shadow-card">
                       <p className="font-display text-base font-semibold text-primary">{event.title}</p>

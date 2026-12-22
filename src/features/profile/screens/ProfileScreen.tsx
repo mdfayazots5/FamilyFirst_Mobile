@@ -92,9 +92,9 @@ const ProfileScreen: React.FC = () => {
     <div>
       <FFPageHeader title="Profile" subtitle={isSuperAdmin ? 'Platform account and preferences' : 'Account and family preferences'} showBack />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
         <FFCard variant="primary" className="p-4">
-          <div className="flex items-start gap-4">
+          <div className="flex items-start gap-3">
             <FFAvatar name={user?.name || 'Family Member'} size="lg" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -116,7 +116,7 @@ const ProfileScreen: React.FC = () => {
 
         <section className="space-y-3">
           <FFSectionHeader icon={<User />} title="Account" />
-          <FFCard className="space-y-4 p-4 shadow-card">
+          <FFCard className="space-y-3 p-4 shadow-card">
             <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-primary/5 p-4">
               <div>
                 <p className="text-sm font-body font-semibold text-primary">Signed in as</p>
@@ -146,7 +146,7 @@ const ProfileScreen: React.FC = () => {
           <div className="space-y-3">
             {menuItems.map((item) => (
               <Link key={item.id} to={item.path} className="block rounded-ff focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-                <FFCard hoverable className="flex items-center gap-4 p-4 shadow-card">
+                <FFCard hoverable className="flex items-center gap-3 p-4 shadow-card">
                   <div className="flex h-12 w-12 items-center justify-center rounded-ff-sm bg-primary/5 text-primary">
                     {item.icon}
                   </div>

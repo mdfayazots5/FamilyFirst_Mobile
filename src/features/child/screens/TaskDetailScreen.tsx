@@ -159,7 +159,7 @@ const TaskDetailScreen: React.FC = () => {
         showBack
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         {state.status === 'loading' && !task ? (
           <FFCard className="shadow-card p-4">
             <FFShimmer width="45%" height={18} />

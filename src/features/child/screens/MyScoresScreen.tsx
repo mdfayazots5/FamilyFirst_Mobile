@@ -101,7 +101,7 @@ const MyScoresScreen: React.FC = () => {
         showBack
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         {state.status === 'loading' && !screenData ? (
           <div className="grid grid-cols-3 gap-2">
             {Array.from({ length: 3 }).map((_, index) => (
@@ -132,7 +132,7 @@ const MyScoresScreen: React.FC = () => {
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Award />} title="Focus areas" />
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {screenData.child.radarData.map((item) => {
                   const percent = Math.round((item.score / item.fullMark) * 100);
 

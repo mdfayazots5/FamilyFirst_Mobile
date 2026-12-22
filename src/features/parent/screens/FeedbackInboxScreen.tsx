@@ -127,9 +127,9 @@ const FeedbackInboxScreen: React.FC = () => {
         showBack
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         <FFCard className="shadow-card p-4">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="font-display text-lg font-bold text-primary">Keep school communication clear</h1>
               <p className="mt-2 font-body text-sm text-slate-500">
@@ -192,7 +192,7 @@ const FeedbackInboxScreen: React.FC = () => {
                 message="Try another filter to view the feedback items that matter right now."
               />
             ) : (
-              <div className="grid gap-4 lg:grid-cols-2">
+              <div className="grid gap-3 lg:grid-cols-2">
                 {filteredInbox.map((item) => (
                   <FFCard
                     key={item.id}
@@ -200,7 +200,7 @@ const FeedbackInboxScreen: React.FC = () => {
                     onClick={() => navigate(`/parent/feedback/${item.id}`)}
                     className="shadow-card p-4"
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
                           {iconByType[item.type]}

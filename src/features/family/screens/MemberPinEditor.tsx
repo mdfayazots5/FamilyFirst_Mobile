@@ -63,12 +63,12 @@ export default function MemberPinEditor({ familyId, member, memberId, onCancel, 
   };
 
   return (
-    <form onSubmit={(event) => void save(event)} className="mt-4 space-y-4 border-t border-primary/10 pt-4" noValidate>
+    <form onSubmit={(event) => void save(event)} className="mt-4 space-y-3 border-t border-primary/10 pt-4" noValidate>
       <p className="text-sm text-slate-600">
         Set a 4-digit PIN for <span className="font-semibold text-primary">{memberName}</span>. They use it on
         &ldquo;Switch to child / elder&rdquo;. Saving also unlocks the account if it was locked.
       </p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-xs font-semibold text-gray-500">
           New PIN
           <input

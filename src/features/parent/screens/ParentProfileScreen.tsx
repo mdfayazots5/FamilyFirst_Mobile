@@ -45,10 +45,10 @@ const ParentProfileScreen: React.FC = () => {
         }
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         <FFCard className="shadow-card p-4">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-center gap-3">
               <FFAvatar name={user?.name ?? 'Parent'} size="xl" />
               <div>
                 <h1 className="font-display text-lg font-bold text-primary">{user?.name ?? 'Parent'}</h1>
@@ -80,13 +80,13 @@ const ParentProfileScreen: React.FC = () => {
 
         <section className="space-y-4">
           <FFSectionHeader icon={<Users />} title="Family management" />
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2">
             <FFCard
               hoverable
               onClick={() => navigate('/parent/members')}
               className="shadow-card p-4"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-lg font-semibold text-primary">Family members</p>
                   <p className="mt-2 font-body text-sm text-slate-500">
@@ -102,7 +102,7 @@ const ParentProfileScreen: React.FC = () => {
               onClick={() => navigate('/parent/settings')}
               className="shadow-card p-4"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-lg font-semibold text-primary">Parent settings</p>
                   <p className="mt-2 font-body text-sm text-slate-500">
@@ -117,7 +117,7 @@ const ParentProfileScreen: React.FC = () => {
 
         <section className="space-y-4">
           <FFSectionHeader icon={<Shield />} title="Shortcuts" />
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <FFCard hoverable onClick={() => navigate('/parent/feedback')} className="shadow-card p-4">
               <Bell size={20} className="text-primary" />
               <p className="mt-4 font-display text-base font-semibold text-primary">Feedback inbox</p>

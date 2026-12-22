@@ -39,12 +39,12 @@ export default function AdminFamilyDetailScreen() {
         <FFErrorState message={error} onRetry={reload} />
       ) : family && (
         <>
-          <FFCard className="space-y-4 p-4">
+          <FFCard className="space-y-3 p-4">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="min-w-0 break-words font-display text-lg font-bold text-primary">{family.familyName}</h1>
               <FFBadge variant={family.isActive ? 'success' : 'alert'}>{family.isActive ? 'Active family' : 'Flagged family'}</FFBadge>
             </div>
-            <dl className="grid grid-cols-2 gap-4">
+            <dl className="grid grid-cols-2 gap-3">
               {[
                 ['City', family.city || 'Not provided'],
                 ['Created', new Date(family.createdAt).toLocaleDateString(APP_LOCALE)],

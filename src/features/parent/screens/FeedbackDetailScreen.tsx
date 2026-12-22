@@ -133,7 +133,7 @@ const FeedbackDetailScreen: React.FC = () => {
         showBack
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         {state.status === 'loading' && !feedback ? (
           <FFCard className="shadow-card p-4">
             <FFShimmer width="35%" height={18} />
@@ -149,8 +149,8 @@ const FeedbackDetailScreen: React.FC = () => {
         {feedback ? (
           <>
             <FFCard className="shadow-card p-4">
-              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                <div className="flex items-center gap-4">
+              <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                <div className="flex items-center gap-3">
                   <FFAvatar name={feedback.childName} size="lg" />
                   <div>
                     <p className="font-display text-lg font-bold text-primary">{feedback.childName}</p>
@@ -194,7 +194,7 @@ const FeedbackDetailScreen: React.FC = () => {
             {feedback.type === 'WeeklySummary' && feedback.weeklyData ? (
               <section className="space-y-4">
                 <FFSectionHeader icon={<BookOpen />} title="Weekly summary" />
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2">
                   <FFCard className="shadow-card p-4">
                     <p className="font-body text-sm text-slate-500">Attendance rate</p>
                     <p className="mt-2 font-display text-lg font-bold text-primary">

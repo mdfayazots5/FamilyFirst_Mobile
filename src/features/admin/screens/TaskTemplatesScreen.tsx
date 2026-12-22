@@ -150,7 +150,7 @@ function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated
     <FFCard className="p-4">
       <form aria-label="New task template" onSubmit={save} className="space-y-4">
         <h2 className="font-display text-base font-semibold text-primary">New task template</h2>
-        <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
+        <fieldset disabled={isSaving} className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-semibold text-primary">
             Task name
             <input name="taskName" className={inputClass} required minLength={2} maxLength={200} autoFocus />

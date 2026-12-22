@@ -127,7 +127,7 @@ const ChildFamilyScreen: React.FC = () => {
         showBack
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
 
         {state.status === 'loading' && !screenData ? (
           <div className="space-y-4">
@@ -163,7 +163,7 @@ const ChildFamilyScreen: React.FC = () => {
                   message="A shared goal will show up here when your family sets one."
                 />
               ) : (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-3 md:grid-cols-2">
                   {screenData.goals.map((goal) => {
                     const progress = goal.targetValue > 0
                       ? Math.min(100, Math.round((goal.currentValue / goal.targetValue) * 100))
@@ -190,7 +190,7 @@ const ChildFamilyScreen: React.FC = () => {
               )}
             </section>
 
-            <section className="grid gap-4 lg:grid-cols-2">
+            <section className="grid gap-3 lg:grid-cols-2">
               <div className="space-y-4">
                 <FFSectionHeader icon={<Heart />} title="Appreciation" />
                 {screenData.appreciations.length === 0 ? (

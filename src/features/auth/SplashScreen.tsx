@@ -19,7 +19,7 @@ const SplashScreen: React.FC = () => {
           className="w-full space-y-4"
         >
           <FFCard variant="primary" className="p-4 text-white">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <div className="flex h-16 w-16 items-center justify-center rounded-ff bg-white/12">
                 <ShieldCheck className="h-8 w-8 text-accent" />
               </div>
@@ -32,7 +32,7 @@ const SplashScreen: React.FC = () => {
             </div>
           </FFCard>
 
-          <FFCard variant="warm" className="space-y-4 p-4">
+          <FFCard variant="warm" className="space-y-3 p-4">
             <FFSectionHeader icon={<Clock3 />} title="Preparing your space" />
             <div className="space-y-3">
               <FFShimmer height="1rem" borderRadius="0.75rem" className="shimmer" />

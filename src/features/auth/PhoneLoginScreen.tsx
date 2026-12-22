@@ -61,7 +61,7 @@ const PhoneLoginScreen: React.FC = () => {
   // listed every role in a large navy card and added two more cards below the form.
   return (
     <div className="flex min-h-dvh flex-col bg-bg-cream page-enter">
-      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-8">
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-8">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}

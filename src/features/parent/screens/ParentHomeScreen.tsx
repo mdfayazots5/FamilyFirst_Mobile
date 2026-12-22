@@ -85,7 +85,7 @@ const ParentHomeScreen: React.FC = () => {
         roleLabel={canReviewTasks ? 'Parent' : 'Family Admin'}
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         <FFGreeting
           name={user?.name}
           hint={dashboard && canReviewTasks && dashboard.pendingCount > 0
@@ -176,7 +176,7 @@ const ParentHomeScreen: React.FC = () => {
               </div>
             </section>
 
-            <section className="grid gap-4 lg:grid-cols-2">
+            <section className="grid gap-3 lg:grid-cols-2">
               <div className="space-y-4">
                 <FFSectionHeader icon={<ShieldAlert />} title="Important alerts" />
                 <div className="space-y-3">

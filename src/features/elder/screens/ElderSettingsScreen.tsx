@@ -19,7 +19,7 @@ const ElderSettingsScreen: React.FC = () => {
     <div>
       <FFPageHeader title="Elder settings" subtitle="Readable, calm, and easy to use" showBack />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
 
 
         <section className="space-y-4">

@@ -128,7 +128,7 @@ function RewardForm({ reward, onSaved, onCancel }: {
     <FFCard className="p-4">
       <form aria-label={title} onSubmit={save} className="space-y-4">
         <h2 className="font-display text-base font-semibold text-primary">{title}</h2>
-        <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
+        <fieldset disabled={isSaving} className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-semibold text-primary">
             Reward name
             <input name="name" className={fieldClass} defaultValue={reward?.title} required minLength={2} maxLength={200} autoFocus />

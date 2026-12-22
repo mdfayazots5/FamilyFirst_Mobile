@@ -36,9 +36,9 @@ const TeacherSettingsScreen: React.FC = () => {
         showBack
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
-        <FFCard variant="primary" className="space-y-4 p-4">
-          <div className="flex items-start justify-between gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
+        <FFCard variant="primary" className="space-y-3 p-4">
+          <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">
                 Teacher preferences
@@ -73,7 +73,7 @@ const TeacherSettingsScreen: React.FC = () => {
 
         <section className="space-y-3">
           <FFSectionHeader icon={<User />} title="Profile" />
-          <FFCard className="space-y-4 p-4">
+          <FFCard className="space-y-3 p-4">
             <label className="block space-y-2">
               <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
                 Display name
@@ -102,8 +102,8 @@ const TeacherSettingsScreen: React.FC = () => {
 
         <section className="space-y-3">
           <FFSectionHeader icon={<SlidersHorizontal />} title="Preferences" />
-          <FFCard className="space-y-4 p-4">
-            <div className="flex items-center justify-between gap-4 rounded-ff-sm bg-[#FDF9F4] p-4">
+          <FFCard className="space-y-3 p-4">
+            <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-[#FDF9F4] p-4">
               <div className="min-w-0">
                 <p className="font-display text-sm font-semibold text-primary">Notifications</p>
                 <p className="mt-1 text-sm text-gray-500">

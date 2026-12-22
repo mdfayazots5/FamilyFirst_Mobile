@@ -154,7 +154,7 @@ const EventDetailScreen: React.FC = () => {
     return (
       <div>
         <FFPageHeader title="Event Details" subtitle="Loading plan" showBack />
-        <main className="page-enter flex w-full flex-col gap-4">
+        <main className="page-enter flex w-full flex-col gap-3">
           <FFCardSkeleton />
           <FFCardSkeleton />
           <FFCardSkeleton />
@@ -214,7 +214,7 @@ const EventDetailScreen: React.FC = () => {
       />
 
       <main className="page-enter flex w-full flex-col gap-3">
-        <FFCard variant="primary" className="space-y-4 p-4">
+        <FFCard variant="primary" className="space-y-3 p-4">
           <div className="space-y-3">
             <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-body font-bold tracking-wider text-white">
               {formatEventTypeLabel(event.type)}
@@ -232,8 +232,8 @@ const EventDetailScreen: React.FC = () => {
 
         <section className="space-y-3">
           <FFSectionHeader icon={<Clock />} title="Schedule" />
-          <FFCard className="space-y-4 p-4 shadow-card">
-            <div className="grid gap-4 sm:grid-cols-2">
+          <FFCard className="space-y-3 p-4 shadow-card">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-ff-sm bg-primary/5 p-4">
                 <p className="text-sm font-body font-semibold text-primary">Starts</p>
                 <p className="mt-1 text-sm text-gray-600">
@@ -261,7 +261,7 @@ const EventDetailScreen: React.FC = () => {
 
         <section className="space-y-3">
           <FFSectionHeader icon={<Users />} title="Visibility and Reminders" />
-          <FFCard className="space-y-4 p-4 shadow-card">
+          <FFCard className="space-y-3 p-4 shadow-card">
             <div>
               <p className="text-sm font-body font-semibold text-primary">Visible to</p>
               <div className="mt-3 flex flex-wrap gap-2">

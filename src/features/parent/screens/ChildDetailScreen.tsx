@@ -174,11 +174,11 @@ const ChildDetailScreen: React.FC = () => {
         showBack
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         {state.status === 'loading' && !payload ? (
           <div className="space-y-4">
             <FFCard className="shadow-card p-4">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <FFShimmer width={72} height={72} borderRadius="9999px" />
                 <div className="flex-1 space-y-3">
                   <FFShimmer width="40%" height={20} />
@@ -210,8 +210,8 @@ const ChildDetailScreen: React.FC = () => {
             ) : null}
 
             <FFCard className="shadow-card p-4">
-              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="flex items-center gap-4">
+              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div className="flex items-center gap-3">
                   <FFAvatar name={payload.child.name} size="xl" />
                   <div>
                     <h1 className="font-display text-lg font-bold text-primary">{payload.child.name}</h1>
@@ -237,7 +237,7 @@ const ChildDetailScreen: React.FC = () => {
               </div>
             </FFCard>
 
-            <section className="grid gap-4 md:grid-cols-3">
+            <section className="grid gap-3 md:grid-cols-3">
               {payload.child.radarData.map((item) => (
                 <FFCard key={item.subject} className="shadow-card p-4">
                   <div className="flex items-start justify-between gap-3">
@@ -317,7 +317,7 @@ const ChildDetailScreen: React.FC = () => {
                   <div className="space-y-3">
                     {filteredTasks.map((task) => (
                       <FFCard key={task.id} className="shadow-card p-4">
-                        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="font-display text-base font-semibold text-primary">{task.title}</p>
@@ -367,7 +367,7 @@ const ChildDetailScreen: React.FC = () => {
                   <div className="space-y-3">
                     {payload.feedback.map((item) => (
                       <FFCard key={item.id} className="shadow-card p-4">
-                        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="font-display text-base font-semibold text-primary">{item.teacherName}</p>
@@ -402,7 +402,7 @@ const ChildDetailScreen: React.FC = () => {
               </section>
             )}
 
-            <section className="grid gap-4 md:grid-cols-3">
+            <section className="grid gap-3 md:grid-cols-3">
               <FFCard className="shadow-card p-4">
                 <FFSectionHeader icon={<Target />} title="Today focus" />
                 <p className="mt-4 font-body text-sm text-slate-500">

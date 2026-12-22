@@ -218,7 +218,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
         showBack
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
 
         {submitError ? (
           <FFCard variant="warm" className="p-4">
@@ -372,8 +372,8 @@ const FeedbackSubmissionScreen: React.FC = () => {
         {selectedType === 'WeeklySummary' ? (
           <section className="space-y-3">
             <FFSectionHeader icon={<Calendar />} title="Weekly summary" />
-            <FFCard className="space-y-4 p-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <FFCard className="space-y-3 p-4">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block space-y-2">
                   <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
                     Attendance rate
@@ -432,7 +432,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
         ) : (
           <section className="space-y-3">
             <FFSectionHeader icon={<MessageSquare />} title="Message" />
-            <FFCard className="space-y-4 p-4">
+            <FFCard className="space-y-3 p-4">
               <textarea
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}

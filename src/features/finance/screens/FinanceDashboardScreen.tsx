@@ -109,7 +109,7 @@ const FinanceDashboardContent: React.FC = () => {
 
       {/* Health score strip — inside header */}
       <div className="rounded-ff bg-primary p-3">
-        <div className="bg-white/10 rounded-ff p-4 flex items-center gap-4">
+        <div className="bg-white/10 rounded-ff p-4 flex items-center gap-3">
           <HealthGauge status={healthScore.healthStatus} rate={healthScore.savingsRatePct} />
           <div className="flex-1 space-y-1">
             <div className="flex justify-between font-body text-xs">

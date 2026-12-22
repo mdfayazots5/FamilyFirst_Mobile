@@ -57,7 +57,7 @@ const SecureShareModal: React.FC<SecureShareModalProps> = ({ documentId, documen
           </button>
         </div>
 
-        <div className="p-4 space-y-4">
+        <div className="p-4 space-y-3">
           <p className="text-sm text-gray-600 truncate">
             <span className="font-medium text-[#1A2E4A]">{documentName}</span>
           </p>

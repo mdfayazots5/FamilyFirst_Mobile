@@ -269,7 +269,7 @@ const AddTaskScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
 
         {submitError ? (
           <FFCard variant="warm" className="p-4">
@@ -293,7 +293,7 @@ const AddTaskScreen: React.FC = () => {
           <form onSubmit={handleSave} className="space-y-4">
             <section className="space-y-3">
               <FFSectionHeader icon={<BookOpen />} title="Task details" />
-              <FFCard className="space-y-4 p-4">
+              <FFCard className="space-y-3 p-4">
                 <label className="block space-y-2">
                   <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
                     Task name
@@ -308,7 +308,7 @@ const AddTaskScreen: React.FC = () => {
                   />
                 </label>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block space-y-2">
                     <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
                       Time block
@@ -376,7 +376,7 @@ const AddTaskScreen: React.FC = () => {
 
             <section className="space-y-3">
               <FFSectionHeader icon={<Clock />} title="Effort and reward" />
-              <FFCard className="space-y-4 p-4">
+              <FFCard className="space-y-3 p-4">
                 <label className="block space-y-2">
                   <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
                     Duration
@@ -412,7 +412,7 @@ const AddTaskScreen: React.FC = () => {
                   />
                 </label>
 
-                <div className="flex items-center justify-between gap-4 rounded-ff-sm bg-[#FDF9F4] p-4">
+                <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-[#FDF9F4] p-4">
                   <div className="min-w-0">
                     <p className="font-display text-sm font-semibold text-primary">Photo proof</p>
                     <p className="mt-1 text-sm text-gray-500">
@@ -458,8 +458,8 @@ const AddTaskScreen: React.FC = () => {
 
             <section className="space-y-3">
               <FFSectionHeader icon={<Repeat />} title="Schedule" />
-              <FFCard className="space-y-4 p-4">
-                <div className="flex items-center justify-between gap-4 rounded-ff-sm bg-[#FDF9F4] p-4">
+              <FFCard className="space-y-3 p-4">
+                <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-[#FDF9F4] p-4">
                   <div className="min-w-0">
                     <p className="font-display text-sm font-semibold text-primary">Repeat each week</p>
                     <p className="mt-1 text-sm text-gray-500">

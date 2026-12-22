@@ -158,7 +158,7 @@ const FamilySetupWizard: React.FC = () => {
           </FFCard>
 
           {state.step === 1 ? (
-            <FFCard className="space-y-4 p-4">
+            <FFCard className="space-y-3 p-4">
               <FFSectionHeader icon={<Users />} title="Family details" />
               <div className="space-y-2">
                 <label htmlFor="familyName" className="block text-xs font-semibold text-gray-500">
@@ -193,7 +193,7 @@ const FamilySetupWizard: React.FC = () => {
           ) : null}
 
           {state.step === 2 ? (
-            <FFCard className="space-y-4 p-4">
+            <FFCard className="space-y-3 p-4">
               <FFSectionHeader icon={<Baby />} title="Children" />
               <p className="text-sm text-gray-500">
                 Add the children you want to bring into your family dashboard first.
@@ -253,7 +253,7 @@ const FamilySetupWizard: React.FC = () => {
           ) : null}
 
           {state.step === 3 ? (
-            <FFCard className="space-y-4 p-4">
+            <FFCard className="space-y-3 p-4">
               <FFSectionHeader icon={<Heart />} title="Elders" />
               <p className="text-sm text-gray-500">
                 Add an elder contact now if you want them included from the first day.
@@ -314,7 +314,7 @@ const FamilySetupWizard: React.FC = () => {
           ) : null}
 
           {state.step === 4 ? (
-            <FFCard className="space-y-4 p-4">
+            <FFCard className="space-y-3 p-4">
               <FFSectionHeader icon={<CheckCircle2 />} title="Family created" />
               <FFCard variant="warm" className="p-4 text-center">
                 <p className="font-display text-lg font-bold text-primary">{state.familyName.trim()}</p>

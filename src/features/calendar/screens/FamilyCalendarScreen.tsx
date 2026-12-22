@@ -261,7 +261,7 @@ const FamilyCalendarScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter flex w-full flex-col gap-4">
+      <main className="page-enter flex w-full flex-col gap-3">
         {/* FF-126: a compact view switch instead of a navy intro card. */}
         <div className="grid grid-cols-2 gap-1 rounded-ff bg-white p-1 shadow-card" role="group" aria-label="Calendar view">
           {(['month', 'list'] as const).map((mode) => (
@@ -397,7 +397,7 @@ const FamilyCalendarScreen: React.FC = () => {
                               onClick={() => navigate(`/calendar/event/${event.id}`)}
                               className="p-4 shadow-card"
                             >
-                              <div className="flex items-start justify-between gap-4">
+                              <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">
                                   <p className="text-sm font-display font-semibold text-primary">
                                     {event.title}
@@ -432,7 +432,7 @@ const FamilyCalendarScreen: React.FC = () => {
                     onClick={() => navigate(`/calendar/event/${event.id}`)}
                     className="space-y-3 p-4 shadow-card"
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-display font-semibold text-primary">{event.title}</p>
                         <p className="mt-1 text-sm text-gray-500">

@@ -22,13 +22,13 @@ const EmergencyButtonScreen: React.FC = () => {
       </div>
 
       {/* Location transparency badge */}
-      <div className="flex items-center gap-2 bg-white/10 rounded-ff px-5 py-3">
+      <div className="flex items-center gap-2 bg-white/10 rounded-ff px-4 py-3">
         <div className="w-2 h-2 bg-success rounded-full animate-pulse" />
         <p className="font-body text-sm text-white font-medium">Family can see my location</p>
       </div>
 
       {/* SOS area */}
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-col items-center gap-3">
         <p className="font-body text-white/60 text-xs text-center">
           In an emergency, hold the button below for 2 seconds.
           Your parents will be notified immediately.

@@ -146,7 +146,7 @@ const WeeklyDigestScreen: React.FC = () => {
         ) : (
           <div className="space-y-4">
             {weeklyDigest.children.map((child) => (
-              <FFCard key={child.childProfileId} className="space-y-4 p-4">
+              <FFCard key={child.childProfileId} className="space-y-3 p-4">
                 <p className="font-display text-base font-semibold text-primary">{child.childName}</p>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-ff-sm bg-success/5 p-3">

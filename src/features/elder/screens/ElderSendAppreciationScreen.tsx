@@ -134,10 +134,10 @@ const ElderSendAppreciationScreen: React.FC = () => {
         showBack
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         {state.status === 'loading' && !child ? (
           <FFCard className="p-4 shadow-card">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <FFShimmer width={64} height={64} borderRadius="9999px" />
               <div className="flex-1 space-y-3">
                 <FFShimmer width="45%" height={18} />
@@ -160,7 +160,7 @@ const ElderSendAppreciationScreen: React.FC = () => {
             ) : null}
 
             <FFCard className="p-4 shadow-card">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <FFAvatar name={child.name} size="xl" />
                 <div>
                   <h1 className="font-display text-lg font-bold text-primary">{child.name}</h1>

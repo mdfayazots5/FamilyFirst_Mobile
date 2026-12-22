@@ -104,7 +104,7 @@ const ModuleVisibilityScreen: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 pb-6">
+    <div className="space-y-3 pb-4">
       <div className="overflow-hidden rounded-ff">
         <FFPageHeader
           title="Module Access"

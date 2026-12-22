@@ -214,7 +214,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
           <FFErrorState message={zoneLoadError} onRetry={zoneResource.error ? zoneResource.reload : undefined} />
         )}
         {/* Zone details */}
-        <FFCard className="p-4 space-y-4">
+        <FFCard className="p-4 space-y-3">
           <p className="font-display font-semibold text-sm text-primary">Zone Details</p>
           <div>
             <label className={labelClass}>Zone Name</label>
@@ -287,7 +287,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
         </FFCard>
 
         {/* Location */}
-        <FFCard className="p-4 space-y-4">
+        <FFCard className="p-4 space-y-3">
           <div className="flex items-center justify-between">
             <p className="font-display font-semibold text-sm text-primary">Location</p>
             <button
@@ -339,7 +339,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
         </FFCard>
 
         {/* Alert settings */}
-        <FFCard className="p-4 space-y-4">
+        <FFCard className="p-4 space-y-3">
           <p className="font-display font-semibold text-sm text-primary">Alert Settings</p>
 
           {([

@@ -94,7 +94,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
   if (cardState.status === 'loading') {
     return (
       <div className="min-h-screen bg-bg-cream">
-        <div className="bg-alert px-5 pt-12 pb-5">
+        <div className="bg-alert px-4 pt-12 pb-5">
           <div className="h-6 w-48 bg-white/20 rounded-full" />
         </div>
         <div className="px-4 pt-4 space-y-4">
@@ -108,7 +108,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
 
   if (cardState.status === 'error') {
     return (
-      <div className="min-h-screen bg-bg-cream flex flex-col items-center justify-center px-8 gap-4">
+      <div className="min-h-screen bg-bg-cream flex flex-col items-center justify-center px-8 gap-3">
         <FFErrorState
           title="Emergency card unavailable"
           message={cardState.message}
@@ -130,7 +130,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
     <div className="min-h-screen bg-bg-cream">
       {fromCache && <EmergencyCacheBanner />}
       {/* Header — alert red intentional for emergency card */}
-      <div className="bg-alert px-5 pt-12 pb-5">
+      <div className="bg-alert px-4 pt-12 pb-5">
         <div className="flex items-center gap-3">
           {/* No back arrow (founder decision 2026-12-22, UX-05): Android back returns. */}
           <div className="flex-1">
@@ -144,7 +144,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
 
       <div className="px-4 pt-4 space-y-4">
         {/* Blood Group — prominent */}
-        <div className="bg-alert rounded-ff p-4 flex items-center gap-4">
+        <div className="bg-alert rounded-ff p-4 flex items-center gap-3">
           <div className="w-20 h-20 bg-white rounded-ff flex flex-col items-center justify-center">
             <Heart className="w-6 h-6 text-alert mb-1" fill="currentColor" />
             <span className="font-numbers font-bold text-xl text-alert">
@@ -236,7 +236,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
 
         {/* Share panel */}
         {showShareActions && showSharePanel && shareData && (
-          <FFCard className="p-4 space-y-4">
+          <FFCard className="p-4 space-y-3">
             <p className="font-display font-semibold text-sm text-primary">Share Options</p>
 
             <div className="flex justify-center">

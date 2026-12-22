@@ -96,8 +96,8 @@ export default function AppConfigScreen() {
           <section className="space-y-3" aria-label="Feature flags">
             <FFSectionHeader icon={<Settings />} title="Feature flags" />
             {maintenance && (
-              <FFCard className="space-y-4 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-4">
+              <FFCard className="space-y-3 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <ShieldAlert className="h-4 w-4 text-primary" aria-hidden="true" />

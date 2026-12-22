@@ -31,6 +31,7 @@ const refreshClient = axios.create(clientOptions);
  * sits in the adapter, below the interceptors, so token handling and error mapping are unchanged.
  */
 const READ_CACHE_TTL_MS = 30_000;
+const READ_ONLY_POST = /\/(GetMasters|GetDataByCode|GetDataBySearch)\b/i;
 const readCache = new Map<string, { at: number; response: Promise<import('axios').AxiosResponse> }>();
 const baseAdapter = axios.getAdapter(apiClient.defaults.adapter ?? axios.defaults.adapter);
 
@@ -42,7 +43,9 @@ apiClient.defaults.adapter = (config) => {
   const method = (config.method ?? 'get').toLowerCase();
   if (method !== 'get') {
     const write = baseAdapter(config);
-    write.then(() => readCache.clear(), () => undefined);
+    // Lookups are reads sent as POST (GetMasters, GetDataByCode, GetDataBySearch). Clearing on them wiped the cache
+    // on nearly every screen, so a revisit refetched everything (FF-158 retest: Weekly Digest 2.2 s on revisit).
+    if (!READ_ONLY_POST.test(config.url ?? '')) write.then(() => readCache.clear(), () => undefined);
     return write;
   }
   const headers = config.headers as { get?: (name: string) => unknown; Authorization?: unknown } | undefined;

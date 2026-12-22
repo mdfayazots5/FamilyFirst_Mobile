@@ -90,7 +90,7 @@ const EmergencyAccessRulesScreen: React.FC = () => {
     : isDirty ? 'Unsaved changes' : 'No unsaved changes';
 
   return (
-    <div className="space-y-4 pb-6">
+    <div className="space-y-3 pb-4">
       <div className="overflow-hidden rounded-ff">
         <FFPageHeader title="Emergency Access" showBack />
       </div>
@@ -103,7 +103,7 @@ const EmergencyAccessRulesScreen: React.FC = () => {
         <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
       ) : rules ? (
         <form className="space-y-4" onSubmit={handleSave}>
-          <fieldset disabled={isSaving} className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <fieldset disabled={isSaving} className="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <legend className="sr-only">Emergency access settings</legend>
             <div className="min-w-0 space-y-4">
               <section aria-labelledby="emergency-mode-heading" className="space-y-3 rounded-ff border border-primary/10 bg-white p-4 shadow-card">

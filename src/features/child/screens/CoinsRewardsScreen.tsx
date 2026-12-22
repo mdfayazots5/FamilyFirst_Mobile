@@ -136,7 +136,7 @@ const CoinsRewardsScreen: React.FC = () => {
         showBack
       />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         {/* FF-126: wallet numbers in one compact row; shop/history as a segmented switch. */}
         <FFStatRow>
           <FFStatTile icon={<Coins />} value={currentCoins} label="My coins" tone="accent" />
@@ -159,7 +159,7 @@ const CoinsRewardsScreen: React.FC = () => {
         </div>
 
         {state.status === 'loading' && !screenData ? (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 3 }).map((_, index) => (
               <FFCard key={index} className="shadow-card p-4">
                 <FFShimmer width={42} height={42} borderRadius="1rem" />
@@ -191,7 +191,7 @@ const CoinsRewardsScreen: React.FC = () => {
                     message="Family-approved reward ideas will show here when they are available."
                   />
                 ) : (
-                  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {screenData.rewards.map((reward) => {
                       const isPending = screenData.redemptions.some(
                         (item) => item.rewardId === reward.id && item.status === 'Pending',

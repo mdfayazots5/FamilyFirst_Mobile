@@ -78,7 +78,7 @@ const AnalyticsScreen = () => {
             )}
             <dl aria-label="Feature usage totals" className="divide-y divide-black/5">
               {featureUsage.map(({ name, count }) => (
-                <div key={name} className={`relative flex items-center justify-between gap-4 pt-3 ${maxCount > 0 ? 'pb-8' : 'pb-3'}`}>
+                <div key={name} className={`relative flex items-center justify-between gap-3 pt-3 ${maxCount > 0 ? 'pb-8' : 'pb-3'}`}>
                   <dt className="text-sm font-semibold text-primary">{name}</dt>
                   <dd className="text-right font-numbers text-base font-semibold tabular-nums text-primary">
                     {count.toLocaleString('en-IN')}

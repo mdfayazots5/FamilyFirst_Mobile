@@ -23,9 +23,9 @@ const ChildSettingsScreen: React.FC = () => {
     <div>
       <FFPageHeader title="Child settings" subtitle="Personal choices and safe controls" showBack />
 
-      <main className="flex w-full flex-col gap-4">
+      <main className="flex w-full flex-col gap-3">
         <FFCard className="shadow-card p-4">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
             <FFAvatar name={user?.name ?? 'Child'} size="xl" />
             <div>
               <h1 className="font-display text-lg font-bold text-primary">{user?.name ?? 'Child'}</h1>
@@ -58,7 +58,7 @@ const ChildSettingsScreen: React.FC = () => {
           <FFSectionHeader icon={<Bell />} title="Preferences" />
 
           <FFCard className="shadow-card p-4">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-3">
               <div className="flex items-start gap-3">
                 <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
                   <Volume2 size={18} />

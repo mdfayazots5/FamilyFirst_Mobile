@@ -66,7 +66,7 @@ const ReportArchiveScreen: React.FC = () => {
               onClick={() => handleOpen(entry.weekStartDate)}
               className="w-full"
             >
-              <FFCard className="flex items-center gap-4 p-4 text-left">
+              <FFCard className="flex items-center gap-3 p-4 text-left">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-numbers text-sm font-bold flex-shrink-0 ${
                   index === 0 ? 'bg-primary text-white' : 'bg-black/5 text-gray-400'
                 }`}>

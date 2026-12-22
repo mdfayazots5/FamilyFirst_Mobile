@@ -44,13 +44,33 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [error,        setError]        = useState<string | null>(null);
   const [errorKind,    setErrorKind]    = useState<ApiErrorKind | null>(null);
 
-  const withLoad = useCallback(async (fn: (familyId: string) => Promise<void>) => {
+  /**
+   * managerOnly: the data is visible only to the family's finance manager. FF-155: the app used to load it and show
+   * the private state on 403, so a normal visit by any other Parent produced denied reads. It now asks
+   * GET …/finance/access first and shows the private state without calling the data endpoint.
+   */
+  const withLoad = useCallback(async (fn: (familyId: string) => Promise<void>, managerOnly = false) => {
     const familyId = user?.familyId;
     if (!familyId) { setError('Family details are not available.'); setErrorKind('generic'); return; }
     setIsLoading(true);
     setError(null);
     setErrorKind(null);
-    try { await fn(familyId); }
+    try {
+      if (managerOnly) {
+        const access = await FinanceRepository.getAccess(familyId);
+        if (access && !access.isModuleEnabled) {
+          setErrorKind('forbidden');
+          setError('Family finance is turned off. Your family admin can turn it on in Finance settings.');
+          return;
+        }
+        if (access && !access.isFinanceManager) {
+          setErrorKind('forbidden');
+          setError('Family finances are visible only to the family member chosen as finance manager. Ask your family admin if you need access.');
+          return;
+        }
+      }
+      await fn(familyId);
+    }
     catch (caught: unknown) {
       const classified = classifyApiError(caught);
       setErrorKind(classified.kind);
@@ -64,22 +84,22 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const loadDashboard  = useCallback(() => withLoad(async (familyId) => {
     const data = await FinanceRepository.getDashboard(familyId);
     setDashboard(data);
-  }), [withLoad]);
+  }, true), [withLoad]);
 
   const loadBudgets    = useCallback(() => withLoad(async (familyId) => {
     const data = await FinanceRepository.getBudgets(familyId);
     setBudgets(data);
-  }), [withLoad]);
+  }, true), [withLoad]);
 
   const loadCategories = useCallback(() => withLoad(async (familyId) => {
     const data = await FinanceRepository.getCategoryBreakdown(familyId);
     setCategories(data);
-  }), [withLoad]);
+  }, true), [withLoad]);
 
   const loadCommitments = useCallback(() => withLoad(async (familyId) => {
     const data = await FinanceRepository.listCommitments(familyId);
     setCommitments(data);
-  }), [withLoad]);
+  }, true), [withLoad]);
 
   const loadSettings   = useCallback(() => withLoad(async (familyId) => {
     const data = await FinanceRepository.getSettings(familyId);

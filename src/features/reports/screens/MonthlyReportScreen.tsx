@@ -191,7 +191,7 @@ const ChildMonthlyView: React.FC<{ summary: ChildMonthlySummary }> = ({ summary 
       </div>
 
       {/* Coins */}
-      <FFCard className="p-4 flex items-center gap-4">
+      <FFCard className="p-4 flex items-center gap-3">
         <div>
           <p className="font-body text-xs text-gray-400">Earned</p>
           <p className="font-numbers text-xl font-bold text-accent">+{summary.coinsEarned}</p>

@@ -138,7 +138,7 @@ const OtpVerifyScreen: React.FC = () => {
             </div>
           </FFCard>
 
-          <FFCard className="space-y-4 p-4">
+          <FFCard className="space-y-3 p-4">
             <FFSectionHeader icon={<CheckCircle2 />} title="Enter your code" />
 
             <div className="grid grid-cols-6 gap-2 sm:gap-3">
@@ -192,7 +192,7 @@ const OtpVerifyScreen: React.FC = () => {
             ) : null}
           </FFCard>
 
-          <FFCard variant="warm" className="space-y-4 p-4">
+          <FFCard variant="warm" className="space-y-3 p-4">
             <FFSectionHeader icon={<RefreshCw />} title="Need another code" />
             <p className="text-sm text-gray-500">
               If the message has not arrived yet, you can request a fresh code.
