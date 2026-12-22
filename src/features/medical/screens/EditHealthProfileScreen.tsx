@@ -2,7 +2,7 @@ import React, { useEffect, useReducer, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, Trash2, CheckCircle } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
-import { FamilyRepository, type FamilyMember } from '../../family/repositories/FamilyRepository';
+import { FamilyRepository, familyMemberIdOf, type FamilyMember } from '../../family/repositories/FamilyRepository';
 import {
   ALLERGY_CATEGORY_OPTIONS,
   BLOOD_GROUP_OPTIONS,
@@ -65,9 +65,9 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
         ]);
         if (!active) return;
         const existingIds = new Set(profiles.map(profile => profile.memberId));
-        const eligible = familyMembers.filter(member => member.id && !existingIds.has(member.id));
+        const eligible = familyMembers.filter(member => familyMemberIdOf(member) && !existingIds.has(familyMemberIdOf(member)));
         setLoadState({ status: 'ready', members: eligible });
-        setSelectedId(previous => eligible.some(member => member.id === previous) ? previous : '');
+        setSelectedId(previous => eligible.some(member => familyMemberIdOf(member) === previous) ? previous : '');
         return;
       }
       if (!routeMemberId) throw new Error('Family member unavailable');
@@ -164,7 +164,7 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
             <span>Family member</span>
             <select className={inputClass} value={selectedId} disabled={isSaving} onChange={event => setSelectedId(event.target.value)}>
               <option value="">Select a family member</option>
-              {loadState.members.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}
+              {loadState.members.map(member => <option key={familyMemberIdOf(member)} value={familyMemberIdOf(member)}>{member.name}</option>)}
             </select>
           </label>
         )}

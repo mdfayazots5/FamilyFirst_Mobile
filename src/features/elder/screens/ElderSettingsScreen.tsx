@@ -32,30 +32,36 @@ const ElderSettingsScreen: React.FC = () => {
 
         <section className="space-y-4">
           <FFSectionHeader icon={<Type />} title="Text size" />
-          <div className="grid gap-3">
-            {fontSizes.map((size) => (
-              <FFCard
-                key={size.value}
-                hoverable
-                onClick={() => setFontSize(size.value)}
-                className={`p-4 shadow-card ${fontSize === size.value ? 'border-primary/30 bg-[#FDF9F4]' : ''}`}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="font-display text-lg font-semibold text-primary">{size.label}</p>
-                    <p className="mt-1 font-body text-sm text-slate-500">{size.description}</p>
-                  </div>
-                  <span
-                    className={`rounded-full px-3 py-1 font-body text-xs ${
-                      fontSize === size.value ? 'bg-success/10 text-success' : 'bg-primary/5 text-primary'
-                    }`}
-                  >
-                    {fontSize === size.value ? 'Selected' : 'Choose'}
+          {/* A radio group (not clickable cards) so the choice is announced and reachable (FF-131). */}
+          <div role="radiogroup" aria-label="Text size" className="grid gap-2">
+            {fontSizes.map((size) => {
+              const selected = fontSize === size.value;
+              return (
+                <button
+                  key={size.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setFontSize(size.value)}
+                  className={`flex min-h-14 items-center justify-between gap-3 rounded-ff border px-4 py-3 text-left transition-colors ${
+                    selected ? 'border-primary bg-[#FDF9F4]' : 'border-black/5 bg-white'
+                  }`}
+                >
+                  <span>
+                    <span className="block font-display text-base font-semibold text-primary">{size.label}</span>
+                    <span className="block font-body text-sm text-slate-500">{size.description}</span>
                   </span>
-                </div>
-              </FFCard>
-            ))}
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 ${selected ? 'border-primary' : 'border-slate-300'}`}
+                  >
+                    {selected ? <span className="size-3 rounded-full bg-primary" /> : null}
+                  </span>
+                </button>
+              );
+            })}
           </div>
+          <p className="font-body text-sm text-slate-600">The text on every Elder screen changes as soon as you choose.</p>
         </section>
 
         <section className="space-y-4">

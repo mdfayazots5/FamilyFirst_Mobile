@@ -55,6 +55,26 @@ export interface CommentTemplate {
   category: string;
 }
 
+/** API AttendanceRecordDto (camelCase JSON; Status is the AttendanceStatus enum number). */
+interface AttendanceRecordDto {
+  recordId: string;
+  childProfileId: string;
+  childName: string;
+  status: number | string;
+  teacherComment?: string | null;
+}
+
+const STATUS_TO_ENUM: Record<AttendanceStatus, number> = { Present: 1, Absent: 2, Late: 3, LeftEarly: 4 };
+const ENUM_TO_STATUS: Record<number, AttendanceStatus> = { 1: 'Present', 2: 'Absent', 3: 'Late', 4: 'LeftEarly' };
+
+const mapRecordStatus = (value: number | string): AttendanceStatus =>
+  typeof value === 'number'
+    ? ENUM_TO_STATUS[value] ?? 'Present'
+    : (Object.keys(STATUS_TO_ENUM) as AttendanceStatus[]).find((status) => status.toLowerCase() === value.toLowerCase()) ?? 'Present';
+
+/** Prefix for a roster row that has no saved record yet (records exist only after the first submit). */
+export const UNSAVED_RECORD_PREFIX = 'new-';
+
 export const AttendanceRepository = {
   /**
    * GET …/attendance/sessions?date=YYYY-MM-DD (DateOnly — the literal "today" returns 400).
@@ -82,11 +102,48 @@ export const AttendanceRepository = {
     }));
   },
 
+  /** Saved records of a session (empty until it is first submitted), mapped from AttendanceRecordDto. */
   getSessionRecords: async (familyId: string, sessionId: string): Promise<AttendanceRecord[]> => {
-    const response = await apiClient.get<ApiResponse<AttendanceRecord[]>>(
+    const response = await apiClient.get<ApiResponse<AttendanceRecordDto[]>>(
       resolvePath(MasterApiReference.Attendance.SessionRecords, { familyId, sessionId })
     );
-    return response.data.data ?? [];
+    return (response.data.data ?? []).map((record) => ({
+      id: record.recordId,
+      childProfileId: record.childProfileId,
+      childName: record.childName,
+      status: mapRecordStatus(record.status),
+      comment: record.teacherComment ?? undefined,
+    }));
+  },
+
+  /**
+   * The roster to mark: saved records when the session was submitted, otherwise one 'Present' row per child the
+   * teacher can see (ChildProfile lookup, family-scoped). FF-131: a new session opened with an empty roster because
+   * records are created only by the first submit. The API still rejects children not assigned to this teacher.
+   */
+  getSessionRoster: async (familyId: string, sessionId: string): Promise<{ records: AttendanceRecord[]; isSaved: boolean }> => {
+    const saved = await AttendanceRepository.getSessionRecords(familyId, sessionId);
+    if (saved.length > 0) {
+      return { records: saved, isSaved: true };
+    }
+    const children = await getMasters('ChildProfile');
+    return {
+      isSaved: false,
+      records: children.map((child) => ({
+        id: `${UNSAVED_RECORD_PREFIX}${child.id}`,
+        childProfileId: child.id,
+        childName: child.name,
+        status: 'Present' as AttendanceStatus,
+      })),
+    };
+  },
+
+  /** PUT …/records/{recordId} — edit one saved record (the API allows this within one hour of submit). */
+  editRecord: async (familyId: string, sessionId: string, record: AttendanceRecord): Promise<void> => {
+    await apiClient.put<ApiResponse<AttendanceRecordDto>>(
+      `${resolvePath(MasterApiReference.Attendance.SessionRecords, { familyId, sessionId })}/${record.id}`,
+      { Status: STATUS_TO_ENUM[record.status], TeacherComment: record.comment ?? null },
+    );
   },
 
   getAttendanceStatuses: async (): Promise<AttendanceStatusOption[]> => {
@@ -97,10 +154,17 @@ export const AttendanceRepository = {
     return getMasters('CustomAttendanceStatus');
   },
 
-  submitAttendance: async (familyId: string, sessionId: string, records: Partial<AttendanceRecord>[]): Promise<void> => {
+  /** POST …/submit — SubmitAttendanceRequest { Records: [{ ChildProfileId, Status (enum number), TeacherComment }] }. */
+  submitAttendance: async (familyId: string, sessionId: string, records: AttendanceRecord[]): Promise<void> => {
     await apiClient.post<ApiResponse<null>>(
       resolvePath(MasterApiReference.Attendance.SubmitSession, { familyId, sessionId }),
-      { records }
+      {
+        Records: records.map((record) => ({
+          ChildProfileId: record.childProfileId,
+          Status: STATUS_TO_ENUM[record.status],
+          TeacherComment: record.comment?.trim() || null,
+        })),
+      },
     );
   },
 

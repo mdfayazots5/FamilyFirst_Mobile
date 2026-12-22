@@ -134,8 +134,8 @@ const WeeklyDigestScreen: React.FC = () => {
           </div>
           <p className="mt-3 font-body text-sm text-white/80">
             {weeklyDigest.totalFeedbackCount === 1
-              ? '1 teacher note this week.'
-              : `${weeklyDigest.totalFeedbackCount} teacher notes this week.`}
+              ? '1 family note this week (teachers and elders).'
+              : `${weeklyDigest.totalFeedbackCount} family notes this week (teachers and elders).`}
           </p>
         </FFCard>
 
@@ -159,7 +159,7 @@ const WeeklyDigestScreen: React.FC = () => {
                   </div>
                   <div className="rounded-ff-sm bg-primary/5 p-3">
                     <p className="font-numbers text-xl font-bold text-primary">{child.feedbackCount}</p>
-                    <p className="font-body text-xs text-slate-600">Teacher notes</p>
+                    <p className="font-body text-xs text-slate-600">Notes</p>
                   </div>
                 </div>
 

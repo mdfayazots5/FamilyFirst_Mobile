@@ -44,10 +44,10 @@ const FamilyMapContent: React.FC = () => {
     for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-    if (mapView.memberPins.length === 0) return;
-
-    const lats = mapView.memberPins.filter(p => p.lastKnownLat != null).map(p => p.lastKnownLat!);
-    const lngs = mapView.memberPins.filter(p => p.lastKnownLng != null).map(p => p.lastKnownLng!);
+    // Bounds cover member pins and safe zones, so zones still draw when no member shares a location (FF-131).
+    const located = mapView.memberPins.filter(p => p.lastKnownLat != null && p.lastKnownLng != null);
+    const lats = [...located.map(p => p.lastKnownLat!), ...mapView.safeZones.map(z => z.centerLatitude)];
+    const lngs = [...located.map(p => p.lastKnownLng!), ...mapView.safeZones.map(z => z.centerLongitude)];
     if (lats.length === 0) return;
 
     const minLat = Math.min(...lats) - 0.005;
@@ -137,7 +137,24 @@ const FamilyMapContent: React.FC = () => {
         </div>
       </div>
 
-      <div className="space-y-3">
+      {mapView && mapView.safeZones.length > 0 ? (
+        <section className="mt-4 space-y-2" aria-label="Safe zones">
+          <FFSectionHeader title="Safe zones" />
+          <FFCard className="divide-y divide-black/5 p-0">
+            {mapView.safeZones.map(zone => (
+              <div key={zone.zoneId ?? zone.zoneName} className="flex items-center gap-3 px-4 py-3">
+                <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ backgroundColor: ZONE_COLORS[zone.zoneType] ?? ZONE_COLORS.Other }} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-body text-sm font-semibold text-primary">{zone.zoneName}</p>
+                  <p className="font-body text-xs text-gray-500">{formatZoneType(zone.zoneType)} · {zone.radiusMetres} m radius</p>
+                </div>
+              </div>
+            ))}
+          </FFCard>
+        </section>
+      ) : null}
+
+      <div className="mt-4 space-y-3">
         <FFSectionHeader title="Member Locations" />
 
         {mapView?.memberPins.length === 0 && (

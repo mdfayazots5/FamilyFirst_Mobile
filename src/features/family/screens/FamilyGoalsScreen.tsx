@@ -13,7 +13,7 @@ import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
-import { APP_LOCALE, toLocalIsoDate } from '../../../core/utils/format';
+import { APP_LOCALE, toLocalIsoDate, formatGoalAmount } from '../../../core/utils/format';
 
 type NewGoal = {
   title: string;
@@ -440,7 +440,7 @@ const FamilyGoalsScreen: React.FC = () => {
                       <div>
                         <div className="mb-1.5 flex items-baseline justify-between text-sm text-slate-600">
                           <span>
-                            <span className="font-numbers font-semibold text-primary">{goal.currentValue}</span> of {goal.targetValue} {goal.unit}
+                            <span className="font-numbers font-semibold text-primary">{formatGoalAmount(goal.currentValue, goal.unit)}</span> of {formatGoalAmount(goal.targetValue, goal.unit)}
                           </span>
                           <span className="font-numbers font-semibold text-primary">{progress}%</span>
                         </div>

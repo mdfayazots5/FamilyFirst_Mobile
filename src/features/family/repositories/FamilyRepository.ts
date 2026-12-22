@@ -144,6 +144,13 @@ const mapMemberDto = (member: FamilyMemberDto): FamilyMember => ({
   age: member.Age ?? member.age,
 });
 
+/**
+ * The FamilyMember GUID that member-scoped APIs expect (health profile, vault, safe zones).
+ * FamilyMember.id falls back to the user id when the API row has no MemberId, so never send .id to those APIs
+ * (FF-136: the health profile save sent the user id and got 404).
+ */
+export const familyMemberIdOf = (member: Pick<FamilyMember, 'id' | 'memberId'>): string => member.memberId ?? member.id;
+
 export const FamilyRepository = {
   createFamily: async (name: string, city: string): Promise<Family> => {
     const response = await apiClient.post<ApiResponse<Family>>(MasterApiReference.Families.Root, { familyName: name, city });

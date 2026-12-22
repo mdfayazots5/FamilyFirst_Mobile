@@ -3,7 +3,7 @@ import { Calendar, Clock, Plus, Sparkles, Trash2, Users } from 'lucide-react';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
-import { FamilyRepository } from '../../family/repositories/FamilyRepository';
+import { getMasters } from '../../../core/repositories/MasterDataRepository';
 import { TaskItem, TaskRepository, TimeBlock, isTaskOnWeekday } from '../repositories/TaskRepository';
 import { APP_LOCALE, toLocalIsoDate } from '../../../core/utils/format';
 import FFButton from '../../../shared/components/FFButton';
@@ -16,8 +16,10 @@ import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
 
 const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const weekdayTitles = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const visibleBlocks: Array<{ id: Exclude<TimeBlock, 'School'>; label: string; detail: string }> = [
+// School is a valid task time block (TaskRepository.TimeBlock); it was missing here, so School tasks never showed.
+const visibleBlocks: Array<{ id: TimeBlock; label: string; detail: string }> = [
   { id: 'Morning', label: 'Morning', detail: 'Start the day with simple wins' },
+  { id: 'School', label: 'School', detail: 'During or straight after school' },
   { id: 'Evening', label: 'Evening', detail: 'Homework, chores, and family routines' },
   { id: 'Night', label: 'Night', detail: 'Calm wrap-up before bed' },
 ];
@@ -53,6 +55,13 @@ const getTasksForBlock = (tasks: TaskItem[], blockId: TimeBlock, dayIndex: numbe
   return tasks.filter((task) => task.timeBlock === blockId && isTaskOnWeekday(task, apiDay));
 };
 
+/** The dates of the current week, Monday first, so the day picker shows real dates (FF-131 improvement 1). */
+const currentWeekDates = (): Date[] => {
+  const today = new Date();
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, index) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index));
+};
+
 const RoutineBuilderScreen: React.FC = () => {
   const { childId } = useParams<{ childId: string }>();
   const navigate = useNavigate();
@@ -66,6 +75,9 @@ const RoutineBuilderScreen: React.FC = () => {
   });
   const [selectedDay, setSelectedDay] = useState(new Date().getDay() === 0 ? 6 : new Date().getDay() - 1);
   const [showExamModeConfirm, setShowExamModeConfirm] = useState(false);
+  const weekDates = useMemo(currentWeekDates, []);
+  const todayIndex = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
+  const selectedDateLabel = weekDates[selectedDay].toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'short' });
   const [taskPendingDelete, setTaskPendingDelete] = useState<TaskItem | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -78,17 +90,19 @@ const RoutineBuilderScreen: React.FC = () => {
     dispatch({ type: 'LOAD_START' });
 
     try {
-      const [tasks, members] = await Promise.all([
+      // The route id is the ChildProfile id; the family member list has member/user ids, so the name never matched
+      // and the overview always said "Child". The ChildProfile lookup has the same id as the route.
+      const [tasks, childProfiles] = await Promise.all([
         TaskRepository.getRoutineTasks(user.familyId, childId),
-        FamilyRepository.getMembers(user.familyId),
+        getMasters('ChildProfile'),
       ]);
-      const child = members.find((member) => member.id === childId);
+      const child = childProfiles.find((item) => item.id === childId);
 
       dispatch({
         type: 'LOAD_SUCCESS',
         payload: {
           tasks,
-          childName: child?.name ?? 'Child',
+          childName: child?.name.replace(/\s*\(Child\)$/, '') || 'Child',
         },
       });
     } catch {
@@ -194,18 +208,29 @@ const RoutineBuilderScreen: React.FC = () => {
         </section>
 
         <section className="space-y-3">
-          <FFSectionHeader icon={<Calendar />} title="Day picker" />
-          <div className="grid grid-cols-4 gap-3 sm:grid-cols-7 sm:gap-4">
-            {weekdayLabels.map((label, index) => (
-              <FFButton
-                key={label}
-                type="button"
-                variant={selectedDay === index ? 'primary' : 'outline'}
-                onClick={() => setSelectedDay(index)}
-              >
-                {label}
-              </FFButton>
-            ))}
+          <FFSectionHeader icon={<Calendar />} title="This week" />
+          <div role="group" aria-label="Choose a day" className="grid grid-cols-7 gap-1.5">
+            {weekdayLabels.map((label, index) => {
+              const selected = selectedDay === index;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={selected}
+                  aria-label={weekDates[index].toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}
+                  onClick={() => setSelectedDay(index)}
+                  className={`flex min-h-14 flex-col items-center justify-center rounded-xl border font-body transition-colors ${
+                    selected ? 'border-primary bg-primary text-white' : 'border-primary/10 bg-white text-primary'
+                  }`}
+                >
+                  <span className="text-xs font-semibold">{label}</span>
+                  <span className="font-numbers text-base font-bold leading-tight">{weekDates[index].getDate()}</span>
+                  {index === todayIndex ? (
+                    <span aria-hidden="true" className={`mt-0.5 size-1.5 rounded-full ${selected ? 'bg-white' : 'bg-accent'}`} />
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
         </section>
 
@@ -233,7 +258,7 @@ const RoutineBuilderScreen: React.FC = () => {
 
         {routineState.tasks.length > 0 ? (
           <section className="space-y-4">
-            <FFSectionHeader icon={<Clock />} title={weekdayTitles[selectedDay]} />
+            <FFSectionHeader icon={<Clock />} title={selectedDay === todayIndex ? `Today · ${selectedDateLabel}` : selectedDateLabel} />
             <div className="grid gap-4 lg:grid-cols-3">
               {visibleBlocks.map((block) => {
                 const blockTasks = getTasksForBlock(routineState.tasks, block.id, selectedDay);

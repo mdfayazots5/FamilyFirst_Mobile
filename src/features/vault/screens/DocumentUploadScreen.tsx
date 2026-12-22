@@ -6,7 +6,7 @@ import {
   DocumentCategoryOption,
   VaultRepository,
 } from '../repositories/VaultRepository';
-import { FamilyRepository, FamilyMember } from '../../family/repositories/FamilyRepository';
+import { FamilyRepository, FamilyMember, familyMemberIdOf } from '../../family/repositories/FamilyRepository';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
@@ -156,10 +156,10 @@ const DocumentUploadScreen: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2">
                   {members.map(m => (
                     <button
-                      key={m.id}
-                      onClick={() => setSelectedMemberId(m.id)}
+                      key={familyMemberIdOf(m)}
+                      onClick={() => setSelectedMemberId(familyMemberIdOf(m))}
                       className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left transition-colors ${
-                        selectedMemberId === m.id
+                        selectedMemberId === familyMemberIdOf(m)
                           ? 'border-primary bg-primary text-white'
                           : 'border-black/5 bg-white text-primary'
                       }`}

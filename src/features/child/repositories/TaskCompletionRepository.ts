@@ -105,23 +105,17 @@ const normalizeTimeBlock = (value: string | undefined): string => {
   }
 };
 
+/** Prefix for a day's task that has no completion yet (the API only creates a completion when the child submits). */
+export const UNSTARTED_TASK_PREFIX = 'task-';
+
 const buildTaskDetailsMap = async (familyId: string, childId: string, date: string) => {
   const tasks = await TaskRepository.getTasks(familyId, childId, date);
-
-  return new Map(
-    tasks.map((task) => [
-      task.id,
-      {
-        timeBlock: task.timeBlock,
-        coinValue: task.coinValue,
-      },
-    ]),
-  );
+  return new Map(tasks.map((task) => [task.id, { timeBlock: task.timeBlock, coinValue: task.coinValue }]));
 };
 
 const mapTaskCompletionDto = (
   completion: TaskCompletionDto,
-  taskDetails: Map<string, { timeBlock: TimeBlock; coinValue: number }>,
+  taskDetails: Map<string, { timeBlock: TimeBlock | string; coinValue: number }>,
 ): TaskCompletion => {
   const taskId = completion.TaskId ?? completion.taskId ?? '';
   const taskMeta = taskDetails.get(taskId);
@@ -142,16 +136,37 @@ const mapTaskCompletionDto = (
 };
 
 export const TaskCompletionRepository = {
+  /**
+   * The child's day: every task scheduled for the date, with its completion when one exists.
+   * FF-133: the API creates a completion only when the child submits, so listing completions alone left My Day
+   * empty while the Parent routine had tasks. A task without a completion is returned as 'pending' with the id
+   * `task-<taskId>`; submitting it (POST /tasks/{taskId}/completions) creates the completion.
+   */
   getCompletions: async (familyId: string, childId: string, date: string): Promise<TaskCompletion[]> => {
-    const [response, taskDetails] = await Promise.all([
+    const [response, tasks] = await Promise.all([
       apiClient.get<ApiResponse<TaskCompletionDto[]>>(
         resolvePath(MasterApiReference.Tasks.FamilyTaskCompletions, { familyId }),
         { params: { childId, date } },
       ),
-      buildTaskDetailsMap(familyId, childId, date),
+      TaskRepository.getTasks(familyId, childId, date),
     ]);
 
-    return (response.data.data ?? []).map((completion) => mapTaskCompletionDto(completion, taskDetails));
+    const taskDetails = new Map(tasks.map((task) => [task.id, { timeBlock: task.timeBlock, coinValue: task.coinValue }]));
+    const completions = (response.data.data ?? []).map((completion) => mapTaskCompletionDto(completion, taskDetails));
+    const started = new Set(completions.map((completion) => completion.taskId));
+    const unstarted: TaskCompletion[] = tasks
+      .filter((task) => !started.has(task.id))
+      .map((task) => ({
+        id: `${UNSTARTED_TASK_PREFIX}${task.id}`,
+        taskId: task.id,
+        taskName: task.name,
+        childProfileId: childId,
+        status: 'pending',
+        timeBlock: normalizeTimeBlock(task.timeBlock),
+        coinValue: task.coinValue,
+      }));
+
+    return [...completions, ...unstarted];
   },
 
   getUploadUrl: async (familyId: string, taskId: string): Promise<{ presignedUrl: string; s3Key: string }> => {

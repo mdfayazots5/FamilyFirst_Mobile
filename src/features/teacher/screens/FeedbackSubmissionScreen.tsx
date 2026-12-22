@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useReducer, useState } from 'react';
 import { AlertCircle, Award, BookOpen, Calendar, CheckCircle2, List, MessageSquare, Send, Star, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth, UserRole } from '../../../core/auth/AuthContext';
-import { FamilyRepository } from '../../family/repositories/FamilyRepository';
+import { isAxiosError } from 'axios';
+import { useAuth } from '../../../core/auth/AuthContext';
+import { getMasters } from '../../../core/repositories/MasterDataRepository';
+import type { ApiResponse } from '../../../core/network/apiTypes';
 import {
   FeedbackRatingOption,
   FeedbackRepository,
@@ -101,6 +103,9 @@ const mapRatingToSeverity = (code: string): Severity => {
   }
 };
 
+/** SubmitFeedbackRequestValidator: Message 5–2000 characters. */
+const MIN_MESSAGE_LENGTH = 5;
+
 const FeedbackSubmissionScreen: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -134,17 +139,17 @@ const FeedbackSubmissionScreen: React.FC = () => {
       dispatch({ type: 'LOAD_START' });
 
       try {
-        const [members, ratings] = await Promise.all([
-          FamilyRepository.getMembers(user.familyId),
+        // FF-135: feedback is saved against the child's ChildProfile id. The family member list carries member/user
+        // ids, which the API rejected (400), so the children come from the ChildProfile lookup (family-scoped).
+        const [childProfiles, ratings] = await Promise.all([
+          getMasters('ChildProfile'),
           FeedbackRepository.getFeedbackRatings(),
         ]);
 
         dispatch({
           type: 'LOAD_SUCCESS',
           payload: {
-            children: members
-              .filter((member) => member.role === UserRole.CHILD)
-              .map((member) => ({ id: member.id, name: member.name })),
+            children: childProfiles.map((child) => ({ id: child.id, name: child.name })),
             severityOptions: ratings,
           },
         });
@@ -184,8 +189,11 @@ const FeedbackSubmissionScreen: React.FC = () => {
       });
 
       navigate('/teacher/feedback/history');
-    } catch {
-      setSubmitError('Feedback could not be sent. Review the details and try again.');
+    } catch (caught) {
+      // Show the API's own reason (for example a message shorter than 5 characters) instead of a generic error.
+      const response = isAxiosError<ApiResponse<unknown>>(caught) ? caught.response?.data : undefined;
+      const reason = response?.errors?.map((item) => item.message).filter(Boolean).join(' ') || response?.message;
+      setSubmitError(reason ? `Feedback could not be sent: ${reason}` : 'Feedback could not be sent. Review the details and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -200,7 +208,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
   const submitDisabled =
     !selectedType ||
     !selectedChildId ||
-    (selectedType === 'WeeklySummary' ? !weeklySummaryReady : !message.trim());
+    (selectedType === 'WeeklySummary' ? !weeklySummaryReady : message.trim().length < MIN_MESSAGE_LENGTH);
 
   return (
     <div>
@@ -428,11 +436,15 @@ const FeedbackSubmissionScreen: React.FC = () => {
               <textarea
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
-                className="min-h-[160px] w-full rounded-ff border border-black/5 bg-white px-4 py-3 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                aria-label="Message"
+                maxLength={2000}
+                className="min-h-[140px] w-full rounded-ff border border-black/5 bg-white px-4 py-3 text-sm text-primary outline-none transition-colors focus:border-primary/20"
                 placeholder="Write a short, clear message for the family."
               />
-              <p className="text-sm text-gray-500">
-                Keep the note practical and easy to act on in under a minute.
+              <p className="text-xs text-gray-500">
+                {message.trim().length > 0 && message.trim().length < MIN_MESSAGE_LENGTH
+                  ? `Write at least ${MIN_MESSAGE_LENGTH} characters.`
+                  : 'Keep the note practical and easy to act on in under a minute.'}
               </p>
             </FFCard>
           </section>

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import { classifyApiError } from '../../../core/network/apiError';
-import { FamilyRepository, type FamilyMember } from '../../family/repositories/FamilyRepository';
+import { FamilyRepository, type FamilyMember, familyMemberIdOf } from '../../family/repositories/FamilyRepository';
 import { SafetyLookupOption, SafetyRepository, SafeZone } from '../repositories/SafetyRepository';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
@@ -46,7 +46,7 @@ const DEFAULT_FORM: FormState = {
 };
 
 /** The id the safety API resolves (MasterDataCodes.FamilyMember). */
-const memberKey = (member: FamilyMember) => member.memberId ?? member.id;
+const memberKey = (member: FamilyMember) => familyMemberIdOf(member);
 
 const inputClass = "w-full border border-black/5 rounded-xl px-3 py-2.5 font-body text-sm focus:outline-none focus:ring-1 focus:ring-primary/20";
 

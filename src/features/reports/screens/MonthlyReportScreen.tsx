@@ -45,7 +45,7 @@ const MonthlyFamilyView: React.FC<{
         </p>
         <p className="font-display font-semibold text-base leading-snug">{narrativeHeadline}</p>
         <p className="font-body text-xs text-white/50 mt-2">
-          {totalFeedbackCount} teacher feedback{totalFeedbackCount !== 1 ? 's' : ''} this month
+          {totalFeedbackCount} family note{totalFeedbackCount !== 1 ? 's' : ''} this month
         </p>
       </FFCard>
 
@@ -85,7 +85,7 @@ const MonthlyFamilyView: React.FC<{
               <div className="flex gap-3 mt-3 font-body text-xs text-gray-500">
                 <span>💰 {child.coinsEarned} earned</span>
                 <span>🎁 {child.coinsSpent} spent</span>
-                <span>📝 {child.feedbackCount} feedback</span>
+                <span>📝 {child.feedbackCount} note{child.feedbackCount !== 1 ? 's' : ''}</span>
               </div>
             </FFCard>
           </button>

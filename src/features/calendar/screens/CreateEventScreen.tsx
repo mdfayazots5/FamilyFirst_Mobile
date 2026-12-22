@@ -1,4 +1,6 @@
 import React, { useEffect, useReducer, useState } from 'react';
+import { isAxiosError } from 'axios';
+import type { ApiResponse } from '../../../core/network/apiTypes';
 import {
   Bell,
   Calendar as CalendarIcon,
@@ -198,15 +200,23 @@ const CreateEventScreen: React.FC = () => {
     };
 
     try {
-      if (isEditing && eventId) {
-        await CalendarRepository.updateEvent(user.familyId, eventId, normalizedPayload);
-      } else {
-        await CalendarRepository.createEvent(user.familyId, normalizedPayload);
-      }
+      const saved = isEditing && eventId
+        ? await CalendarRepository.updateEvent(user.familyId, eventId, normalizedPayload)
+        : await CalendarRepository.createEvent(user.familyId, normalizedPayload);
 
-      navigate('/calendar');
-    } catch {
-      setSubmitError('The event could not be saved. Please review the schedule and try again.');
+      // Land on the saved event so its date, time and reminders can be checked at once, even when it falls in a
+      // later month than the calendar shows (FF-131 improvement 6). Replace keeps Back from reopening the form.
+      if (isEditing) {
+        navigate(-1); // back to the event detail, which reloads with the change
+      } else {
+        navigate(saved?.id ? `/calendar/event/${saved.id}` : '/calendar', { replace: true });
+      }
+    } catch (caught) {
+      const response = isAxiosError<ApiResponse<unknown>>(caught) ? caught.response?.data : undefined;
+      const reason = response?.errors?.map((item) => item.message).filter(Boolean).join(' ') || response?.message;
+      setSubmitError(reason
+        ? `The event could not be saved: ${reason}`
+        : 'The event could not be saved. Please review the schedule and try again.');
     } finally {
       setIsSubmitting(false);
     }

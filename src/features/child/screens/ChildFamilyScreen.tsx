@@ -19,7 +19,7 @@ import { FamilyGoal, FamilyGoalRepository } from '../../family/repositories/Fami
 import { Appreciation, ElderRepository, GrandchildStatus } from '../../elder/repositories/ElderRepository';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
-import { APP_LOCALE, formatEventTypeLabel } from '../../../core/utils/format';
+import { APP_LOCALE, formatEventTypeLabel, formatGoalAmount } from '../../../core/utils/format';
 
 interface ChildFamilyData {
   goals: FamilyGoal[];
@@ -178,7 +178,7 @@ const ChildFamilyScreen: React.FC = () => {
                         </div>
                         <div className="mt-4 flex items-center justify-between font-body text-sm text-slate-500">
                           <span>
-                            {goal.currentValue} / {goal.targetValue} {goal.unit}
+                            {formatGoalAmount(goal.currentValue, goal.unit)} of {formatGoalAmount(goal.targetValue, goal.unit)}
                           </span>
                           <span>{progress}%</span>
                         </div>

@@ -48,3 +48,16 @@ export const formatEventTypeLabel = (value: string | null | undefined): string =
     .trim()
     .replace('Doctor Appointment', 'Doctor visit')
     .replace('Family Travel', 'Family plan');
+
+const RUPEE_UNITS = new Set(['₹', 'rs', 'rs.', 'inr', 'rupee', 'rupees']);
+
+/**
+ * A goal amount in its unit, Indian digit grouping: ₹2,000 for rupees, "20 books" for anything else.
+ * FF-131: progress read "450 / 2000 ₹" with the currency after the number.
+ */
+export const formatGoalAmount = (value: number, unit: string | null | undefined): string => {
+  const amount = Number.isFinite(value) ? value.toLocaleString('en-IN') : String(value);
+  const trimmed = (unit ?? '').trim();
+  if (RUPEE_UNITS.has(trimmed.toLowerCase())) return `₹${amount}`;
+  return trimmed ? `${amount} ${trimmed}` : amount;
+};

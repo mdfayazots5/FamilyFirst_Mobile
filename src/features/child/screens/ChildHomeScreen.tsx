@@ -56,6 +56,15 @@ function reducer(state: ChildHomeState, action: ChildHomeAction): ChildHomeState
   }
 }
 
+/** Child-friendly status words instead of the raw status codes. */
+const STATUS_LABEL: Record<TaskCompletion['status'], string> = {
+  pending: 'To do',
+  submitted: 'Waiting review',
+  approved: 'Done',
+  flagged: 'Try again',
+  missed: 'Missed',
+};
+
 const ChildHomeScreen: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -103,7 +112,7 @@ const ChildHomeScreen: React.FC = () => {
   const submitted = completions.filter((item) => item.status === 'submitted').length;
   const progress = completions.length > 0 ? Math.round((approved / completions.length) * 100) : 0;
 
-  const grouped = ['Morning', 'Evening', 'Night'].map((block) => ({
+  const grouped = ['Morning', 'School', 'Evening', 'Night'].map((block) => ({
     block,
     items: completions.filter((item) => item.timeBlock === block),
   }));
@@ -162,7 +171,7 @@ const ChildHomeScreen: React.FC = () => {
                   {grouped.map(({ block, items }) =>
                     items.length > 0 ? (
                       <div key={block} className="space-y-3">
-                        <p className="font-display text-lg font-semibold text-primary">{block}</p>
+                        <p className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500">{block}</p>
                         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                           {items.map((item) => (
                             <FFCard
@@ -173,13 +182,13 @@ const ChildHomeScreen: React.FC = () => {
                             >
                               <div className="flex items-start justify-between gap-3">
                                 <div>
-                                  <p className="font-display text-lg font-semibold text-primary">{item.taskName}</p>
+                                  <p className="font-display text-base font-semibold text-primary">{item.taskName}</p>
                                   <p className="mt-1 font-body text-sm text-slate-500">
                                     {item.timeBlock} • {item.coinValue} coins
                                   </p>
                                 </div>
                                 <span
-                                  className={`rounded-full px-3 py-1 font-body text-xs ${
+                                  className={`shrink-0 rounded-full px-3 py-1 font-body text-xs font-semibold ${
                                     item.status === 'approved'
                                       ? 'bg-success/10 text-success'
                                       : item.status === 'submitted'
@@ -189,7 +198,7 @@ const ChildHomeScreen: React.FC = () => {
                                           : 'bg-primary/5 text-primary'
                                   }`}
                                 >
-                                  {item.status}
+                                  {STATUS_LABEL[item.status]}
                                 </span>
                               </div>
                             </FFCard>

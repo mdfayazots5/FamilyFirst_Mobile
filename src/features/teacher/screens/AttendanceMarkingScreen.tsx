@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { AlertCircle, BookOpen, CheckCircle2, Clock, MessageSquare, Send, Users, WifiOff } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { isAxiosError } from 'axios';
 import { useAuth } from '../../../core/auth/AuthContext';
+import type { ApiResponse } from '../../../core/network/apiTypes';
 import {
   AttendanceRecord,
   AttendanceRepository,
@@ -115,6 +117,8 @@ const AttendanceMarkingScreen: React.FC = () => {
   });
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  /** True when the session was already submitted: saving then edits records instead of submitting again. */
+  const [isSaved, setIsSaved] = useState(false);
   const [commentRecordId, setCommentRecordId] = useState<string | null>(null);
   const [commentDraft, setCommentDraft] = useState('');
   const [submitMessage, setSubmitMessage] = useState<string | null>(null);
@@ -141,8 +145,8 @@ const AttendanceMarkingScreen: React.FC = () => {
     dispatch({ type: 'LOAD_START' });
 
     try {
-      const [records, templates, masterStatuses, customStatuses] = await Promise.all([
-        AttendanceRepository.getSessionRecords(user.familyId, sessionId),
+      const [roster, templates, masterStatuses, customStatuses] = await Promise.all([
+        AttendanceRepository.getSessionRoster(user.familyId, sessionId),
         AttendanceRepository.getCommentTemplates(user.familyId),
         AttendanceRepository.getAttendanceStatuses(),
         AttendanceRepository.getCustomAttendanceStatuses(),
@@ -152,10 +156,11 @@ const AttendanceMarkingScreen: React.FC = () => {
         .map((item) => item.code as AttendanceStatus)
         .filter((status): status is AttendanceStatus => FALLBACK_STATUSES.includes(status));
 
+      setIsSaved(roster.isSaved);
       dispatch({
         type: 'LOAD_SUCCESS',
         payload: {
-          records,
+          records: roster.records,
           templates,
           statusOptions,
           customStatuses,
@@ -221,12 +226,23 @@ const AttendanceMarkingScreen: React.FC = () => {
         localStorage.setItem(`offline_attendance_${sessionId}`, JSON.stringify(loadState.records));
         setSubmitMessage('Attendance was saved on this device and will need to be submitted when you are online.');
       } else {
-        await AttendanceRepository.submitAttendance(user.familyId, sessionId, loadState.records);
+        if (isSaved) {
+          // Already submitted: a second submit is refused (409), so save each record as an edit (1-hour window).
+          for (const record of loadState.records) {
+            await AttendanceRepository.editRecord(user.familyId, sessionId, record);
+          }
+        } else {
+          await AttendanceRepository.submitAttendance(user.familyId, sessionId, loadState.records);
+        }
         navigate('/teacher');
         return;
       }
-    } catch {
-      setSubmitError('Attendance could not be submitted. Please review the records and try again.');
+    } catch (caught) {
+      const response = isAxiosError<ApiResponse<unknown>>(caught) ? caught.response?.data : undefined;
+      const reason = response?.errors?.map((item) => item.message).filter(Boolean).join(' ') || response?.message;
+      setSubmitError(reason
+        ? `Attendance could not be saved: ${reason}`
+        : 'Attendance could not be submitted. Please review the records and try again.');
     } finally {
       setIsSubmitting(false);
       setShowConfirmSheet(false);
