@@ -8,6 +8,7 @@ import { LocalNotificationProvider } from './core/notifications/LocalNotificatio
 import { FCMService } from './core/notifications/FCMService';
 import AppRouter from './core/router/AppRouter';
 import { apiForbiddenEvent } from './core/network/apiClient';
+import { warmUpMasters } from './core/repositories/MasterDataRepository';
 import FFErrorBoundary from './shared/components/FFErrorBoundary';
 
 function AppContent() {
@@ -27,6 +28,11 @@ function AppContent() {
       window.removeEventListener(apiForbiddenEvent, showPermissionError);
     };
   }, []);
+
+  // FF-172: fetch the common dropdown lists in the background so forms open with them ready.
+  useEffect(() => {
+    if (isAuthReady && user?.id) warmUpMasters();
+  }, [isAuthReady, user?.id]);
 
   useEffect(() => {
     if (isAuthReady) {

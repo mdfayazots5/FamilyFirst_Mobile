@@ -6,6 +6,7 @@ import { logger } from '../services/logger';
 export { UserRole, normalizeRole } from './UserRole';
 import { UserRole, normalizeRole } from './UserRole';
 import { clearMasterCache } from '../repositories/MasterDataRepository';
+import { clearResourceCache } from '../cache/resourceCache';
 
 interface User {
   id: string;
@@ -76,7 +77,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // apiClient raises this when the server rejects the refresh token. Storage is already cleared there;
     // dropping auth state lets ProtectedRoute route to /login without a full page reload.
-    const expireSession = () => setState({ user: null, isAuthenticated: false, isAuthReady: true });
+    const expireSession = () => {
+      clearMasterCache();
+      clearResourceCache();
+      setState({ user: null, isAuthenticated: false, isAuthReady: true });
+    };
     window.addEventListener(apiSessionExpiredEvent, expireSession);
 
     return () => {
@@ -87,6 +92,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const handleAuthResponse = (response: AuthResponse) => {
     clearMasterCache();
+    clearResourceCache();
     // Normalize on the way in: an API role string the app does not map would otherwise leave an
     // authenticated user that RoleRedirect sends to /login.
     const user = { ...response.user, role: normalizeRole(response.user.role) };
@@ -106,6 +112,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const accessToken = SecureStorageService.getAccessToken();
     SecureStorageService.clearAll();
     clearMasterCache();
+    clearResourceCache();
     setState({
       user: null,
       isAuthenticated: false,
