@@ -14,7 +14,7 @@ interface Props {
 }
 
 const fieldClass =
-  'mt-1 min-h-12 w-full rounded-xl border border-primary/20 bg-white px-3 text-center font-numbers text-lg tracking-[0.5em] text-primary';
+  'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 text-center font-numbers text-lg tracking-[0.5em] text-primary';
 
 const toPinDigits = (value: string) => value.replace(/\D/g, '').slice(0, 4);
 
@@ -63,13 +63,13 @@ export default function MemberPinEditor({ familyId, member, memberId, onCancel, 
   };
 
   return (
-    <form onSubmit={(event) => void save(event)} className="mt-4 space-y-3 border-t border-primary/10 pt-4" noValidate>
+    <form onSubmit={(event) => void save(event)} className="mt-3 space-y-3 border-t border-primary/10 pt-3" noValidate>
       <p className="text-sm text-slate-600">
         Set a 4-digit PIN for <span className="font-semibold text-primary">{memberName}</span>. They use it on
         &ldquo;Switch to child / elder&rdquo;. Saving also unlocks the account if it was locked.
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-xs font-semibold text-gray-500">
+      <div className="grid grid-cols-2 gap-3">
+        <label className="block font-body text-[13px] font-semibold text-primary">
           New PIN
           <input
             type="password"
@@ -82,7 +82,7 @@ export default function MemberPinEditor({ familyId, member, memberId, onCancel, 
             aria-label={`New PIN for ${memberName}`}
           />
         </label>
-        <label className="block text-xs font-semibold text-gray-500">
+        <label className="block font-body text-[13px] font-semibold text-primary">
           Confirm PIN
           <input
             type="password"

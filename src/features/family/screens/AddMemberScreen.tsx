@@ -1,12 +1,12 @@
 import React, { useEffect, useReducer, useState } from 'react';
-import { CheckCircle2, UserPlus, Users } from 'lucide-react';
+import { CheckCircle2, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
+import { FFFieldGrid, FFFormCard, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import {
   type FamilyInviteRoleOption,
@@ -169,11 +169,10 @@ const AddMemberScreen: React.FC = () => {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="space-y-4"
+          className="space-y-3"
         >
 
-          <FFCard className="space-y-3 p-4">
-            <FFSectionHeader icon={<UserPlus />} title="Member details" />
+          <FFFormCard>
 
             {state.isOptionsLoading ? (
               <div className="space-y-3">
@@ -188,10 +187,10 @@ const AddMemberScreen: React.FC = () => {
             ) : null}
 
             {!state.isOptionsLoading && state.roleOptions.length > 0 ? (
-              <form className="space-y-4" onSubmit={handleSubmit}>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label htmlFor="memberName" className="block text-xs font-semibold text-gray-500">
+              <form className="space-y-3" onSubmit={handleSubmit}>
+                <div className="space-y-3">
+                  <div>
+                    <label htmlFor="memberName" className={labelClass}>
                       Full name
                     </label>
                     <input
@@ -200,15 +199,15 @@ const AddMemberScreen: React.FC = () => {
                       value={state.name}
                       onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'name', value: event.target.value })}
                       placeholder="Example: Priya Sharma"
-                      className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-primary outline-none transition focus:border-accent"
+                      className={stackedFieldClass}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label htmlFor="memberPhone" className="block text-xs font-semibold text-gray-500">
+                  <div>
+                    <label htmlFor="memberPhone" className={labelClass}>
                       Phone number
                     </label>
-                    <div className="flex min-h-12 w-full items-center rounded-xl border border-black/10 bg-white transition focus-within:border-accent">
-                      <span className="border-r border-black/10 px-4 py-3 text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
+                    <div className="ff-field-wrap mt-1 flex w-full items-center rounded-xl border border-primary/20 bg-white transition focus-within:border-accent">
+                      <span className="border-r border-black/10 px-3 text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
                       <input
                         id="memberPhone"
                         type="tel"
@@ -220,25 +219,25 @@ const AddMemberScreen: React.FC = () => {
                         value={state.phone}
                         onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'phone', value: toIndianMobileDigits(event.target.value) })}
                         placeholder="98765 43210"
-                        className="min-h-12 w-full rounded-r-xl bg-transparent px-4 py-3 text-sm text-primary outline-none"
+                        className="ff-field-free h-11 w-full rounded-r-xl bg-transparent px-3 text-sm text-primary outline-none"
                       />
                     </div>
-                    <p id="memberPhoneHint" className="text-xs text-gray-500">
+                    <p id="memberPhoneHint" className="mt-0.5 text-xs text-gray-500">
                       10-digit Indian mobile number.
                     </p>
                   </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label htmlFor="memberRole" className="block text-xs font-semibold text-gray-500">
+                <FFFieldGrid>
+                  <div>
+                    <label htmlFor="memberRole" className={labelClass}>
                       Role
                     </label>
                     <select
                       id="memberRole"
                       value={state.roleId}
                       onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'roleId', value: event.target.value })}
-                      className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-primary outline-none transition focus:border-accent"
+                      className={stackedFieldClass}
                     >
                       {state.roleOptions.map((option) => (
                         <option key={option.id} value={option.id}>
@@ -247,15 +246,15 @@ const AddMemberScreen: React.FC = () => {
                       ))}
                     </select>
                   </div>
-                  <div className="space-y-2">
-                    <label htmlFor="linkType" className="block text-xs font-semibold text-gray-500">
+                  <div>
+                    <label htmlFor="linkType" className={labelClass}>
                       Relationship
                     </label>
                     <select
                       id="linkType"
                       value={state.linkType}
                       onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'linkType', value: event.target.value })}
-                      className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-primary outline-none transition focus:border-accent"
+                      className={stackedFieldClass}
                     >
                       {linkTypes.map((linkType) => (
                         <option key={linkType.code} value={linkType.code}>
@@ -264,7 +263,7 @@ const AddMemberScreen: React.FC = () => {
                       ))}
                     </select>
                   </div>
-                </div>
+                </FFFieldGrid>
 
                 {state.error ? (
                   <FFErrorState title="Member could not be added" message={state.error} onRetry={() => dispatch({ type: 'SET_ERROR', error: null })} />
@@ -275,7 +274,7 @@ const AddMemberScreen: React.FC = () => {
                 </FFButton>
               </form>
             ) : null}
-          </FFCard>
+          </FFFormCard>
         </motion.div>
       </main>
     </div>

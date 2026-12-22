@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Upload, Camera, File, CheckCircle, AlertCircle, ChevronDown, User } from 'lucide-react';
+import { Upload, Camera, File, CheckCircle, AlertCircle, User } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import {
   DocumentCategoryOption,
@@ -8,8 +8,8 @@ import {
 } from '../repositories/VaultRepository';
 import { FamilyRepository, FamilyMember, familyMemberIdOf } from '../../family/repositories/FamilyRepository';
 import FFButton from '../../../shared/components/FFButton';
-import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import { FFFieldGrid, FFFormCard, FFFormSection, FFSwitchField, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 
 type Step = 'pick' | 'details' | 'uploading' | 'success' | 'error';
@@ -90,8 +90,7 @@ const DocumentUploadScreen: React.FC = () => {
     }
   };
 
-  const inputClass = "w-full h-12 px-4 bg-white border border-black/5 rounded-xl font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20";
-  const labelClass = "font-body font-semibold text-xs text-gray-500 uppercase tracking-wider block mb-1.5";
+  const fLabel = labelClass;
 
   return (
     <div>
@@ -130,100 +129,85 @@ const DocumentUploadScreen: React.FC = () => {
 
         {/* Step: details */}
         {step === 'details' && (
-          <div className="space-y-4">
-            {previewUrl && (
-              <img src={previewUrl} alt="Preview" className="w-full h-40 object-cover rounded-ff" />
-            )}
-
-            <div>
-              <label className={labelClass}>Document Name *</label>
-              <input
-                value={documentName}
-                onChange={e => setDocumentName(e.target.value)}
-                className={inputClass}
-                placeholder="e.g. Arjun Passport"
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>For which member? *</label>
-              {members.length === 0 ? (
-                <div className="flex items-center gap-2 h-12 px-4 bg-white border border-black/5 rounded-xl">
-                  <User className="w-4 h-4 text-gray-400" />
-                  <span className="font-body text-sm text-gray-400">Loading members…</span>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  {members.map(m => (
-                    <button
-                      key={familyMemberIdOf(m)}
-                      onClick={() => setSelectedMemberId(familyMemberIdOf(m))}
-                      className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left transition-colors ${
-                        selectedMemberId === familyMemberIdOf(m)
-                          ? 'border-primary bg-primary text-white'
-                          : 'border-black/5 bg-white text-primary'
-                      }`}
-                    >
-                      <User className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span className="font-body text-xs font-semibold truncate">{m.name}</span>
-                    </button>
-                  ))}
-                </div>
+          <div className="space-y-3">
+            <FFFormCard>
+              {previewUrl && (
+                <img src={previewUrl} alt="Preview" className="h-24 w-full rounded-xl object-cover" />
               )}
-            </div>
 
-            <div>
-              <label className={labelClass}>Category *</label>
-              <div className="relative">
-                <select
-                  value={category}
-                  onChange={e => setCategory(Number(e.target.value))}
-                  className={`${inputClass} appearance-none`}
-                >
-                  {categories.map((item) => (
-                    <option key={item.id} value={item.value}>{item.name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-              </div>
-              {categoriesError ? (
-                <p className="mt-2 text-xs text-alert">{categoriesError}</p>
-              ) : null}
-            </div>
-
-            <div>
-              <label className={labelClass}>
-                Expiry Date{' '}
-                {[2, 5].includes(category) && (
-                  <span className="text-accent normal-case font-normal">(Recommended)</span>
-                )}
+              <label className={fLabel}>
+                Document name *
+                <input
+                  value={documentName}
+                  onChange={e => setDocumentName(e.target.value)}
+                  className={stackedFieldClass}
+                  placeholder="e.g. Arjun Passport"
+                />
               </label>
-              <input type="date" value={expiryDate} onChange={e => setExpiryDate(e.target.value)} className={inputClass} />
-            </div>
 
-            <div>
-              <label className={labelClass}>Tags (comma separated)</label>
-              <input
-                value={tags}
-                onChange={e => setTags(e.target.value)}
-                className={inputClass}
-                placeholder="passport, travel, 2025"
-              />
-            </div>
+              <FFFormSection title="For which member? *">
+                {members.length === 0 ? (
+                  <div className="flex min-h-11 items-center gap-2 rounded-xl border border-black/10 bg-white px-3">
+                    <User className="h-4 w-4 text-gray-400" />
+                    <span className="font-body text-sm text-gray-500">Loading members…</span>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {members.map(m => (
+                      <button
+                        key={familyMemberIdOf(m)}
+                        type="button"
+                        aria-pressed={selectedMemberId === familyMemberIdOf(m)}
+                        onClick={() => setSelectedMemberId(familyMemberIdOf(m))}
+                        className={`flex min-h-11 items-center gap-2 rounded-xl border px-2.5 text-left transition-colors ${
+                          selectedMemberId === familyMemberIdOf(m)
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-black/10 bg-white text-primary'
+                        }`}
+                      >
+                        <User className="h-3.5 w-3.5 shrink-0" />
+                        <span className="font-body text-xs font-semibold leading-tight">{m.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </FFFormSection>
 
-            <FFCard className="p-4 flex items-start justify-between gap-3">
-              <div className="flex-1">
-                <p className="font-display font-semibold text-sm text-primary">Emergency Priority</p>
-                <p className="font-body text-xs text-gray-400 mt-0.5">Show in Emergency Folder (max 5 per family)</p>
-              </div>
-              <button
-                onClick={() => setIsEmergencyPriority(v => !v)}
-                className={`w-12 h-6 rounded-full transition-colors flex-shrink-0 relative ${isEmergencyPriority ? 'bg-alert' : 'bg-black/10'}`}
-                aria-label="Toggle emergency priority"
-              >
-                <span className={`block w-5 h-5 bg-white rounded-full shadow mx-0.5 transition-transform ${isEmergencyPriority ? 'translate-x-6' : 'translate-x-0'}`} />
-              </button>
-            </FFCard>
+              <FFFieldGrid>
+                <label className={fLabel}>
+                  Category *
+                  <select
+                    value={category}
+                    onChange={e => setCategory(Number(e.target.value))}
+                    className={stackedFieldClass}
+                  >
+                    {categories.map((item) => (
+                      <option key={item.id} value={item.value}>{item.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className={fLabel}>
+                  Expiry date{[2, 5].includes(category) ? ' (recommended)' : ''}
+                  <input type="date" value={expiryDate} onChange={e => setExpiryDate(e.target.value)} className={stackedFieldClass} />
+                </label>
+              </FFFieldGrid>
+              {categoriesError ? (
+                <p className="text-xs text-alert">{categoriesError}</p>
+              ) : null}
+
+              <label className={fLabel}>
+                Tags <span className="font-normal text-slate-600">(comma separated)</span>
+                <input
+                  value={tags}
+                  onChange={e => setTags(e.target.value)}
+                  className={stackedFieldClass}
+                  placeholder="passport, travel, 2025"
+                />
+              </label>
+
+              <FFSwitchField label="Emergency priority" hint="(shown in the Emergency Folder, max 5 per family)" checked={isEmergencyPriority}
+                onChange={setIsEmergencyPriority} ariaLabel="Toggle emergency priority" />
+            </FFFormCard>
 
             <FFButton onClick={handleUpload} disabled={!documentName.trim() || !selectedMemberId} className="w-full">
               Upload Document

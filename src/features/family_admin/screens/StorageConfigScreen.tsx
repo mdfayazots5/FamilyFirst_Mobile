@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, HardDrive, Cloud, Save } from 'lucide-react';
+import { HardDrive, Cloud, Save } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import {
   FamilyAdminL2Repository,
@@ -10,11 +10,10 @@ import {
 } from '../repositories/FamilyAdminL2Repository';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import { useApiResource } from '../../../core/hooks/useApiResource';
-import FFCard from '../../../shared/components/FFCard';
 import FFButton from '../../../shared/components/FFButton';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
+import { FFFormCard, FFFormMessage, FFFormSection } from '../../../shared/components/FFFormParts';
 
 // Presentation only — option data comes from the repository.
 const STORAGE_MODE_ICONS: Record<string, React.ReactNode> = {
@@ -26,6 +25,12 @@ const STORAGE_MODES = STORAGE_MODE_OPTIONS.map(m => ({ ...m, icon: STORAGE_MODE_
 const QUOTA_OPTIONS = STORAGE_QUOTA_ALERT_OPTIONS;
 const CACHE_OPTIONS = OFFLINE_CACHE_SIZE_OPTIONS;
 
+const pill = (selected: boolean) =>
+  `min-h-11 flex-1 rounded-xl border font-body text-sm font-semibold transition-colors ${
+    selected ? 'border-primary bg-primary text-white' : 'border-black/10 bg-white text-gray-600'
+  }`;
+
+// Layout (FF-170): one compact card — usage, provider, alert threshold, offline cache — and Save inline below.
 const StorageConfigScreen: React.FC = () => {
   const { user } = useAuth();
   const familyId = user?.familyId;
@@ -80,111 +85,91 @@ const StorageConfigScreen: React.FC = () => {
         showBack
       />
 
-      <main className="space-y-4 page-enter">
+      <main className="space-y-3 page-enter">
 
         {isLoading ? (
-          <div className="space-y-3">
-            {[...Array(4)].map((_, i) => <FFShimmer key={i} className="h-28 rounded-ff" />)}
-          </div>
+          <FFShimmer className="h-48 rounded-ff" />
         ) : loadError ? (
           <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
         ) : (
-          <fieldset disabled={isSaving} className="min-w-0 space-y-4">
+          <fieldset disabled={isSaving} className="min-w-0 space-y-3">
             <legend className="sr-only">Storage settings</legend>
-            {/* Storage usage */}
-            {config && (
-              <FFCard className="p-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <p className="font-display font-semibold text-sm text-primary">Storage Used</p>
-                  <p className="font-numbers font-medium text-xs text-gray-400">
-                    {(config.storageUsedBytes / 1024 / 1024).toFixed(0)} MB / {(config.storageQuotaBytes / 1024 / 1024 / 1024).toFixed(0)} GB
-                  </p>
+            <FFFormCard>
+              {/* Storage usage */}
+              {config && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <p className="font-body text-[13px] font-semibold text-primary">Storage used · {usedPct}%</p>
+                    <p className="font-numbers text-xs text-gray-500">
+                      {(config.storageUsedBytes / 1024 / 1024).toFixed(0)} MB / {(config.storageQuotaBytes / 1024 / 1024 / 1024).toFixed(0)} GB
+                    </p>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-black/5">
+                    <div
+                      className={`h-2 rounded-full transition-all ${
+                        usedPct > 90 ? 'bg-alert' : usedPct > 75 ? 'bg-accent' : 'bg-success'
+                      }`}
+                      style={{ width: `${usedPct}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="bg-black/5 rounded-full h-2 overflow-hidden">
-                  <div
-                    className={`h-2 rounded-full transition-all ${
-                      usedPct > 90 ? 'bg-alert' : usedPct > 75 ? 'bg-accent' : 'bg-success'
-                    }`}
-                    style={{ width: `${usedPct}%` }}
-                  />
+              )}
+
+              {/* Storage provider */}
+              <FFFormSection title="Storage provider">
+                <div className="space-y-1.5">
+                  {STORAGE_MODES.map(mode => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => edit({ storageMode: mode.id })}
+                      aria-pressed={form.storageMode === mode.id}
+                      className={`flex min-h-11 w-full items-start gap-2.5 rounded-xl border p-2.5 text-left transition-colors ${
+                        form.storageMode === mode.id
+                          ? 'border-primary bg-primary/5'
+                          : 'border-black/10 hover:bg-black/[0.02]'
+                      }`}
+                    >
+                      <div className="mt-0.5 shrink-0">{mode.icon}</div>
+                      <div>
+                        <p className="font-body text-[13px] font-semibold leading-tight text-primary">{mode.label}</p>
+                        <p className="font-body text-xs leading-tight text-gray-500">{mode.desc}</p>
+                      </div>
+                    </button>
+                  ))}
                 </div>
-                <p className="font-body text-xs text-gray-400">{usedPct}% used</p>
-              </FFCard>
-            )}
+              </FFFormSection>
 
-            {/* Storage provider */}
-            <div className="space-y-2">
-              <FFSectionHeader icon={<HardDrive className="w-[18px] h-[18px]" />} title="Storage Provider" />
-              <FFCard className="p-4 space-y-2">
-                {STORAGE_MODES.map(mode => (
-                  <button
-                    key={mode.id}
-                    onClick={() => edit({ storageMode: mode.id })}
-                    className={`w-full flex items-start gap-3 p-3 rounded-xl border text-left transition-colors ${
-                      form.storageMode === mode.id
-                        ? 'border-primary bg-primary/5'
-                        : 'border-black/5 hover:bg-black/[0.02]'
-                    }`}
-                  >
-                    <div className="flex-shrink-0 mt-0.5">{mode.icon}</div>
-                    <div>
-                      <p className="font-body font-semibold text-sm text-primary">{mode.label}</p>
-                      <p className="font-body text-xs text-gray-400 mt-0.5">{mode.desc}</p>
-                    </div>
-                  </button>
-                ))}
-              </FFCard>
-            </div>
+              {/* Quota alert threshold */}
+              <FFFormSection title="Storage alert threshold" hint="· notify when storage reaches this percentage">
+                <div className="flex gap-2">
+                  {QUOTA_OPTIONS.map(pct => (
+                    <button key={pct} type="button" onClick={() => edit({ storageQuotaAlertThresholdPct: pct })}
+                      aria-pressed={form.storageQuotaAlertThresholdPct === pct}
+                      className={pill(form.storageQuotaAlertThresholdPct === pct)}>
+                      {pct}%
+                    </button>
+                  ))}
+                </div>
+              </FFFormSection>
 
-            {/* Quota alert threshold */}
-            <FFCard className="p-4 space-y-3">
-              <p className="font-display font-semibold text-sm text-primary">Storage Alert Threshold</p>
-              <p className="font-body text-xs text-gray-400">Notify when storage reaches this percentage.</p>
-              <div className="flex gap-2">
-                {QUOTA_OPTIONS.map(pct => (
-                  <button
-                    key={pct}
-                    onClick={() => edit({ storageQuotaAlertThresholdPct: pct })}
-                    className={`flex-1 py-2 rounded-xl font-body text-sm font-semibold border transition-colors ${
-                      form.storageQuotaAlertThresholdPct === pct
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-white text-gray-500 border-black/5'
-                    }`}
-                  >
-                    {pct}%
-                  </button>
-                ))}
-              </div>
-            </FFCard>
+              {/* Offline cache */}
+              <FFFormSection title="Offline cache size" hint="· documents kept for offline use">
+                <div className="flex gap-2">
+                  {CACHE_OPTIONS.map(mb => (
+                    <button key={mb} type="button" onClick={() => edit({ offlineCacheSizeMb: mb })}
+                      aria-pressed={form.offlineCacheSizeMb === mb}
+                      className={pill(form.offlineCacheSizeMb === mb)}>
+                      {mb >= 1000 ? `${mb / 1000} GB` : `${mb} MB`}
+                    </button>
+                  ))}
+                </div>
+              </FFFormSection>
+            </FFFormCard>
 
-            {/* Offline cache */}
-            <FFCard className="p-4 space-y-3">
-              <p className="font-display font-semibold text-sm text-primary">Offline Cache Size</p>
-              <p className="font-body text-xs text-gray-400">Documents cached for offline access (most recently accessed first).</p>
-              <div className="flex gap-2">
-                {CACHE_OPTIONS.map(mb => (
-                  <button
-                    key={mb}
-                    onClick={() => edit({ offlineCacheSizeMb: mb })}
-                    className={`flex-1 py-2 rounded-xl font-body text-sm font-semibold border transition-colors ${
-                      form.offlineCacheSizeMb === mb
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-white text-gray-500 border-black/5'
-                    }`}
-                  >
-                    {mb >= 1000 ? `${mb / 1000} GB` : `${mb} MB`}
-                  </button>
-                ))}
-              </div>
-            </FFCard>
-
-            <div role="status" className={saveStatus === 'saved' ? 'flex items-center gap-2 rounded-ff-sm bg-success/10 px-4 py-2.5 text-sm font-semibold text-success' : 'sr-only'}>
-              {saveStatus === 'saved' ? <><CheckCircle2 size={17} aria-hidden="true" />Storage configuration saved.</> : null}
-            </div>
+            {saveStatus === 'saved' ? <FFFormMessage ok>Storage configuration saved.</FFFormMessage> : null}
             {saveStatus === 'error' ? (
-              <p role="alert" className="rounded-ff-sm border border-alert/20 bg-alert/5 px-4 py-2.5 text-sm text-alert">
-                Storage settings could not be saved. Your edits are still here. Try saving again.
-              </p>
+              <FFFormMessage ok={false}>Storage settings could not be saved. Your edits are still here. Try saving again.</FFFormMessage>
             ) : null}
             <FFButton
               icon={<Save className="w-4 h-4" />}

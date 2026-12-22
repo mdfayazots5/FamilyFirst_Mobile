@@ -16,15 +16,26 @@ import {
   type SafeZoneRules,
 } from '../repositories/AdvancedConfigRepository';
 import FFButton from '../../../shared/components/FFButton';
-import FFCard from '../../../shared/components/FFCard';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
+import {
+  FFCheckGrid,
+  FFCheckRow,
+  FFFieldGrid,
+  FFFormCard,
+  FFFormMessage,
+  FFFormSection,
+  FFInlineField,
+  inlineFieldClass,
+  labelClass,
+  stackedFieldClass,
+} from '../../../shared/components/FFFormParts';
 
-/** Level 2 Advanced Admin Configuration screens (Product Document §13): FF-049, FF-050, FF-051, FF-052. */
-
-const field = 'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary';
-const label = 'block font-body text-[13px] font-semibold text-primary';
+/**
+ * Level 2 Advanced Admin Configuration screens (Product Document §13): FF-049, FF-050, FF-051, FF-052.
+ * Layout (FF-170): one compact card per screen — label + short field on one row, short fields in two columns.
+ */
 
 const apiReason = (caught: unknown) => {
   const response = isAxiosError<ApiResponse<unknown>>(caught) ? caught.response?.data : undefined;
@@ -73,7 +84,7 @@ function Frame<T>({ title, config, children }: {
         {draft ? (
           <form className="space-y-3" noValidate onSubmit={(event) => { event.preventDefault(); void submit(); }}>
             <fieldset disabled={saving} className="space-y-3">{children(draft, (next) => setDraft(next))}</fieldset>
-            {message ? <p role={message.ok ? 'status' : 'alert'} className={`font-body text-sm ${message.ok ? 'text-success' : 'text-alert'}`}>{message.text}</p> : null}
+            {message ? <FFFormMessage ok={message.ok}>{message.text}</FFFormMessage> : null}
             <FFButton type="submit" className="w-full" isLoading={saving}>Save</FFButton>
           </form>
         ) : null}
@@ -88,23 +99,24 @@ function useMembers() {
   return useApiResource(familyId ? () => FamilyRepository.getMembers(familyId) : null, [familyId], 'Could not load family members.').data ?? [];
 }
 
-const MemberChecklist: React.FC<{ selected: string[]; onChange: (ids: string[]) => void; legend: string }> = ({ selected, onChange, legend }) => {
+/** Members as two columns of checkboxes (names wrap, never truncate). */
+const MemberChecklist: React.FC<{ selected: string[]; onChange: (ids: string[]) => void; legend: React.ReactNode }> = ({ selected, onChange, legend }) => {
   const members = useMembers();
   return (
-    <FFCard className="space-y-2 p-4">
-      <p className={label}>{legend}</p>
-      {members.map((member) => {
-        const id = familyMemberIdOf(member);
-        const checked = selected.includes(id);
-        return (
-          <label key={id} className="flex min-h-11 items-center gap-3 font-body text-sm text-primary">
-            <input type="checkbox" className="size-5 accent-primary" checked={checked}
-              onChange={() => onChange(checked ? selected.filter((value) => value !== id) : [...selected, id])} />
-            {member.name}
-          </label>
-        );
-      })}
-    </FFCard>
+    <FFFormSection title={legend}>
+      <FFCheckGrid>
+        {members.map((member) => {
+          const id = familyMemberIdOf(member);
+          const checked = selected.includes(id);
+          return (
+            <FFCheckRow key={id} checked={checked}
+              onChange={() => onChange(checked ? selected.filter((value) => value !== id) : [...selected, id])}>
+              {member.name}
+            </FFCheckRow>
+          );
+        })}
+      </FFCheckGrid>
+    </FFFormSection>
   );
 };
 
@@ -115,27 +127,25 @@ export const SafeZoneRulesScreen: React.FC = () => {
   return (
     <Frame title="Safe zone rules" config={config}>
       {(draft, set) => (
-        <>
-          <FFCard className="space-y-3 p-4">
-            <p className={label}>Default radius by zone type (50–500 m)</p>
-            {zoneTypes.map((type) => (
-              <label key={type.code} className="flex items-center justify-between gap-3 font-body text-sm text-primary">
-                {type.name}
-                <input type="number" min={50} max={500} step={10} inputMode="numeric" className={`${field} w-28 text-right`}
-                  value={draft.defaultRadiusMetres[type.code] ?? 150}
-                  onChange={(event) => set({ ...draft, defaultRadiusMetres: { ...draft.defaultRadiusMetres, [type.code]: Number(event.target.value) } })} />
-              </label>
-            ))}
-          </FFCard>
-          <FFCard className="p-4">
-            <label className={label}>Default late-arrival alert time (optional)
-              <input type="time" className={field} value={draft.defaultLateAlertTime ?? ''}
-                onChange={(event) => set({ ...draft, defaultLateAlertTime: event.target.value || null })} />
-            </label>
-          </FFCard>
-          <MemberChecklist legend="Tracked by default (none ticked = everyone)" selected={draft.defaultTrackedMemberIds}
-            onChange={(ids) => set({ ...draft, defaultTrackedMemberIds: ids })} />
-        </>
+        <FFFormCard>
+          <FFFormSection title="Default radius by zone type (50–500 m)">
+            <FFFieldGrid>
+              {zoneTypes.map((type) => (
+                <FFInlineField key={type.code} label={type.name}>
+                  <input type="number" min={50} max={500} step={10} inputMode="numeric" className={`${inlineFieldClass} w-16`}
+                    value={draft.defaultRadiusMetres[type.code] ?? 150}
+                    onChange={(event) => set({ ...draft, defaultRadiusMetres: { ...draft.defaultRadiusMetres, [type.code]: Number(event.target.value) } })} />
+                </FFInlineField>
+              ))}
+            </FFFieldGrid>
+          </FFFormSection>
+          <FFInlineField label="Late-arrival alert time" hint="(optional)">
+            <input type="time" className={`${inlineFieldClass} w-36`} value={draft.defaultLateAlertTime ?? ''}
+              onChange={(event) => set({ ...draft, defaultLateAlertTime: event.target.value || null })} />
+          </FFInlineField>
+          <MemberChecklist legend={<>Tracked by default <span className="font-normal">(none ticked = everyone)</span></>}
+            selected={draft.defaultTrackedMemberIds} onChange={(ids) => set({ ...draft, defaultTrackedMemberIds: ids })} />
+        </FFFormCard>
       )}
     </Frame>
   );
@@ -147,42 +157,39 @@ export const ReportAutomationScreen: React.FC = () => {
   return (
     <Frame title="Report automation" config={config}>
       {(draft, set) => (
-        <>
-          <FFCard className="grid grid-cols-2 gap-3 p-4">
-            <label className={label}>Weekly digest day
-              <select className={field} value={draft.weeklyDigestDay} onChange={(event) => set({ ...draft, weeklyDigestDay: event.target.value })}>
+        <FFFormCard>
+          <FFFieldGrid>
+            <label className={labelClass}>Weekly digest day
+              <select className={stackedFieldClass} value={draft.weeklyDigestDay} onChange={(event) => set({ ...draft, weeklyDigestDay: event.target.value })}>
                 {WEEK_DAYS.map((day) => <option key={day} value={day}>{day}</option>)}
               </select>
             </label>
-            <label className={label}>Time
-              <input type="time" className={field} value={draft.weeklyDigestTime} onChange={(event) => set({ ...draft, weeklyDigestTime: event.target.value })} />
+            <label className={labelClass}>Time
+              <input type="time" className={stackedFieldClass} value={draft.weeklyDigestTime} onChange={(event) => set({ ...draft, weeklyDigestTime: event.target.value })} />
             </label>
-            <label className={`${label} col-span-2`}>Monthly report closes on day (1–28)
-              <input type="number" min={1} max={28} inputMode="numeric" className={field} value={draft.monthlyCutoffDay}
-                onChange={(event) => set({ ...draft, monthlyCutoffDay: Number(event.target.value) })} />
-            </label>
-          </FFCard>
-          <FFCard className="space-y-2 p-4">
-            <p className={label}>In the weekly digest</p>
-            {DIGEST_MODULES.map((module) => {
-              const checked = draft.digestModules.includes(module);
-              return (
-                <label key={module} className="flex min-h-11 items-center gap-3 font-body text-sm text-primary">
-                  <input type="checkbox" className="size-5 accent-primary" checked={checked}
-                    onChange={() => set({ ...draft, digestModules: checked ? draft.digestModules.filter((m) => m !== module) : [...draft.digestModules, module] })} />
-                  {module}
-                </label>
-              );
-            })}
-          </FFCard>
-          <FFCard className="p-4">
-            <label className="flex min-h-11 items-center justify-between gap-3 font-body text-sm text-primary">
-              Offer to share the digest to the family WhatsApp group
-              <input type="checkbox" className="size-5 accent-primary" checked={draft.autoShareWhatsApp}
-                onChange={(event) => set({ ...draft, autoShareWhatsApp: event.target.checked })} />
-            </label>
-          </FFCard>
-        </>
+          </FFFieldGrid>
+          <FFInlineField label="Monthly report closes on day" hint="(1–28)">
+            <input type="number" min={1} max={28} inputMode="numeric" className={`${inlineFieldClass} w-16`} value={draft.monthlyCutoffDay}
+              onChange={(event) => set({ ...draft, monthlyCutoffDay: Number(event.target.value) })} />
+          </FFInlineField>
+          <FFFormSection title="In the weekly digest">
+            <FFCheckGrid>
+              {DIGEST_MODULES.map((module) => {
+                const checked = draft.digestModules.includes(module);
+                return (
+                  <FFCheckRow key={module} checked={checked}
+                    onChange={() => set({ ...draft, digestModules: checked ? draft.digestModules.filter((m) => m !== module) : [...draft.digestModules, module] })}>
+                    {module}
+                  </FFCheckRow>
+                );
+              })}
+            </FFCheckGrid>
+          </FFFormSection>
+          <FFInlineField label="Offer to share the digest to the family WhatsApp group">
+            <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={draft.autoShareWhatsApp}
+              onChange={(event) => set({ ...draft, autoShareWhatsApp: event.target.checked })} />
+          </FFInlineField>
+        </FFFormCard>
       )}
     </Frame>
   );
@@ -194,26 +201,23 @@ export const EscalationSettingsScreen: React.FC = () => {
   return (
     <Frame title="Escalation" config={config}>
       {(draft, set) => (
-        <>
-          <FFCard className="space-y-3 p-4">
-            <label className="flex min-h-11 items-center justify-between gap-3 font-body text-sm font-semibold text-primary">
-              Escalate urgent alerts
-              <input type="checkbox" className="size-5 accent-primary" checked={draft.enabled} onChange={(event) => set({ ...draft, enabled: event.target.checked })} />
-            </label>
-            <label className={label}>If nobody responds within (5–60 minutes)
-              <input type="number" min={5} max={60} inputMode="numeric" className={field} value={draft.waitMinutes}
-                onChange={(event) => set({ ...draft, waitMinutes: Number(event.target.value) })} />
-            </label>
-          </FFCard>
+        <FFFormCard>
+          <FFInlineField label="Escalate urgent alerts">
+            <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={draft.enabled} onChange={(event) => set({ ...draft, enabled: event.target.checked })} />
+          </FFInlineField>
+          <FFInlineField label="If nobody responds within" hint="(5–60 min)">
+            <input type="number" min={5} max={60} inputMode="numeric" className={`${inlineFieldClass} w-16`} value={draft.waitMinutes}
+              onChange={(event) => set({ ...draft, waitMinutes: Number(event.target.value) })} />
+          </FFInlineField>
           <MemberChecklist legend="Escalate to" selected={draft.escalateToMemberIds} onChange={(ids) => set({ ...draft, escalateToMemberIds: ids })} />
-          <FFCard className="space-y-3 p-4">
-            <label className={label}>Backup contact name
-              <input className={field} maxLength={100} value={draft.backupContactName ?? ''} onChange={(event) => set({ ...draft, backupContactName: event.target.value || null })} />
+          <FFFieldGrid>
+            <label className={labelClass}>Backup contact name
+              <input className={stackedFieldClass} maxLength={100} value={draft.backupContactName ?? ''} onChange={(event) => set({ ...draft, backupContactName: event.target.value || null })} />
             </label>
-            <label className={label}>Backup contact mobile
-              <div className="mt-1 flex items-center gap-2">
+            <label className={labelClass}>Backup contact mobile
+              <div className="mt-1 flex items-center gap-1.5">
                 <span className="font-body text-sm font-semibold text-primary">+91</span>
-                <input type="tel" inputMode="numeric" maxLength={10} className={field.replace('mt-1 ', '')}
+                <input type="tel" inputMode="numeric" maxLength={10} className={`${stackedFieldClass} mt-0 min-w-0`}
                   value={(draft.backupContactPhone ?? '').replace(/^\+91/, '')}
                   onChange={(event) => {
                     const digits = event.target.value.replace(/\D/g, '').slice(0, 10);
@@ -221,8 +225,8 @@ export const EscalationSettingsScreen: React.FC = () => {
                   }} />
               </div>
             </label>
-          </FFCard>
-        </>
+          </FFFieldGrid>
+        </FFFormCard>
       )}
     </Frame>
   );
@@ -237,41 +241,38 @@ export const DocumentCategoryConfigScreen: React.FC = () => {
     next.splice(index + by, 0, item);
     return next.map((category, position) => ({ ...category, sortOrder: position + 1 }));
   };
+  const moveButton = 'flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 font-body text-sm font-bold text-primary disabled:opacity-40';
   return (
     <Frame title="Document categories" config={config}>
       {(draft, set) => (
-        <>
+        <FFFormCard className="divide-y divide-black/5 [&>*]:py-3 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
           {draft.map((category, index) => {
             const update = (patch: Partial<DocumentCategoryConfig>) => set(draft.map((c) => (c.code === category.code ? { ...c, ...patch } : c)));
             return (
-              <FFCard key={category.code} className="space-y-2 p-4">
+              <div key={category.code} className="space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <input aria-label={`Name for ${category.code}`} className={`${field.replace('mt-1 ', '')} flex-1`} maxLength={60} value={category.displayName}
+                  <input aria-label={`Name for ${category.code}`} className={`${stackedFieldClass} mt-0 min-w-0 flex-1`} maxLength={60} value={category.displayName}
                     onChange={(event) => update({ displayName: event.target.value })} />
-                  <FFButton type="button" size="sm" variant="outline" aria-label="Move up" disabled={index === 0} onClick={() => set(move(draft, index, -1))}>↑</FFButton>
-                  <FFButton type="button" size="sm" variant="outline" aria-label="Move down" disabled={index === draft.length - 1} onClick={() => set(move(draft, index, 1))}>↓</FFButton>
+                  <button type="button" className={moveButton} aria-label="Move up" disabled={index === 0} onClick={() => set(move(draft, index, -1))}>↑</button>
+                  <button type="button" className={moveButton} aria-label="Move down" disabled={index === draft.length - 1} onClick={() => set(move(draft, index, 1))}>↓</button>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <label className="flex min-h-11 items-center gap-2 font-body text-sm text-primary">
-                    <input type="checkbox" className="size-5 accent-primary" checked={category.isEnabled} onChange={(event) => update({ isEnabled: event.target.checked })} /> Shown
-                  </label>
-                  <label className="flex min-h-11 items-center gap-2 font-body text-sm text-primary">
-                    <input type="checkbox" className="size-5 accent-primary" checked={category.trackExpiry} onChange={(event) => update({ trackExpiry: event.target.checked })} /> Track expiry
-                  </label>
-                  <label className={label}>Remind (days before)
-                    <input type="number" min={1} max={365} inputMode="numeric" className={field} value={category.expiryLeadDays}
+                <FFFieldGrid>
+                  <FFCheckRow checked={category.isEnabled} onChange={(checked) => update({ isEnabled: checked })}>Shown</FFCheckRow>
+                  <FFCheckRow checked={category.trackExpiry} onChange={(checked) => update({ trackExpiry: checked })}>Track expiry</FFCheckRow>
+                  <label className={labelClass}>Remind (days before)
+                    <input type="number" min={1} max={365} inputMode="numeric" className={stackedFieldClass} value={category.expiryLeadDays}
                       onChange={(event) => update({ expiryLeadDays: Number(event.target.value) })} />
                   </label>
-                  <label className={label}>Visible to
-                    <select className={field} value={category.defaultVisibility} onChange={(event) => update({ defaultVisibility: event.target.value })}>
+                  <label className={labelClass}>Visible to
+                    <select className={stackedFieldClass} value={category.defaultVisibility} onChange={(event) => update({ defaultVisibility: event.target.value })}>
                       {DOCUMENT_VISIBILITY.map((option) => <option key={option.code} value={option.code}>{option.label}</option>)}
                     </select>
                   </label>
-                </div>
-              </FFCard>
+                </FFFieldGrid>
+              </div>
             );
           })}
-        </>
+        </FFFormCard>
       )}
     </Frame>
   );

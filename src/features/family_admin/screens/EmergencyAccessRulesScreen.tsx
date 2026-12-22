@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Clock3, KeyRound, Link2, LockKeyhole, Phone, Plus, Save, ShieldAlert, Trash2 } from 'lucide-react';
+import { KeyRound, Link2, LockKeyhole, Plus, Save } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 import FFButton from '../../../shared/components/FFButton';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
+import { FFFieldGrid, FFFormCard, FFFormMessage, FFFormSection, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
 import {
   EMERGENCY_ACCESS_MODE_OPTIONS,
   EMERGENCY_LINK_EXPIRY_OPTIONS,
@@ -25,6 +26,7 @@ const contactFields = [
   { key: 'relationship', label: 'Relationship (optional)', type: 'text', required: false },
 ] as const;
 
+// Layout (FF-170): one compact card — who can open the link, link expiry, contacts — and Save inline below.
 const EmergencyAccessRulesScreen: React.FC = () => {
   const { user } = useAuth();
   const familyId = user?.familyId;
@@ -85,44 +87,30 @@ const EmergencyAccessRulesScreen: React.FC = () => {
     }
   };
 
-  const status = isSaving ? 'Saving emergency access rules…'
-    : saveStatus === 'saved' ? 'Emergency access rules saved.'
-    : isDirty ? 'Unsaved changes' : 'No unsaved changes';
-
   return (
-    <div className="space-y-3 pb-4">
-      <div className="overflow-hidden rounded-ff">
-        <FFPageHeader title="Emergency Access" showBack />
-      </div>
+    <div className="space-y-3">
+      <FFPageHeader title="Emergency Access" showBack />
 
       {resource.isLoading ? (
-        <div className="space-y-3" aria-label="Loading emergency access rules">
-          {Array.from({ length: 3 }, (_, index) => <FFShimmer key={index} height={112} />)}
-        </div>
+        <FFShimmer className="h-48 rounded-ff" aria-label="Loading emergency access rules" />
       ) : loadError ? (
         <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
       ) : rules ? (
-        <form className="space-y-4" onSubmit={handleSave}>
-          <fieldset disabled={isSaving} className="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <form className="space-y-3" onSubmit={handleSave}>
+          <fieldset disabled={isSaving} className="min-w-0">
             <legend className="sr-only">Emergency access settings</legend>
-            <div className="min-w-0 space-y-4">
-              <section aria-labelledby="emergency-mode-heading" className="space-y-3 rounded-ff border border-primary/10 bg-white p-4 shadow-card">
-                <div className="flex items-center gap-2.5">
-                  <ShieldAlert size={20} className="shrink-0 text-primary" aria-hidden="true" />
-                  <h2 id="emergency-mode-heading" className="text-base!">Who can open the link</h2>
-                </div>
-                <div role="radiogroup" aria-labelledby="emergency-mode-heading" className="space-y-2">
+            <FFFormCard>
+              <FFFormSection title="Who can open the link">
+                <div role="radiogroup" aria-label="Who can open the link" className="space-y-1.5">
                   {EMERGENCY_ACCESS_MODE_OPTIONS.map(option => {
                     const Icon = modeIcons[option.id];
                     const selected = mode === option.id;
                     return (
-                      <label key={option.id} className={`flex cursor-pointer items-center gap-2.5 rounded-ff-sm border p-3 transition-colors focus-within:ring-2 focus-within:ring-primary/25 ${selected ? 'border-primary/50 bg-primary/5' : 'border-primary/10 hover:bg-primary/[0.03]'}`}>
-                        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-ff-sm bg-primary/5 text-primary">
-                          <Icon size={17} aria-hidden="true" />
-                        </span>
+                      <label key={option.id} className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 transition-colors focus-within:ring-2 focus-within:ring-primary/25 ${selected ? 'border-primary/50 bg-primary/5' : 'border-black/10'}`}>
+                        <Icon size={16} className="shrink-0 text-primary" aria-hidden="true" />
                         <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-bold text-primary">{option.label}</span>
-                          <span className="block text-xs leading-relaxed text-slate-600">{option.desc}</span>
+                          <span className="block font-body text-[13px] font-semibold leading-tight text-primary">{option.label}</span>
+                          <span className="block font-body text-xs leading-tight text-slate-600">{option.desc}</span>
                         </span>
                         <input type="radio" name="emergency-access-mode" checked={selected} onChange={() => edit('accessMode', option.id)} className="size-4 shrink-0 accent-primary" />
                       </label>
@@ -130,102 +118,77 @@ const EmergencyAccessRulesScreen: React.FC = () => {
                   })}
                 </div>
                 {mode === 'NoLogin' ? (
-                  <p className="rounded-ff-sm border border-alert/20 bg-alert/5 px-3 py-2 text-xs font-semibold text-alert">
-                    Anyone with the link can view emergency documents.
-                  </p>
+                  <p className="mt-1.5 font-body text-xs font-semibold text-alert">Anyone with the link can view emergency documents.</p>
                 ) : null}
-              </section>
+              </FFFormSection>
 
-              <section aria-labelledby="emergency-expiry-heading" className="space-y-3 rounded-ff border border-primary/10 bg-white p-4 shadow-card">
-                <div className="flex items-center gap-2.5">
-                  <Clock3 size={20} className="shrink-0 text-primary" aria-hidden="true" />
-                  <h2 id="emergency-expiry-heading" className="text-base!">Link expiry</h2>
-                </div>
-                <div role="radiogroup" aria-labelledby="emergency-expiry-heading" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+              <FFFormSection title="Link expiry">
+                <div role="radiogroup" aria-label="Link expiry" className="grid grid-cols-5 gap-1.5">
                   {EMERGENCY_LINK_EXPIRY_OPTIONS.map(hours => (
-                    <label key={hours} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-ff-sm border px-1 text-sm font-semibold transition-colors focus-within:ring-2 focus-within:ring-primary/25 ${expiry === hours ? 'border-primary bg-primary text-white' : 'border-primary/15 text-primary hover:bg-primary/5'}`}>
+                    <label key={hours} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-0.5 text-center font-body text-[13px] font-semibold leading-tight transition-colors focus-within:ring-2 focus-within:ring-primary/25 ${expiry === hours ? 'border-primary bg-primary text-white' : 'border-black/10 text-primary'}`}>
                       <input type="radio" name="emergency-link-expiry" checked={expiry === hours} onChange={() => edit('emergencyLinkExpiryHours', hours)} className="sr-only" />
                       {formatExpiry(hours)}
                     </label>
                   ))}
                 </div>
                 {expiry !== undefined && !EMERGENCY_LINK_EXPIRY_OPTIONS.includes(expiry) ? (
-                  <p className="text-xs text-slate-600">Current expiry is {formatExpiry(expiry)}.</p>
+                  <p className="mt-1 font-body text-xs text-slate-600">Current expiry is {formatExpiry(expiry)}.</p>
                 ) : null}
-              </section>
-            </div>
+              </FFFormSection>
 
-            <section aria-labelledby="emergency-contacts-heading" className="min-w-0 overflow-hidden rounded-ff border border-primary/10 bg-white shadow-card">
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-b border-primary/10 bg-primary/[0.03] p-4 sm:px-5">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Phone size={18} className="shrink-0 text-primary" aria-hidden="true" />
-                    <h2 id="emergency-contacts-heading" className="text-base!">Emergency contacts</h2>
+              <FFFormSection title="Emergency contacts" hint={`· receive SOS alerts · ${contacts.length}/3`}>
+                {contacts.length ? (
+                  <div className="space-y-3">
+                    {contacts.map((contact, index) => (
+                      <div key={index} role="group" aria-label={`Contact ${index + 1}`} className="space-y-1.5 rounded-xl border border-black/10 p-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-body text-[13px] font-semibold text-primary">Contact {index + 1}</p>
+                          <button
+                            type="button"
+                            onClick={() => edit('emergencyContacts', contacts.filter((_, i) => i !== index))}
+                            aria-label={`Remove contact ${index + 1}`}
+                            className="min-h-11 rounded-xl px-2 font-body text-xs font-semibold text-alert"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                        <FFFieldGrid>
+                          {contactFields.slice(0, 2).map(field => (
+                            <label key={field.key} className={`${labelClass} min-w-0`}>{field.label}
+                              <input type={field.type} value={contact[field.key]} required={field.required}
+                                onChange={event => updateContact(index, field.key, event.target.value)}
+                                className={`${stackedFieldClass} min-w-0`} />
+                            </label>
+                          ))}
+                        </FFFieldGrid>
+                        <label className={labelClass}>{contactFields[2].label}
+                          <input type="text" value={contact.relationship}
+                            onChange={event => updateContact(index, 'relationship', event.target.value)}
+                            className={stackedFieldClass} />
+                        </label>
+                      </div>
+                    ))}
                   </div>
-                  <p className="mt-1 text-xs text-slate-600">Receive SOS alerts · {contacts.length}/3 added</p>
-                </div>
-                <FFButton type="button" size="sm" variant="outline" icon={<Plus size={16} aria-hidden="true" />} onClick={addContact} disabled={contacts.length >= 3}>
+                ) : (
+                  <p className="font-body text-xs text-slate-600">No emergency contacts yet.</p>
+                )}
+                <FFButton type="button" size="sm" variant="outline" className="mt-2 min-h-11! w-full" icon={<Plus size={16} aria-hidden="true" />} onClick={addContact} disabled={contacts.length >= 3}>
                   Add contact
                 </FFButton>
-              </div>
-              {contacts.length ? (
-                <div className="divide-y divide-primary/10">
-                  {contacts.map((contact, index) => (
-                    <div key={index} role="group" aria-labelledby={`emergency-contact-${index}`} className="space-y-2 px-4 pb-4 pt-2 sm:px-5">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 id={`emergency-contact-${index}`} className="text-sm!">Contact {index + 1}</h3>
-                        <button
-                          type="button"
-                          onClick={() => edit('emergencyContacts', contacts.filter((_, i) => i !== index))}
-                          aria-label={`Remove contact ${index + 1}`}
-                          className="inline-flex min-h-11 items-center gap-1.5 rounded-ff-sm px-2 text-xs font-semibold text-alert hover:bg-alert/5 focus-visible:ring-2 focus-visible:ring-alert/30"
-                        >
-                          <Trash2 size={15} aria-hidden="true" /> Remove
-                        </button>
-                      </div>
-                      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                        {contactFields.map(field => (
-                          <label key={field.key} className="min-w-0 space-y-1">
-                            <span className="block text-xs font-semibold text-slate-700">{field.label}</span>
-                            <input
-                              type={field.type}
-                              value={contact[field.key]}
-                              required={field.required}
-                              onChange={event => updateContact(index, field.key, event.target.value)}
-                              className="min-h-11 w-full min-w-0 scroll-mb-32 rounded-ff-sm border border-primary/20 bg-white px-2.5 text-sm text-primary outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
-                            />
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="px-4 py-4 text-sm text-slate-600 sm:px-5">No emergency contacts yet.</p>
-              )}
-            </section>
+              </FFFormSection>
+            </FFFormCard>
           </fieldset>
 
-          <div className="sticky bottom-16 z-20 space-y-2 bg-bg-cream py-2 md:bottom-0">
-            {saveStatus === 'error' ? (
-              <p role="alert" className="rounded-ff-sm border border-alert/20 bg-white px-3 py-2 text-sm text-alert">
-                Emergency access rules could not be saved. Your edits are still here. Try saving again.
-              </p>
-            ) : null}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-ff border border-primary/10 bg-white p-2.5 shadow-card sm:px-4">
-              <div className="px-1">
-                <p role="status" className={`flex items-center gap-1.5 text-sm font-semibold ${saveStatus === 'saved' ? 'text-success' : 'text-slate-700'}`}>
-                  {saveStatus === 'saved' ? <CheckCircle2 size={17} className="shrink-0" aria-hidden="true" /> : null}
-                  {status}
-                </p>
-                {incompleteContact ? <p className="mt-0.5 text-xs text-alert">Enter a name and phone number for each contact.</p> : null}
-              </div>
-              <FFButton type="submit" size="sm" aria-label="Save Emergency Rules" icon={<Save size={16} aria-hidden="true" />} disabled={!canSave} isLoading={isSaving}>
-                <span className="sm:hidden">Save rules</span>
-                <span className="hidden sm:inline">Save Emergency Rules</span>
-              </FFButton>
-            </div>
-          </div>
+          {saveStatus === 'error' ? (
+            <FFFormMessage ok={false}>Emergency access rules could not be saved. Your edits are still here. Try saving again.</FFFormMessage>
+          ) : saveStatus === 'saved' ? (
+            <FFFormMessage ok>Emergency access rules saved.</FFFormMessage>
+          ) : incompleteContact ? (
+            <FFFormMessage ok={false}>Enter a name and phone number for each contact.</FFFormMessage>
+          ) : null}
+          <FFButton type="submit" className="w-full" aria-label="Save Emergency Rules" icon={<Save size={16} aria-hidden="true" />} disabled={!canSave} isLoading={isSaving}>
+            Save Emergency Rules
+          </FFButton>
         </form>
       ) : null}
     </div>

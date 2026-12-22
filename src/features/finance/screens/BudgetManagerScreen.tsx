@@ -68,7 +68,7 @@ const BudgetManagerContent: React.FC = () => {
               budget.status === 'Amber' ? 'bg-accent' : 'bg-success';
 
             return (
-              <FFCard key={budget.category} className="p-4">
+              <FFCard key={budget.category} className="p-3">
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <p className="font-body text-sm font-semibold text-primary">
                     {FINANCE_CATEGORY_ICONS[budget.category] ?? FINANCE_DEFAULT_ICON} {categoryLabel(budget.category)}
@@ -76,10 +76,10 @@ const BudgetManagerContent: React.FC = () => {
                   {!isEditing && (
                     <button
                       onClick={() => startEdit(budget.category, budget.budgetAmount)}
-                      className="p-1.5 rounded-lg hover:bg-black/5"
+                      className="-mr-1 -mt-1 flex size-11 items-center justify-center rounded-lg hover:bg-black/5"
                       aria-label="Edit budget"
                     >
-                      <Edit3 className="w-3.5 h-3.5 text-gray-400" />
+                      <Edit3 className="h-4 w-4 text-gray-500" />
                     </button>
                   )}
                 </div>
@@ -92,22 +92,22 @@ const BudgetManagerContent: React.FC = () => {
                       value={editValue}
                       onChange={e => setEditValue(e.target.value)}
                       placeholder="Monthly budget"
-                      className="flex-1 border border-black/5 rounded-xl px-3 py-1.5 font-body text-sm focus:outline-none focus:ring-1 focus:ring-primary/20"
+                      className="min-w-0 flex-1 rounded-xl border border-primary/20 px-3 font-body text-sm focus:outline-none focus:border-primary"
                       autoFocus
                     />
                     <button
                       onClick={handleSave}
                       disabled={saving || !editValue}
-                      className="p-2 bg-primary rounded-xl text-white disabled:opacity-50"
+                      className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white disabled:opacity-50"
                       aria-label="Save"
                     >
                       <Save className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => setEditingCategory(null)}
-                      className="p-2 rounded-xl hover:bg-black/5"
+                      className="flex min-h-11 items-center rounded-xl px-2 hover:bg-black/5"
                     >
-                      <span className="font-body text-xs text-gray-400">Cancel</span>
+                      <span className="font-body text-xs text-gray-600">Cancel</span>
                     </button>
                   </div>
                 ) : (

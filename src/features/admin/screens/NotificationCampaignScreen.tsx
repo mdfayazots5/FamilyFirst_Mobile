@@ -75,15 +75,15 @@ const NotificationCampaignScreen = () => {
         showBack
       />
 
-      <main className="space-y-4 page-enter">
+      <main className="space-y-3 page-enter">
 
         {/* Campaign Form */}
-        <FFCard className="p-4">
-          <form onSubmit={handleSend} className="space-y-4">
-            <fieldset disabled={isSending} className="space-y-4">
+        <FFCard className="p-3">
+          <form onSubmit={handleSend} className="space-y-3">
+            <fieldset disabled={isSending} className="space-y-3">
 
               <div className="space-y-1.5">
-                <label htmlFor="campaign-title" className="font-body font-semibold text-xs text-gray-500 uppercase tracking-wider">
+                <label htmlFor="campaign-title" className="font-body text-[13px] font-semibold text-primary">
                   Title
                 </label>
                 <input
@@ -92,36 +92,36 @@ const NotificationCampaignScreen = () => {
                   required
                   maxLength={200}
                   placeholder="e.g. New Features Available"
-                  className="w-full h-12 px-4 bg-white border border-black/5 rounded-xl font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20 placeholder:text-gray-300"
+                  className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary focus:outline-none focus:border-primary placeholder:text-gray-400"
                   value={campaign.title}
                   onChange={e => setCampaign({ ...campaign, title: e.target.value })}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="campaign-message" className="font-body font-semibold text-xs text-gray-500 uppercase tracking-wider">
+                <label htmlFor="campaign-message" className="font-body text-[13px] font-semibold text-primary">
                   Message
                 </label>
                 <textarea
                   id="campaign-message"
-                  rows={4}
+                  rows={3}
                   required
                   maxLength={1000}
                   placeholder="What do you want to tell your users?"
-                  className="w-full px-4 py-3 bg-white border border-black/5 rounded-xl font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20 placeholder:text-gray-300 resize-none"
+                  className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary focus:outline-none focus:border-primary placeholder:text-gray-400 resize-none"
                   value={campaign.body}
                   onChange={e => setCampaign({ ...campaign, body: e.target.value })}
                 />
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label htmlFor="campaign-audience" className="font-body font-semibold text-xs text-gray-500 uppercase tracking-wider">
+                  <label htmlFor="campaign-audience" className="font-body text-[13px] font-semibold text-primary">
                     Audience
                   </label>
                   <select
                     id="campaign-audience"
-                    className="w-full h-12 px-4 bg-white border border-black/5 rounded-xl font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+                    className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary focus:outline-none focus:border-primary"
                     value={campaign.targetRole}
                     onChange={e => setCampaign({ ...campaign, targetRole: e.target.value })}
                   >
@@ -129,12 +129,12 @@ const NotificationCampaignScreen = () => {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="campaign-schedule" className="font-body font-semibold text-xs text-gray-500 uppercase tracking-wider">
+                  <label htmlFor="campaign-schedule" className="font-body text-[13px] font-semibold text-primary">
                     Schedule
                   </label>
                   <select
                     id="campaign-schedule"
-                    className="w-full h-12 px-4 bg-white border border-black/5 rounded-xl font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+                    className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary focus:outline-none focus:border-primary"
                     value={campaign.scheduledFor}
                     onChange={e => setCampaign({ ...campaign, scheduledFor: e.target.value })}
                   >

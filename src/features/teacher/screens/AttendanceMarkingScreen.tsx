@@ -262,7 +262,7 @@ const AttendanceMarkingScreen: React.FC = () => {
       <main className="page-enter flex w-full flex-col gap-3">
 
         {isOffline ? (
-          <FFCard variant="warm" className="p-4">
+          <FFCard variant="warm" className="p-3">
             <div className="flex items-start gap-3">
               <WifiOff className="mt-0.5 h-5 w-5 flex-shrink-0 text-alert" />
               <div>
@@ -276,31 +276,31 @@ const AttendanceMarkingScreen: React.FC = () => {
         ) : null}
 
         {submitMessage ? (
-          <FFCard variant="warm" className="p-4">
+          <FFCard variant="warm" className="p-3">
             <p className="text-sm text-success">{submitMessage}</p>
           </FFCard>
         ) : null}
 
         {submitError ? (
-          <FFCard variant="warm" className="p-4">
+          <FFCard variant="warm" className="p-3">
             <p className="text-sm text-alert">{submitError}</p>
           </FFCard>
         ) : null}
 
         <section className="space-y-3">
           <FFSectionHeader icon={<Users />} title="Summary" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          <div className="grid grid-cols-4 gap-2">
             {[
               { label: 'Present', value: stats.present, tone: 'bg-success/10 text-success' },
               { label: 'Absent', value: stats.absent, tone: 'bg-alert/10 text-alert' },
               { label: 'Late', value: stats.late, tone: 'bg-accent/10 text-accent' },
               { label: 'Left early', value: stats.leftEarly, tone: 'bg-primary/10 text-primary' },
             ].map((item) => (
-              <FFCard key={item.label} className="p-4">
-                <span className={`inline-flex rounded-full px-3 py-1 text-xs font-body font-bold uppercase tracking-wider ${item.tone}`}>
+              <FFCard key={item.label} className="p-2 text-center">
+                <span className={`inline-flex rounded-full px-1.5 py-0.5 text-[11px] font-body font-bold ${item.tone}`}>
                   {item.label}
                 </span>
-                <p className="mt-3 font-numbers text-xl text-primary">{item.value}</p>
+                <p className="mt-1 font-numbers text-xl text-primary">{item.value}</p>
               </FFCard>
             ))}
           </div>
@@ -350,7 +350,7 @@ const AttendanceMarkingScreen: React.FC = () => {
           {loadState.records.length > 0 ? (
             <div className="space-y-3">
               {loadState.records.map((record) => (
-                <FFCard key={record.id} className="p-4">
+                <FFCard key={record.id} className="p-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="font-display text-sm font-semibold text-primary">
@@ -365,7 +365,7 @@ const AttendanceMarkingScreen: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                  <div className="mt-2 flex flex-col gap-1.5">
                     {/* One tap per status instead of cycling (FF-146 / UX-17). */}
                     <div role="radiogroup" aria-label={`Attendance for ${record.childName}`} className="grid flex-1 gap-1.5" style={{ gridTemplateColumns: `repeat(${(loadState.statusOptions.length > 0 ? loadState.statusOptions : FALLBACK_STATUSES).length}, minmax(0, 1fr))` }}>
                       {(loadState.statusOptions.length > 0 ? loadState.statusOptions : FALLBACK_STATUSES).map((option) => (
@@ -385,7 +385,8 @@ const AttendanceMarkingScreen: React.FC = () => {
                     </div>
                     <FFButton
                       variant="ghost"
-                      className="flex-1"
+                      size="sm"
+                      className="w-full"
                       icon={<MessageSquare className="h-4 w-4" />}
                       onClick={() => openCommentEditor(record)}
                     >
@@ -439,7 +440,7 @@ const AttendanceMarkingScreen: React.FC = () => {
                     key={template.id}
                     type="button"
                     onClick={() => setCommentDraft(template.text)}
-                    className="w-full rounded-xl border border-black/5 bg-[#FDF9F4] px-4 py-3 text-left text-sm text-primary transition-colors hover:border-primary/10"
+                    className="min-h-11 w-full rounded-xl border border-black/5 bg-[#FDF9F4] px-3 text-left text-[13px] text-primary transition-colors hover:border-primary/10"
                   >
                     {template.text}
                   </button>
@@ -449,7 +450,7 @@ const AttendanceMarkingScreen: React.FC = () => {
                 value={commentDraft}
                 onChange={(event) => setCommentDraft(event.target.value)}
                 placeholder="Add a short note for the family."
-                className="min-h-[120px] w-full rounded-ff border border-black/5 bg-white px-4 py-3 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                className="min-h-[88px] w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
               />
               <div className="flex gap-3">
                 <FFButton variant="outline" className="flex-1" onClick={() => setCommentRecordId(null)}>

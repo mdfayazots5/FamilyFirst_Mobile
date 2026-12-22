@@ -15,7 +15,7 @@ import { AdminRepository, type RewardCatalogItem } from '../repositories/AdminRe
 import { useRewardCategories } from '../../parent/hooks/useRewardCategories';
 import { rewardCategoryLabel } from '../../parent/repositories/RewardRepository';
 
-const fieldClass = 'mt-1 min-h-12 w-full rounded-xl border border-primary/20 bg-white px-3 text-sm text-primary';
+const fieldClass = 'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 text-sm text-primary';
 
 export default function RewardCatalogScreen() {
   const catalog = useApiResource(AdminRepository.getRewardCatalog, [], 'Could not load the reward catalog. Please try again.');
@@ -127,20 +127,20 @@ function RewardForm({ reward, onSaved, onCancel }: {
 
   const title = reward ? 'Edit reward' : 'Add reward';
   return (
-    <FFCard className="p-4">
-      <form aria-label={title} onSubmit={save} className="space-y-4">
+    <FFCard className="p-3">
+      <form aria-label={title} onSubmit={save} className="space-y-3">
         <h2 className="font-display text-base font-semibold text-primary">{title}</h2>
-        <fieldset disabled={isSaving} className="grid gap-3 sm:grid-cols-2">
-          <label className="text-sm font-semibold text-primary">
+        <fieldset disabled={isSaving} className="grid grid-cols-2 gap-x-3 gap-y-2">
+          <label className="col-span-2 text-[13px] font-semibold text-primary">
             Reward name
             <input name="name" className={fieldClass} defaultValue={reward?.title} required minLength={2} maxLength={200} autoFocus />
           </label>
-          <label className="text-sm font-semibold text-primary">
+          <label className="text-[13px] font-semibold text-primary">
             Coin cost
             <input name="cost" type="number" className={fieldClass} defaultValue={reward?.cost} required min={10} max={9999} />
           </label>
           {reward ? (
-            <label className="flex items-start gap-2 text-sm text-primary sm:col-span-2">
+            <label className="flex items-start gap-2 text-sm text-primary col-span-2">
               <input name="enabled" type="checkbox" defaultChecked={reward.isEnabled} className="mt-1 accent-primary" />
               <span>Available for new family use
                 <span className="block text-xs text-slate-600">Families that already added this reward keep their copy.</span>
@@ -148,14 +148,14 @@ function RewardForm({ reward, onSaved, onCancel }: {
             </label>
           ) : (
             <>
-              <label className="text-sm font-semibold text-primary">
+              <label className="text-[13px] font-semibold text-primary">
                 Category
                 <select name="category" defaultValue="" required className={fieldClass}>
                   <option value="" disabled>Select a category</option>
                   {categories.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
                 </select>
               </label>
-              <label className="text-sm font-semibold text-primary sm:col-span-2">
+              <label className="col-span-2 text-[13px] font-semibold text-primary">
                 Description
                 <textarea name="description" rows={3} maxLength={500} className={`${fieldClass} py-2`} placeholder="Optional" />
               </label>

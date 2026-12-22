@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Bell, BookOpen, LogOut, Save, SlidersHorizontal, User } from 'lucide-react';
+import { Bell, BookOpen, LogOut, Save } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
-import FFBadge from '../../../shared/components/FFBadge';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import { FFFieldGrid, FFFormCard, FFFormMessage, FFSwitchField, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 
 const TeacherSettingsScreen: React.FC = () => {
@@ -37,96 +37,40 @@ const TeacherSettingsScreen: React.FC = () => {
       />
 
       <main className="page-enter flex w-full flex-col gap-3">
-        <FFCard variant="primary" className="space-y-3 p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">
-                Teacher preferences
-              </p>
-              <h1 className="mt-1 text-lg font-display font-bold text-white">
-                Keep the classroom flow fast
-              </h1>
-              <p className="mt-2 text-sm text-white/80">
-                Update the way your account appears during sessions and feedback.
-              </p>
-            </div>
-            <FFBadge variant="accent" size="sm">
-              Settings
-            </FFBadge>
-          </div>
-
-          <FFButton
-            className="w-full"
-            icon={<Save className="h-4 w-4" />}
-            isLoading={isSaving}
-            onClick={handleSave}
-          >
-            Save preferences
-          </FFButton>
-        </FFCard>
-
-        {saveMessage ? (
-          <FFCard variant="warm" className="p-4">
-            <p className="text-sm text-success">{saveMessage}</p>
-          </FFCard>
-        ) : null}
-
-        <section className="space-y-3">
-          <FFSectionHeader icon={<User />} title="Profile" />
-          <FFCard className="space-y-3 p-4">
-            <label className="block space-y-2">
-              <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                Display name
-              </span>
+        <FFFormCard>
+          <FFFieldGrid>
+            <label className={labelClass}>
+              Display name
               <input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                className={stackedFieldClass}
                 placeholder="Teacher name"
               />
             </label>
-
-            <label className="block space-y-2">
-              <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                Subject
-              </span>
+            <label className={labelClass}>
+              Subject
               <input
                 value={subject}
                 onChange={(event) => setSubject(event.target.value)}
-                className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                className={stackedFieldClass}
                 placeholder="Subject name"
               />
             </label>
-          </FFCard>
-        </section>
+          </FFFieldGrid>
+          <FFSwitchField label="Notifications" hint="(attendance or feedback needs attention)" checked={notificationsEnabled}
+            onChange={setNotificationsEnabled} ariaLabel="Toggle notifications" />
+        </FFFormCard>
 
-        <section className="space-y-3">
-          <FFSectionHeader icon={<SlidersHorizontal />} title="Preferences" />
-          <FFCard className="space-y-3 p-4">
-            <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-[#FDF9F4] p-4">
-              <div className="min-w-0">
-                <p className="font-display text-sm font-semibold text-primary">Notifications</p>
-                <p className="mt-1 text-sm text-gray-500">
-                  Stay updated when attendance or feedback needs attention.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setNotificationsEnabled((current) => !current)}
-                className={`flex min-h-12 min-w-12 items-center rounded-full p-1 transition-colors ${
-                  notificationsEnabled ? 'bg-primary' : 'bg-black/10'
-                }`}
-                aria-label="Toggle notifications"
-              >
-                <span
-                  className={`h-10 w-10 rounded-full bg-white transition-transform ${
-                    notificationsEnabled ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
-          </FFCard>
-        </section>
+        {saveMessage ? <FFFormMessage ok>{saveMessage}</FFFormMessage> : null}
+        <FFButton
+          className="w-full"
+          icon={<Save className="h-4 w-4" />}
+          isLoading={isSaving}
+          onClick={handleSave}
+        >
+          Save preferences
+        </FFButton>
 
         <section className="space-y-3">
           <FFSectionHeader icon={<Bell />} title="Quick links" />

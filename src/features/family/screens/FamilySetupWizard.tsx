@@ -150,7 +150,7 @@ const FamilySetupWizard: React.FC = () => {
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className="space-y-4"
         >
-          <FFCard variant="primary" className="space-y-3 p-4 text-white">
+          <FFCard variant="primary" className="space-y-1 p-3 text-white">
             <p className="font-display text-lg font-bold text-white">Start your family space</p>
             <p className="text-sm text-white/75">
               Set up your home, then add children, elders, and other members.
@@ -158,10 +158,10 @@ const FamilySetupWizard: React.FC = () => {
           </FFCard>
 
           {state.step === 1 ? (
-            <FFCard className="space-y-3 p-4">
+            <FFCard className="space-y-3 p-3">
               <FFSectionHeader icon={<Users />} title="Family details" />
-              <div className="space-y-2">
-                <label htmlFor="familyName" className="block text-xs font-semibold text-gray-500">
+              <div>
+                <label htmlFor="familyName" className="mb-1 block font-body text-[13px] font-semibold text-primary">
                   Family name
                 </label>
                 <input
@@ -170,11 +170,11 @@ const FamilySetupWizard: React.FC = () => {
                   value={state.familyName}
                   onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'familyName', value: event.target.value })}
                   placeholder="Example: Sharma Family"
-                  className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-primary outline-none transition focus:border-accent"
+                  className="w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition focus:border-accent"
                 />
               </div>
-              <div className="space-y-2">
-                <label htmlFor="city" className="block text-xs font-semibold text-gray-500">
+              <div>
+                <label htmlFor="city" className="mb-1 block font-body text-[13px] font-semibold text-primary">
                   City
                 </label>
                 <input
@@ -183,7 +183,7 @@ const FamilySetupWizard: React.FC = () => {
                   value={state.city}
                   onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'city', value: event.target.value })}
                   placeholder="Example: Bengaluru"
-                  className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-primary outline-none transition focus:border-accent"
+                  className="w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition focus:border-accent"
                 />
               </div>
               <FFButton className="w-full" onClick={nextStep}>
@@ -193,25 +193,25 @@ const FamilySetupWizard: React.FC = () => {
           ) : null}
 
           {state.step === 2 ? (
-            <FFCard className="space-y-3 p-4">
+            <FFCard className="space-y-3 p-3">
               <FFSectionHeader icon={<Baby />} title="Children" />
               <p className="text-sm text-gray-500">
                 Add the children you want to bring into your family dashboard first.
               </p>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
                   value={state.childName}
                   onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'childName', value: event.target.value })}
                   placeholder="Child name"
-                  className="min-h-12 rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-primary outline-none transition focus:border-accent"
+                  className="min-w-0 rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition focus:border-accent"
                 />
                 <input
                   type="text"
                   value={state.childGrade}
                   onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'childGrade', value: event.target.value })}
                   placeholder="Grade or age group"
-                  className="min-h-12 rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-primary outline-none transition focus:border-accent"
+                  className="min-w-0 rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition focus:border-accent"
                 />
               </div>
               <FFButton variant="outline" className="w-full" onClick={() => dispatch({ type: 'ADD_CHILD' })} icon={<Plus className="h-4 w-4" />}>
@@ -226,7 +226,7 @@ const FamilySetupWizard: React.FC = () => {
               ) : (
                 <div className="space-y-3">
                   {state.children.map((child) => (
-                    <FFCard key={child.id} variant="warm" className="p-4">
+                    <FFCard key={child.id} variant="warm" className="p-3">
                       <div className="flex items-center justify-between gap-3">
                         <div>
                           <p className="font-display text-sm font-semibold text-primary">{child.name}</p>
@@ -253,13 +253,13 @@ const FamilySetupWizard: React.FC = () => {
           ) : null}
 
           {state.step === 3 ? (
-            <FFCard className="space-y-3 p-4">
+            <FFCard className="space-y-3 p-3">
               <FFSectionHeader icon={<Heart />} title="Elders" />
               <p className="text-sm text-gray-500">
                 Add an elder contact now if you want them included from the first day.
               </p>
-              <div className="space-y-2">
-                <label htmlFor="elderName" className="block text-xs font-semibold text-gray-500">
+              <div>
+                <label htmlFor="elderName" className="mb-1 block font-body text-[13px] font-semibold text-primary">
                   Elder name
                 </label>
                 <input
@@ -268,15 +268,15 @@ const FamilySetupWizard: React.FC = () => {
                   value={state.elderName}
                   onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'elderName', value: event.target.value })}
                   placeholder="Example: Savitri Sharma"
-                  className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-primary outline-none transition focus:border-accent"
+                  className="w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition focus:border-accent"
                 />
               </div>
-              <div className="space-y-2">
-                <label htmlFor="elderPhone" className="block text-xs font-semibold text-gray-500">
+              <div>
+                <label htmlFor="elderPhone" className="mb-1 block font-body text-[13px] font-semibold text-primary">
                   Elder phone
                 </label>
-                <div className="flex min-h-12 w-full items-center rounded-xl border border-black/10 bg-white transition focus-within:border-accent">
-                  <span className="border-r border-black/10 px-4 py-3 text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
+                <div className="ff-field-wrap flex w-full items-center rounded-xl border border-primary/20 bg-white transition focus-within:border-accent">
+                  <span className="border-r border-black/10 px-3 text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
                   <input
                     id="elderPhone"
                     type="tel"
@@ -286,7 +286,7 @@ const FamilySetupWizard: React.FC = () => {
                     value={state.elderPhone}
                     onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'elderPhone', value: toIndianMobileDigits(event.target.value) })}
                     placeholder="98765 43210"
-                    className="min-h-12 w-full rounded-r-xl bg-transparent px-4 py-3 text-sm text-primary outline-none"
+                    className="ff-field-free h-11 w-full rounded-r-xl bg-transparent px-3 text-sm text-primary outline-none"
                   />
                 </div>
               </div>
@@ -314,9 +314,9 @@ const FamilySetupWizard: React.FC = () => {
           ) : null}
 
           {state.step === 4 ? (
-            <FFCard className="space-y-3 p-4">
+            <FFCard className="space-y-3 p-3">
               <FFSectionHeader icon={<CheckCircle2 />} title="Family created" />
-              <FFCard variant="warm" className="p-4 text-center">
+              <FFCard variant="warm" className="p-3 text-center">
                 <p className="font-display text-lg font-bold text-primary">{state.familyName.trim()}</p>
                 <p className="mt-2 text-sm text-gray-500">Your family space is ready.</p>
               </FFCard>

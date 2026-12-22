@@ -124,7 +124,7 @@ const LocationSettingsScreen: React.FC = () => {
               return (
                 <div
                   key={member.memberId}
-                  className={`p-4 ${index !== 0 ? 'border-t border-black/5' : ''}`}
+                  className={`p-3 ${index !== 0 ? 'border-t border-black/5' : ''}`}
                 >
                   <div className="flex items-start gap-3">
                     <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
@@ -140,37 +140,39 @@ const LocationSettingsScreen: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="mt-3 space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-body text-xs font-medium text-primary">Share location</p>
+                      <div className="mt-1">
+                        <label className="flex min-h-11 items-center justify-between gap-3">
+                          <span>
+                            <span className="block font-body text-[13px] font-semibold leading-tight text-primary">Share location</span>
                             {isAdult && !member.consentGiven && (
-                              <p className="font-body text-xs text-accent">Requires member's consent</p>
+                              <span className="block font-body text-xs text-accent">Requires member's consent</span>
                             )}
-                          </div>
-                          <button
-                            onClick={() => setMemberUpdate(member.memberId, 'sharingEnabled', !u?.sharingEnabled)}
-                            className={`relative w-11 h-6 rounded-full transition-colors ${u?.sharingEnabled ? 'bg-primary' : 'bg-black/10'}`}
+                          </span>
+                          <input
+                            type="checkbox"
+                            role="switch"
+                            className="size-5 shrink-0 accent-primary"
+                            checked={!!u?.sharingEnabled}
+                            onChange={() => setMemberUpdate(member.memberId, 'sharingEnabled', !u?.sharingEnabled)}
                             aria-label="Toggle location sharing"
-                          >
-                            <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${u?.sharingEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-                          </button>
-                        </div>
+                          />
+                        </label>
 
                         {u?.sharingEnabled && (
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="font-body text-xs font-medium text-primary">Caregiver view only</p>
-                              <p className="font-body text-xs text-gray-400">Current assignment only — no history</p>
-                            </div>
-                            <button
-                              onClick={() => setMemberUpdate(member.memberId, 'caregiverViewOnly', !u?.caregiverViewOnly)}
-                              className={`relative w-11 h-6 rounded-full transition-colors ${u?.caregiverViewOnly ? 'bg-accent' : 'bg-black/10'}`}
+                          <label className="flex min-h-11 items-center justify-between gap-3">
+                            <span>
+                              <span className="block font-body text-[13px] font-semibold leading-tight text-primary">Caregiver view only</span>
+                              <span className="block font-body text-xs text-slate-600">Current assignment only — no history</span>
+                            </span>
+                            <input
+                              type="checkbox"
+                              role="switch"
+                              className="size-5 shrink-0 accent-primary"
+                              checked={!!u?.caregiverViewOnly}
+                              onChange={() => setMemberUpdate(member.memberId, 'caregiverViewOnly', !u?.caregiverViewOnly)}
                               aria-label="Toggle caregiver view only"
-                            >
-                              <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${u?.caregiverViewOnly ? 'translate-x-5' : 'translate-x-0'}`} />
-                            </button>
-                          </div>
+                            />
+                          </label>
                         )}
                       </div>
                     </div>

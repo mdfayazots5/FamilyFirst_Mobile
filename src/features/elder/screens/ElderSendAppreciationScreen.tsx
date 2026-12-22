@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import {
   CheckCircle2,
-  Heart,
   Send,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -9,10 +8,10 @@ import { useAuth } from '../../../core/auth/AuthContext';
 import FFAvatar from '../../../shared/components/FFAvatar';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
+import { FFFormCard, FFFormSection, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { ElderRepository, GrandchildStatus } from '../repositories/ElderRepository';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
@@ -159,53 +158,49 @@ const ElderSendAppreciationScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
-            <FFCard className="p-4 shadow-card">
+            <FFFormCard>
               <div className="flex items-center gap-3">
-                <FFAvatar name={child.name} size="xl" />
-                <div>
-                  <h1 className="font-display text-lg font-bold text-primary">{child.name}</h1>
-                  <p className="mt-1 font-body text-sm text-slate-500">
-                    Send a loving message, blessing, or celebration note.
-                  </p>
+                <FFAvatar name={child.name} size="md" />
+                <div className="min-w-0">
+                  <h1 className="font-display text-base font-bold leading-tight text-primary">{child.name}</h1>
+                  <p className="font-body text-xs text-slate-600">Send a loving message, blessing, or celebration note.</p>
                 </div>
               </div>
-            </FFCard>
 
-            <section className="space-y-4">
-              <FFSectionHeader icon={<Heart />} title="Choose a sticker" />
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-                {stickers.map((sticker) => (
-                  <button
-                    key={sticker.emoji}
-                    type="button"
-                    onClick={() => setSelectedSticker(sticker.emoji)}
-                    className={`rounded-ff border p-4 text-xl transition-colors ${
-                      selectedSticker === sticker.emoji
-                        ? 'border-accent bg-accent/10'
-                        : 'border-black/5 bg-white'
-                    }`}
-                    aria-label={sticker.label}
-                  >
-                    {sticker.emoji}
-                  </button>
-                ))}
-              </div>
-            </section>
+              <FFFormSection title="Choose a sticker">
+                <div className="grid grid-cols-6 gap-1.5">
+                  {stickers.map((sticker) => (
+                    <button
+                      key={sticker.emoji}
+                      type="button"
+                      onClick={() => setSelectedSticker(sticker.emoji)}
+                      aria-pressed={selectedSticker === sticker.emoji}
+                      className={`min-h-11 rounded-xl border text-xl transition-colors ${
+                        selectedSticker === sticker.emoji
+                          ? 'border-accent bg-accent/10'
+                          : 'border-black/10 bg-white'
+                      }`}
+                      aria-label={sticker.label}
+                    >
+                      {sticker.emoji}
+                    </button>
+                  ))}
+                </div>
+              </FFFormSection>
 
-            {/* Voice note removed with demo mode (2026-11-21): recording was simulated and sent 'demo_audio_url' to the live API. [VERIFY] Re-add with a real audio upload. */}
+              {/* Voice note removed with demo mode (2026-11-21): recording was simulated and sent 'demo_audio_url' to the live API. [VERIFY] Re-add with a real audio upload. */}
 
-            <section className="space-y-4">
-              <FFSectionHeader icon={<Send />} title="Write a note" />
-              <FFCard className="p-4 shadow-card">
+              <label className={labelClass}>
+                Write a note
                 <textarea
-                  rows={5}
+                  rows={3}
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
                   placeholder="I am proud of you. Keep going with your kind heart and steady effort."
-                  className="min-h-40 w-full rounded-xl border border-black/10 bg-white px-4 py-3 font-body text-sm text-primary outline-none focus:border-primary"
+                  className={stackedFieldClass}
                 />
-              </FFCard>
-            </section>
+              </label>
+            </FFFormCard>
 
             <FFButton className="w-full" isLoading={isSending} onClick={() => void handleSend()} icon={<Send size={16} />}>
               Send appreciation

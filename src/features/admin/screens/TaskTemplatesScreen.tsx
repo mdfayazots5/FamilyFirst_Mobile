@@ -19,7 +19,7 @@ const timeBlocks = [
   { value: 4, label: 'Night' },
 ] as const;
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const inputClass = 'mt-1 min-h-12 w-full rounded-xl border border-primary/20 bg-white px-3 text-sm text-primary';
+const inputClass = 'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 text-sm text-primary';
 
 export default function TaskTemplatesScreen() {
   const templates = useApiResource(AdminRepository.getTaskTemplates, [], 'Could not load task templates.');
@@ -149,59 +149,59 @@ function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated
   };
 
   return (
-    <FFCard className="p-4">
-      <form aria-label="New task template" onSubmit={save} className="space-y-4">
+    <FFCard className="p-3">
+      <form aria-label="New task template" onSubmit={save} className="space-y-3">
         <h2 className="font-display text-base font-semibold text-primary">New task template</h2>
-        <fieldset disabled={isSaving} className="grid gap-3 sm:grid-cols-2">
-          <label className="text-sm font-semibold text-primary">
+        <fieldset disabled={isSaving} className="grid grid-cols-2 gap-x-3 gap-y-2">
+          <label className="col-span-2 text-[13px] font-semibold text-primary">
             Task name
             <input name="taskName" className={inputClass} required minLength={2} maxLength={200} autoFocus />
           </label>
-          <label className="text-sm font-semibold text-primary">
+          <label className="text-[13px] font-semibold text-primary">
             Category
             <input name="category" className={inputClass} required maxLength={50} />
           </label>
-          <label className="text-sm font-semibold text-primary">
+          <label className="text-[13px] font-semibold text-primary">
             Age group
             <input name="ageGroup" className={inputClass} placeholder="Optional, e.g. 10 or 8–12" maxLength={50} />
           </label>
-          <label className="text-sm font-semibold text-primary">
+          <label className="text-[13px] font-semibold text-primary">
             Time block
             <select name="timeBlock" className={inputClass}>
               {timeBlocks.map(block => <option key={block.value} value={block.value}>{block.label}</option>)}
             </select>
           </label>
-          <label className="text-sm font-semibold text-primary">
+          <label className="text-[13px] font-semibold text-primary">
             Duration (minutes)
             <input name="duration" type="number" className={inputClass} required min={5} max={120} defaultValue={15} />
           </label>
-          <label className="text-sm font-semibold text-primary">
+          <label className="text-[13px] font-semibold text-primary">
             Coins
             <input name="coins" type="number" className={inputClass} required min={5} max={200} defaultValue={10} />
           </label>
-          <label className="text-sm font-semibold text-primary">
+          <label className="text-[13px] font-semibold text-primary">
             Pillar
             <select name="pillar" className={inputClass}>
               <option value="">None</option>
               {(pillars.data ?? []).map(tag => <option key={tag.code} value={tag.code}>{tag.label}</option>)}
             </select>
           </label>
-          <label className="text-sm font-semibold text-primary">
+          <label className="text-[13px] font-semibold text-primary">
             Active from
             <input name="activeFrom" type="date" className={inputClass} required defaultValue={toLocalIsoDate()} />
           </label>
-          <label className="text-sm font-semibold text-primary sm:col-span-2">
+          <label className="text-sm font-semibold text-primary col-span-2">
             Instructions
             <textarea name="instructions" rows={3} maxLength={1000} className={`${inputClass} py-2`} placeholder="Optional" />
           </label>
-          <label className="flex items-center gap-2 text-sm font-semibold text-primary">
+          <label className="flex min-h-11 items-center gap-2 text-[13px] font-semibold text-primary">
             <input name="photo" type="checkbox" className="accent-primary" /> Require photo evidence
           </label>
-          <label className="flex items-center gap-2 text-sm font-semibold text-primary">
+          <label className="flex min-h-11 items-center gap-2 text-[13px] font-semibold text-primary">
             <input type="checkbox" className="accent-primary" checked={isRecurring} onChange={event => setIsRecurring(event.target.checked)} /> Repeat weekly
           </label>
           {isRecurring && (
-            <fieldset className="sm:col-span-2">
+            <fieldset className="col-span-2">
               <legend className="mb-2 text-sm font-semibold text-primary">Repeat on</legend>
               <div className="flex flex-wrap gap-2">
                 {weekdays.map((day, index) => {

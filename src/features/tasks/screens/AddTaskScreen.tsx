@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useReducer, useState } from 'react';
-import { BookOpen, Calendar, CheckCircle2, Clock, Coins, Library, Repeat, Tag, Users } from 'lucide-react';
+import { Calendar, CheckCircle2, Coins, Library, Users } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import { FamilyRepository } from '../../family/repositories/FamilyRepository';
@@ -17,6 +17,7 @@ import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import { FFFieldGrid, FFFormCard, FFFormSection, FFInlineField, inlineFieldClass, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
 import { toLocalIsoDate } from '../../../core/utils/format';
@@ -294,225 +295,175 @@ const AddTaskScreen: React.FC = () => {
         ) : null}
 
         {bootstrapState.status === 'ready' ? (
-          <form onSubmit={handleSave} className="space-y-4">
-            <section className="space-y-3">
-              <FFSectionHeader icon={<BookOpen />} title="Task details" />
-              <FFCard className="space-y-3 p-4">
-                <label className="block space-y-2">
-                  <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                    Task name
-                  </span>
+          <form onSubmit={handleSave} className="space-y-3">
+            <FFFormCard>
+              <label className={labelClass}>
+                Task name
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  className={stackedFieldClass}
+                  placeholder="Brush teeth"
+                />
+              </label>
+
+              <FFFieldGrid>
+                <label className={labelClass}>
+                  Time block
+                  <select
+                    value={timeBlock}
+                    onChange={(event) => setTimeBlock(event.target.value as TimeBlock)}
+                    className={stackedFieldClass}
+                  >
+                    {timeBlocks.map((block) => (
+                      <option key={block.value} value={block.value}>
+                        {block.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={labelClass}>
+                  Start date
                   <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                    placeholder="Brush teeth"
+                    type="date"
+                    value={activeFromDate}
+                    onChange={(event) => setActiveFromDate(event.target.value)}
+                    className={stackedFieldClass}
                   />
                 </label>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="block space-y-2">
-                    <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                      Time block
-                    </span>
-                    <select
-                      value={timeBlock}
-                      onChange={(event) => setTimeBlock(event.target.value as TimeBlock)}
-                      className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                    >
-                      {timeBlocks.map((block) => (
-                        <option key={block.value} value={block.value}>
-                          {block.label}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="text-sm text-gray-500">
-                      {timeBlocks.find((block) => block.value === timeBlock)?.detail}
-                    </p>
-                  </label>
-
-                  <label className="block space-y-2">
-                    <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                      Start date
-                    </span>
-                    <input
-                      type="date"
-                      value={activeFromDate}
-                      onChange={(event) => setActiveFromDate(event.target.value)}
-                      className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                    />
-                  </label>
-                </div>
-              </FFCard>
-            </section>
-
-            <section className="space-y-3">
-              <FFSectionHeader icon={<Tag />} title="Task master data" />
-              <FFCard className="grid gap-3 p-4 sm:grid-cols-2">
-                <label className="space-y-1.5">
-                  <span className="text-xs font-semibold text-gray-500">Task type</span>
+                <p className="col-span-2 font-body text-xs text-gray-500">
+                  {timeBlocks.find((block) => block.value === timeBlock)?.detail}
+                </p>
+                <label className={labelClass}>
+                  Task type
                   <select
                     value={selectedTaskTypeCode}
                     onChange={(event) => setSelectedTaskTypeCode(event.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 text-sm text-primary"
+                    className={stackedFieldClass}
                   >
                     {taskTypes.map((option) => (
                       <option key={option.id} value={option.code}>{option.label}</option>
                     ))}
                   </select>
                 </label>
-                <label className="space-y-1.5">
-                  <span className="text-xs font-semibold text-gray-500">Initial status</span>
+                <label className={labelClass}>
+                  Initial status
                   <select
                     value={selectedTaskStatusCode}
                     onChange={(event) => setSelectedTaskStatusCode(event.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 text-sm text-primary"
+                    className={stackedFieldClass}
                   >
                     {taskStatuses.map((option) => (
                       <option key={option.id} value={option.code}>{option.label}</option>
                     ))}
                   </select>
                 </label>
-              </FFCard>
-            </section>
+              </FFFieldGrid>
 
-            <section className="space-y-3">
-              <FFSectionHeader icon={<Clock />} title="Effort and reward" />
-              <FFCard className="space-y-3 p-4">
-                <label className="block space-y-2">
-                  <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                    Duration
+              <FFInlineField label="Duration" hint="(minutes)">
+                <input
+                  type="number"
+                  min={5}
+                  max={120}
+                  value={duration}
+                  onChange={(event) => setDuration(parseInt(event.target.value || '0', 10))}
+                  className={`${inlineFieldClass} w-20`}
+                />
+              </FFInlineField>
+
+              <label className={labelClass}>
+                <span className="flex items-center justify-between">
+                  <span>Coin value</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-bold text-accent">
+                    <Coins className="h-3 w-3" />
+                    {coinValue} coins
                   </span>
-                  <input
-                    type="number"
-                    min={5}
-                    max={120}
-                    value={duration}
-                    onChange={(event) => setDuration(parseInt(event.target.value || '0', 10))}
-                    className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                  />
-                </label>
+                </span>
+                <input
+                  type="range"
+                  min="5"
+                  max="200"
+                  step="5"
+                  value={coinValue}
+                  onChange={(event) => setCoinValue(parseInt(event.target.value, 10))}
+                  className="ff-field-free mt-1 h-8 w-full accent-primary"
+                />
+              </label>
 
-                <label className="block space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                      Coin value
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-accent">
-                      <Coins className="h-3 w-3" />
-                      {coinValue} coins
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="5"
-                    max="200"
-                    step="5"
-                    value={coinValue}
-                    onChange={(event) => setCoinValue(parseInt(event.target.value, 10))}
-                    className="w-full accent-primary"
-                  />
-                </label>
+              <FFInlineField label="Photo proof" hint="(ask for a photo as confirmation)">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={isPhotoRequired}
+                  onChange={() => setIsPhotoRequired((current) => !current)}
+                  className="size-5 shrink-0 accent-primary"
+                  aria-label="Toggle photo proof"
+                />
+              </FFInlineField>
 
-                <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-[#FDF9F4] p-4">
-                  <div className="min-w-0">
-                    <p className="font-display text-sm font-semibold text-primary">Photo proof</p>
-                    <p className="mt-1 text-sm text-gray-500">
-                      Require a photo when the task needs visible confirmation.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsPhotoRequired((current) => !current)}
-                    className={`flex min-h-12 min-w-12 items-center rounded-full p-1 transition-colors ${
-                      isPhotoRequired ? 'bg-primary' : 'bg-black/10'
-                    }`}
-                    aria-label="Toggle photo proof"
-                  >
-                    <span
-                      className={`h-10 w-10 rounded-full bg-white transition-transform ${
-                        isPhotoRequired ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
+              <FFFormSection title="Focus area">
+                <div className="grid grid-cols-3 gap-1.5">
+                  {pillarOptions.map(({ code, label }) => {
+                    const selected = pillarTag === code;
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setPillarTag(code)}
+                        className={`min-h-11 rounded-xl border px-1 font-body text-[13px] font-semibold leading-tight transition-colors ${
+                          selected ? 'border-primary bg-primary text-white' : 'border-black/10 bg-white text-primary'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
                 </div>
-              </FFCard>
-            </section>
+              </FFFormSection>
 
-            <section className="space-y-3">
-              <FFSectionHeader icon={<Tag />} title="Focus area" />
-              <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-                {pillarOptions.map(({ code, label }) => {
-                  const selected = pillarTag === code;
-                  return (
-                    <FFButton
-                      key={code}
-                      type="button"
-                      variant={selected ? 'primary' : 'outline'}
-                      onClick={() => setPillarTag(code)}
-                    >
-                      {label}
-                    </FFButton>
-                  );
-                })}
-              </div>
-            </section>
+              <FFInlineField label="Repeat each week" hint="(keeps it on the calendar)">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={isRecurring}
+                  onChange={() => {
+                    // Turning a one-off task into a routine needs at least one day; the API refuses an empty
+                    // day list with 400 (FF-125 retest). Start from the task's own weekday.
+                    if (!isRecurring && recurringDays.length === 0) {
+                      setRecurringDays([apiWeekdayOf(activeFromDate) ?? 1]);
+                    }
+                    setIsRecurring((current) => !current);
+                  }}
+                  className="size-5 shrink-0 accent-primary"
+                  aria-label="Toggle recurring task"
+                />
+              </FFInlineField>
 
-            <section className="space-y-3">
-              <FFSectionHeader icon={<Repeat />} title="Schedule" />
-              <FFCard className="space-y-3 p-4">
-                <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-[#FDF9F4] p-4">
-                  <div className="min-w-0">
-                    <p className="font-display text-sm font-semibold text-primary">Repeat each week</p>
-                    <p className="mt-1 text-sm text-gray-500">
-                      Turn this on for routines that should stay on the calendar.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      // Turning a one-off task into a routine needs at least one day; the API refuses an empty
-                      // day list with 400 (FF-125 retest). Start from the task's own weekday.
-                      if (!isRecurring && recurringDays.length === 0) {
-                        setRecurringDays([apiWeekdayOf(activeFromDate) ?? 1]);
-                      }
-                      setIsRecurring((current) => !current);
-                    }}
-                    className={`flex min-h-12 min-w-12 items-center rounded-full p-1 transition-colors ${
-                      isRecurring ? 'bg-primary' : 'bg-black/10'
-                    }`}
-                    aria-label="Toggle recurring task"
-                  >
-                    <span
-                      className={`h-10 w-10 rounded-full bg-white transition-transform ${
-                        isRecurring ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
+              {isRecurring ? (
+                <div className="grid grid-cols-7 gap-1">
+                  {weekdayLabels.map((label, index) => {
+                    const dayValue = index + 1;
+                    const selected = recurringDays.includes(dayValue);
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => toggleDay(dayValue)}
+                        className={`min-h-11 rounded-xl border font-body text-xs font-semibold transition-colors ${
+                          selected ? 'border-accent bg-accent text-primary' : 'border-black/10 bg-white text-primary'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
                 </div>
-
-                {isRecurring ? (
-                  <div className="grid grid-cols-4 gap-3 sm:grid-cols-7">
-                    {weekdayLabels.map((label, index) => {
-                      const dayValue = index + 1;
-                      const selected = recurringDays.includes(dayValue);
-                      return (
-                        <FFButton
-                          key={label}
-                          type="button"
-                          variant={selected ? 'accent' : 'outline'}
-                          onClick={() => toggleDay(dayValue)}
-                        >
-                          {label}
-                        </FFButton>
-                      );
-                    })}
-                  </div>
-                ) : null}
-              </FFCard>
-            </section>
+              ) : null}
+            </FFFormCard>
 
             {/* Templates are optional (SuperAdmin catalogue): no empty card when there are none (MOB-003). */}
             {filteredTemplates.length > 0 ? (
@@ -536,7 +487,7 @@ const AddTaskScreen: React.FC = () => {
             </FFCard>
             ) : null}
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               {taskId ? (
                 // TaskService applies an edit from tomorrow so today's routine and submissions stay as they were.
                 <p className="text-sm text-slate-600">Changes start from tomorrow. Today's routine stays as it is.</p>

@@ -302,7 +302,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
           ) : null}
 
           {bootstrapState.children.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+            <div className="grid grid-cols-2 gap-2">
               {bootstrapState.children.map((child) => {
                 const selected = child.id === selectedChildId;
                 return (
@@ -310,17 +310,12 @@ const FeedbackSubmissionScreen: React.FC = () => {
                     key={child.id}
                     hoverable
                     onClick={() => setSelectedChildId(child.id)}
-                    className={`p-4 ${selected ? 'ring-2 ring-primary/20 bg-[#FDF9F4]' : ''}`}
+                    className={`p-2.5 ${selected ? 'ring-2 ring-primary/20 bg-[#FDF9F4]' : ''}`}
                   >
-                    <div className="flex items-center gap-3">
-                      <FFAvatar name={child.name} size="md" />
-                      <div className="min-w-0 flex-1">
-                        <p className="font-display text-sm font-semibold text-primary">{child.name}</p>
-                        <p className="mt-1 text-sm text-gray-500">
-                          {selected ? 'Selected for this note' : 'Tap to choose this child'}
-                        </p>
-                      </div>
-                      {selected ? <CheckCircle2 className="h-5 w-5 text-success" /> : null}
+                    <div className="flex min-h-11 items-center gap-2">
+                      <FFAvatar name={child.name} size="sm" />
+                      <p className="min-w-0 flex-1 font-display text-sm font-semibold leading-tight text-primary">{child.name}</p>
+                      {selected ? <CheckCircle2 className="h-5 w-5 shrink-0 text-success" /> : null}
                     </div>
                   </FFCard>
                 );
@@ -330,11 +325,9 @@ const FeedbackSubmissionScreen: React.FC = () => {
         </section>
 
         {selectedChild && selectedType ? (
-          <FFCard variant="warm" className="space-y-2 p-4">
-            <p className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-              Ready to send
-            </p>
-            <p className="font-display text-sm font-semibold text-primary">
+          <FFCard variant="warm" className="p-3">
+            <p className="font-body text-[13px] font-semibold text-primary">
+              Sending to{' '}
               {selectedChild.name} · {feedbackTypeMeta.find((item) => item.type === selectedType)?.label}
             </p>
           </FFCard>
@@ -343,7 +336,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
         {(selectedType === 'Complaint' || selectedType === 'Urgent') ? (
           <section className="space-y-3">
             <FFSectionHeader icon={<AlertCircle />} title="Severity" />
-            <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+            <div className="grid grid-cols-3 gap-2">
               {(bootstrapState.severityOptions.length > 0
                 ? bootstrapState.severityOptions
                 : [
@@ -372,10 +365,10 @@ const FeedbackSubmissionScreen: React.FC = () => {
         {selectedType === 'WeeklySummary' ? (
           <section className="space-y-3">
             <FFSectionHeader icon={<Calendar />} title="Weekly summary" />
-            <FFCard className="space-y-3 p-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+            <FFCard className="space-y-2 p-3">
+              <div className="grid grid-cols-2 gap-3">
                 <label className="block space-y-2">
-                  <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
+                  <span className="font-body text-[13px] font-semibold text-primary">
                     Attendance rate
                   </span>
                   <input
@@ -383,12 +376,12 @@ const FeedbackSubmissionScreen: React.FC = () => {
                     onChange={(event) =>
                       setWeeklyData((current) => ({ ...current, attendanceRate: event.target.value }))
                     }
-                    className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                    className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
                     placeholder="100%"
                   />
                 </label>
                 <label className="block space-y-2">
-                  <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
+                  <span className="font-body text-[13px] font-semibold text-primary">
                     Homework rate
                   </span>
                   <input
@@ -396,13 +389,13 @@ const FeedbackSubmissionScreen: React.FC = () => {
                     onChange={(event) =>
                       setWeeklyData((current) => ({ ...current, homeworkRate: event.target.value }))
                     }
-                    className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                    className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
                     placeholder="95%"
                   />
                 </label>
               </div>
               <label className="block space-y-2">
-                <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
+                <span className="font-body text-[13px] font-semibold text-primary">
                   Standout moment
                 </span>
                 <textarea
@@ -410,12 +403,12 @@ const FeedbackSubmissionScreen: React.FC = () => {
                   onChange={(event) =>
                     setWeeklyData((current) => ({ ...current, standout: event.target.value }))
                   }
-                  className="min-h-[120px] w-full rounded-ff border border-black/5 bg-white px-4 py-3 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                  className="mt-1 min-h-[88px] w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
                   placeholder="Highlight one strong effort from the week."
                 />
               </label>
               <label className="block space-y-2">
-                <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
+                <span className="font-body text-[13px] font-semibold text-primary">
                   Focus area
                 </span>
                 <textarea
@@ -423,7 +416,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
                   onChange={(event) =>
                     setWeeklyData((current) => ({ ...current, focusArea: event.target.value }))
                   }
-                  className="min-h-[120px] w-full rounded-ff border border-black/5 bg-white px-4 py-3 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                  className="mt-1 min-h-[88px] w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
                   placeholder="Explain what the family should support next week."
                 />
               </label>
@@ -432,13 +425,13 @@ const FeedbackSubmissionScreen: React.FC = () => {
         ) : (
           <section className="space-y-3">
             <FFSectionHeader icon={<MessageSquare />} title="Message" />
-            <FFCard className="space-y-3 p-4">
+            <FFCard className="space-y-2 p-3">
               <textarea
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
                 aria-label="Message"
                 maxLength={2000}
-                className="min-h-[140px] w-full rounded-ff border border-black/5 bg-white px-4 py-3 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                className="min-h-[120px] w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
                 placeholder="Write a short, clear message for the family."
               />
               <p className="text-xs text-gray-500">
@@ -450,23 +443,21 @@ const FeedbackSubmissionScreen: React.FC = () => {
           </section>
         )}
 
-        <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-2">
           <FFButton
-            className="w-full"
+            variant="outline"
+            icon={<CheckCircle2 className="h-4 w-4" />}
+            onClick={() => navigate('/teacher/feedback/history')}
+          >
+            History
+          </FFButton>
+          <FFButton
             icon={<Send className="h-4 w-4" />}
             isLoading={isSubmitting}
             onClick={() => void handleSubmit()}
             disabled={submitDisabled}
           >
             Send feedback
-          </FFButton>
-          <FFButton
-            variant="outline"
-            className="w-full"
-            icon={<CheckCircle2 className="h-4 w-4" />}
-            onClick={() => navigate('/teacher/feedback/history')}
-          >
-            Review feedback history
           </FFButton>
         </div>
       </main>

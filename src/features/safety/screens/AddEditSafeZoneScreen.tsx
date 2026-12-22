@@ -6,8 +6,8 @@ import { classifyApiError } from '../../../core/network/apiError';
 import { FamilyRepository, type FamilyMember, familyMemberIdOf } from '../../family/repositories/FamilyRepository';
 import { SafetyLookupOption, SafetyRepository, SafeZone } from '../repositories/SafetyRepository';
 import FFButton from '../../../shared/components/FFButton';
-import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import { FFFieldGrid, FFFormCard, FFFormMessage, FFFormSection, FFInlineField, FFPill, FFPillGrid, FFSwitchField, inlineFieldClass, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import { AdvancedConfigRepository } from '../../family_admin/repositories/AdvancedConfigRepository';
 import { useApiResource } from '../../../core/hooks/useApiResource';
@@ -44,8 +44,6 @@ const DEFAULT_FORM: FormState = {
 
 /** The id the safety API resolves (MasterDataCodes.FamilyMember). */
 const memberKey = (member: FamilyMember) => familyMemberIdOf(member);
-
-const inputClass = "w-full border border-black/5 rounded-xl px-3 py-2.5 font-body text-sm focus:outline-none focus:ring-1 focus:ring-primary/20";
 
 const AddEditSafeZoneScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -198,201 +196,142 @@ const AddEditSafeZoneScreen: React.FC = () => {
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm(f => ({ ...f, [key]: value }));
 
-  const labelClass = "font-body text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5";
-
   return (
-    <div className="pb-44">
+    <div>
       <FFPageHeader
         title={isEditing ? 'Edit Safe Zone' : 'Add Safe Zone'}
         subtitle="Configure alerts for this location"
         showBack
       />
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {zoneLoadError && (
           <FFErrorState message={zoneLoadError} onRetry={zoneResource.error ? zoneResource.reload : undefined} />
         )}
-        {/* Zone details */}
-        <FFCard className="p-4 space-y-3">
-          <p className="font-display font-semibold text-sm text-primary">Zone Details</p>
+        <FFFormCard>
           <div>
-            <label className={labelClass}>Zone Name</label>
-            <input
-              type="text"
-              maxLength={40}
-              value={form.zoneName}
-              onChange={e => set('zoneName', e.target.value)}
-              placeholder="e.g. Delhi Public School"
-              className={inputClass}
-            />
-            {errors.zoneName && <p className="font-body text-xs text-alert mt-1">{errors.zoneName}</p>}
-            <p className="font-body text-xs text-gray-400 mt-1 text-right">{form.zoneName.length}/40</p>
+            <label className={labelClass}>Zone name <span className="font-normal text-slate-600">({form.zoneName.length}/40)</span>
+              <input
+                type="text"
+                maxLength={40}
+                value={form.zoneName}
+                onChange={e => set('zoneName', e.target.value)}
+                placeholder="e.g. Delhi Public School"
+                className={stackedFieldClass}
+              />
+            </label>
+            {errors.zoneName && <p className="mt-1 font-body text-xs text-alert">{errors.zoneName}</p>}
           </div>
 
-          <div>
-            <label className={labelClass}>Zone Type</label>
-            <div className="grid grid-cols-2 gap-2">
-              {zoneTypesError ? (
-                <p className="col-span-2 text-sm text-alert">{zoneTypesError}</p>
-              ) : null}
+          <FFFormSection title="Zone type">
+            {zoneTypesError ? <p className="mb-1 text-sm text-alert">{zoneTypesError}</p> : null}
+            <FFPillGrid>
               {zoneTypes.map(option => (
-                <button
-                  key={option.id}
-                  onClick={() => handleZoneTypeChange(option.code)}
-                  className={`py-2 px-3 rounded-xl font-body text-xs font-medium border transition-colors ${
-                    form.zoneType === option.code
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-white text-gray-600 border-black/5'
-                  }`}
-                >
+                <FFPill key={option.id} selected={form.zoneType === option.code} onClick={() => handleZoneTypeChange(option.code)}>
                   {option.label}
-                </button>
+                </FFPill>
               ))}
-            </div>
-          </div>
-        </FFCard>
+            </FFPillGrid>
+          </FFFormSection>
 
-        {/* Who the zone is for */}
-        <FFCard className="p-4 space-y-3">
-          <p className="font-display font-semibold text-sm text-primary">Who this zone is for</p>
-          {membersResource.error ? (
-            <FFErrorState message={membersResource.error} type={membersResource.errorKind} onRetry={membersResource.reload} />
-          ) : (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Family members">
-              {members.map((member) => {
-                const key = memberKey(member);
-                const selected = form.memberIds.includes(key);
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setForm((current) => ({
-                      ...current,
-                      memberIds: selected ? current.memberIds.filter((id) => id !== key) : [...current.memberIds, key],
-                    }))}
-                    className={`min-h-11 rounded-full px-4 py-2 font-body text-sm font-semibold transition-colors ${
-                      selected ? 'bg-primary text-white' : 'border border-black/10 bg-white text-slate-600'
-                    }`}
-                  >
-                    {member.displayName || member.name}
-                  </button>
-                );
-              })}
-              {membersResource.isLoading && <p className="font-body text-sm text-slate-600">Loading family…</p>}
-            </div>
-          )}
-          {errors.memberIds && <p className="font-body text-sm text-alert">{errors.memberIds}</p>}
-        </FFCard>
-
-        {/* Location */}
-        <FFCard className="p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="font-display font-semibold text-sm text-primary">Location</p>
-            <button
-              onClick={useCurrentLocation}
-              disabled={isLoadingGps}
-              className="flex items-center gap-1.5 font-body text-xs text-accent font-medium"
-            >
-              <MapPin className="w-3.5 h-3.5" />
-              {isLoadingGps ? 'Locating…' : 'Use current'}
-            </button>
-          </div>
-          {gpsError && <p role="alert" className="font-body text-sm text-alert">{gpsError}</p>}
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelClass}>Latitude</label>
-              <input type="number" value={form.latitude} onChange={e => set('latitude', e.target.value)} placeholder="28.6139" className={inputClass} />
-              {errors.latitude && <p className="font-body text-xs text-alert mt-1">{errors.latitude}</p>}
-            </div>
-            <div>
-              <label className={labelClass}>Longitude</label>
-              <input type="number" value={form.longitude} onChange={e => set('longitude', e.target.value)} placeholder="77.2090" className={inputClass} />
-              {errors.longitude && <p className="font-body text-xs text-alert mt-1">{errors.longitude}</p>}
-            </div>
-          </div>
+          <FFFormSection title="Who this zone is for">
+            {membersResource.error ? (
+              <FFErrorState message={membersResource.error} type={membersResource.errorKind} onRetry={membersResource.reload} />
+            ) : (
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Family members">
+                {members.map((member) => {
+                  const key = memberKey(member);
+                  const selected = form.memberIds.includes(key);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setForm((current) => ({
+                        ...current,
+                        memberIds: selected ? current.memberIds.filter((id) => id !== key) : [...current.memberIds, key],
+                      }))}
+                      className={`min-h-11 rounded-full px-3 font-body text-[13px] font-semibold transition-colors ${
+                        selected ? 'bg-primary text-white' : 'border border-black/10 bg-white text-slate-600'
+                      }`}
+                    >
+                      {member.displayName || member.name}
+                    </button>
+                  );
+                })}
+                {membersResource.isLoading && <p className="font-body text-sm text-slate-600">Loading family…</p>}
+              </div>
+            )}
+            {errors.memberIds && <p className="mt-1 font-body text-xs text-alert">{errors.memberIds}</p>}
+          </FFFormSection>
 
           <div>
-            <label className={labelClass}>Radius — {form.radiusMetres}m</label>
-            <input
-              type="range" min={50} max={500} step={10}
-              value={form.radiusMetres}
-              onChange={e => set('radiusMetres', parseInt(e.target.value))}
-              className="w-full accent-primary"
-            />
-            <div className="flex justify-between font-body text-xs text-gray-400 mt-1">
-              <span>50m</span><span>500m</span>
-            </div>
-            {errors.radiusMetres && <p className="font-body text-xs text-alert mt-1">{errors.radiusMetres}</p>}
-          </div>
-
-          <div className="flex items-center justify-center py-2">
-            <div
-              className="rounded-full border-2 border-dashed border-primary bg-primary/5 flex items-center justify-center"
-              style={{ width: Math.max(40, form.radiusMetres / 5), height: Math.max(40, form.radiusMetres / 5) }}
-            >
-              <MapPin className="w-4 h-4 text-primary" />
-            </div>
-          </div>
-        </FFCard>
-
-        {/* Alert settings */}
-        <FFCard className="p-4 space-y-3">
-          <p className="font-display font-semibold text-sm text-primary">Alert Settings</p>
-
-          {([
-            { key: 'alertOnArrival' as const,     label: 'Alert on arrival',      desc: 'Notify when member enters this zone' },
-            { key: 'alertOnDeparture' as const,   label: 'Alert on departure',    desc: 'Notify when member leaves this zone' },
-            { key: 'overrideQuietHours' as const, label: 'Override quiet hours',  desc: 'Alerts always delivered — even during quiet hours' },
-          ]).map(({ key, label, desc }) => (
-            <div key={key} className="flex items-start justify-between gap-3">
-              <div className="flex-1">
-                <p className="font-body text-sm font-medium text-primary">{label}</p>
-                <p className="font-body text-xs text-gray-400">{desc}</p>
-              </div>
+            <div className="mb-1 flex items-center justify-between">
+              <p className={labelClass}>Location</p>
               <button
-                onClick={() => set(key, !form[key])}
-                className={`relative w-12 h-6 rounded-full transition-colors flex-shrink-0 ${form[key] ? 'bg-primary' : 'bg-black/10'}`}
-                aria-label={label}
+                type="button"
+                onClick={useCurrentLocation}
+                disabled={isLoadingGps}
+                className="flex min-h-11 items-center gap-1.5 px-1 font-body text-xs font-semibold text-accent"
               >
-                <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${form[key] ? 'translate-x-6' : 'translate-x-0'}`} />
+                <MapPin className="h-3.5 w-3.5" />
+                {isLoadingGps ? 'Locating…' : 'Use current'}
               </button>
             </div>
-          ))}
-
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex-1">
-              <p className="font-body text-sm font-medium text-primary">Late arrival alert</p>
-              <p className="font-body text-xs text-gray-400">Alert if member hasn't arrived by set time</p>
-            </div>
-            <button
-              onClick={() => set('lateAlertEnabled', !form.lateAlertEnabled)}
-              className={`relative w-12 h-6 rounded-full transition-colors flex-shrink-0 ${form.lateAlertEnabled ? 'bg-primary' : 'bg-black/10'}`}
-              aria-label="Late arrival alert"
-            >
-              <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${form.lateAlertEnabled ? 'translate-x-6' : 'translate-x-0'}`} />
-            </button>
+            {gpsError && <p role="alert" className="mb-1 font-body text-sm text-alert">{gpsError}</p>}
+            <FFFieldGrid>
+              <div>
+                <label className={labelClass}>Latitude
+                  <input type="number" value={form.latitude} onChange={e => set('latitude', e.target.value)} placeholder="28.6139" className={stackedFieldClass} />
+                </label>
+                {errors.latitude && <p className="mt-1 font-body text-xs text-alert">{errors.latitude}</p>}
+              </div>
+              <div>
+                <label className={labelClass}>Longitude
+                  <input type="number" value={form.longitude} onChange={e => set('longitude', e.target.value)} placeholder="77.2090" className={stackedFieldClass} />
+                </label>
+                {errors.longitude && <p className="mt-1 font-body text-xs text-alert">{errors.longitude}</p>}
+              </div>
+            </FFFieldGrid>
           </div>
+
+          <div>
+            <label className={labelClass}>Radius <span className="font-normal text-slate-600">— {form.radiusMetres} m (50–500)</span>
+              <input
+                type="range" min={50} max={500} step={10}
+                value={form.radiusMetres}
+                onChange={e => set('radiusMetres', parseInt(e.target.value))}
+                className="ff-field-free mt-1 h-8 w-full accent-primary"
+              />
+            </label>
+            {errors.radiusMetres && <p className="font-body text-xs text-alert">{errors.radiusMetres}</p>}
+          </div>
+
+          <FFSwitchField label="Alert on arrival" hint="(member enters the zone)" checked={form.alertOnArrival}
+            onChange={(checked) => set('alertOnArrival', checked)} ariaLabel="Alert on arrival" />
+          <FFSwitchField label="Alert on departure" hint="(member leaves the zone)" checked={form.alertOnDeparture}
+            onChange={(checked) => set('alertOnDeparture', checked)} ariaLabel="Alert on departure" />
+          <FFSwitchField label="Override quiet hours" hint="(alerts always delivered)" checked={form.overrideQuietHours}
+            onChange={(checked) => set('overrideQuietHours', checked)} ariaLabel="Override quiet hours" />
+          <FFSwitchField label="Late arrival alert" hint="(if not arrived by a set time)" checked={form.lateAlertEnabled}
+            onChange={(checked) => set('lateAlertEnabled', checked)} ariaLabel="Late arrival alert" />
 
           {form.lateAlertEnabled && (
             <div>
-              <label className={labelClass}>Expected arrival time</label>
-              <input
-                type="time"
-                value={form.lateAlertTime}
-                onChange={e => set('lateAlertTime', e.target.value)}
-                className={inputClass}
-              />
-              {errors.lateAlertTime && <p className="font-body text-xs text-alert mt-1">{errors.lateAlertTime}</p>}
+              <FFInlineField label="Expected arrival time">
+                <input
+                  type="time"
+                  value={form.lateAlertTime}
+                  onChange={e => set('lateAlertTime', e.target.value)}
+                  className={`${inlineFieldClass} w-36`}
+                />
+              </FFInlineField>
+              {errors.lateAlertTime && <p className="font-body text-xs text-alert">{errors.lateAlertTime}</p>}
             </div>
           )}
-        </FFCard>
-      </div>
+        </FFFormCard>
 
-      {/* Save button */}
-      <div className="ff-action-bar space-y-2 bg-white border-t border-black/5 px-4 py-4">
-        {saveError && <p role="alert" className="font-body text-sm font-semibold text-alert">{saveError}</p>}
+        {saveError && <FFFormMessage ok={false}>{saveError}</FFFormMessage>}
         <FFButton onClick={handleSave} isLoading={isSaving} className="w-full">
           {isEditing ? 'Save Changes' : 'Create Zone'}
         </FFButton>

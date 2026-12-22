@@ -1,22 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { Save, Shield, Info } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { FamilyAdminL2Repository, FinancePrivacyConfig, FINANCE_CONSENT_REMINDER_OPTIONS } from '../repositories/FamilyAdminL2Repository';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import { useApiResource } from '../../../core/hooks/useApiResource';
-import FFCard from '../../../shared/components/FFCard';
 import FFButton from '../../../shared/components/FFButton';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
+import { FFFormCard, FFFormMessage, FFFormSection, FFInlineField } from '../../../shared/components/FFFormParts';
 
 const TIER_META = {
-  1: { label: 'Full Visibility', colorOn: 'bg-alert text-white border-alert',     colorOff: 'bg-white text-gray-500 border-black/5', desc: 'All transactions + merchant names' },
-  2: { label: 'Category Only',   colorOn: 'bg-accent text-primary border-accent',  colorOff: 'bg-white text-gray-500 border-black/5', desc: 'Amounts + categories; merchant private' },
-  3: { label: 'Aggregate Only',  colorOn: 'bg-success text-white border-success',  colorOff: 'bg-white text-gray-500 border-black/5', desc: 'Monthly total only' },
+  1: { label: 'Full Visibility', colorOn: 'bg-alert text-white border-alert',     colorOff: 'bg-white text-gray-600 border-black/10', desc: 'All transactions + merchant names' },
+  2: { label: 'Category Only',   colorOn: 'bg-accent text-primary border-accent',  colorOff: 'bg-white text-gray-600 border-black/10', desc: 'Amounts + categories; merchant private' },
+  3: { label: 'Aggregate Only',  colorOn: 'bg-success text-white border-success',  colorOff: 'bg-white text-gray-600 border-black/10', desc: 'Monthly total only' },
 };
 
 const REMINDER_OPTIONS = FINANCE_CONSENT_REMINDER_OPTIONS;
 
+// Layout (FF-170): one compact card, Save inline below.
 const FinancePrivacyScreen: React.FC = () => {
   const { user } = useAuth();
   const familyId = user?.familyId;
@@ -70,88 +71,67 @@ const FinancePrivacyScreen: React.FC = () => {
         showBack
       />
 
-      <main className="space-y-4 page-enter">
-
-        {/* Privacy notice */}
-        <FFCard className="p-3 flex items-start gap-3">
-          <Info className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-          <p className="font-body text-xs text-gray-500 leading-relaxed">
-            These are default tiers for new member invitations. Members see their tier during consent and can decline. Tiers cannot be lowered without re-consent.
-          </p>
-        </FFCard>
-
-        {saveError && <p role="alert" className="font-body text-sm text-alert">{saveError}</p>}
+      <main className="space-y-3 page-enter">
         {isLoading ? (
-          <div className="space-y-3">
-            {[...Array(4)].map((_, i) => <FFShimmer key={i} className="h-28 rounded-ff" />)}
-          </div>
+          <FFShimmer className="h-48 rounded-ff" />
         ) : loadError ? (
           <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
         ) : (
           <>
-            {/* Adult Earning Members tier */}
-            <TierSelector
-              label="Adult Earning Members"
-              desc="Default for spouse, adult children with own income"
-              value={form.defaultAdultEarningMemberTier}
-              onChange={t => setForm(f => ({ ...f, defaultAdultEarningMemberTier: t }))}
-            />
+            <FFFormCard>
+              {/* Privacy notice */}
+              <p className="font-body text-xs leading-snug text-gray-600">
+                Default tiers for new member invitations. Members see their tier during consent and can decline. Tiers cannot be lowered without re-consent.
+              </p>
 
-            {/* Financially Independent Members tier */}
-            <TierSelector
-              label="Financially Independent Members"
-              desc="Default for members with separate household finances"
-              value={form.defaultIndependentMemberTier}
-              onChange={t => setForm(f => ({ ...f, defaultIndependentMemberTier: t }))}
-            />
+              <TierSelector
+                label="Adult earning members"
+                desc="Spouse, adult children with own income"
+                value={form.defaultAdultEarningMemberTier}
+                onChange={t => setForm(f => ({ ...f, defaultAdultEarningMemberTier: t }))}
+              />
+              <TierSelector
+                label="Financially independent members"
+                desc="Separate household finances"
+                value={form.defaultIndependentMemberTier}
+                onChange={t => setForm(f => ({ ...f, defaultIndependentMemberTier: t }))}
+              />
 
-            {/* Consent reminder interval */}
-            <FFCard className="p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="font-display font-semibold text-sm text-primary">Consent Reminder Interval</p>
-                <span className="font-numbers font-medium text-sm text-accent">{form.consentReminderIntervalDays} days</span>
-              </div>
-              <p className="font-body text-xs text-gray-400">How often consented members receive an SMS reminder of their active sharing (DPDP Act 2023).</p>
-              <div className="flex gap-2 flex-wrap">
-                {REMINDER_OPTIONS.map(d => (
-                  <button
-                    key={d}
-                    onClick={() => setForm(f => ({ ...f, consentReminderIntervalDays: d }))}
-                    className={`px-3 py-1.5 rounded-xl font-body text-xs font-semibold border transition-colors ${
-                      form.consentReminderIntervalDays === d
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-white text-gray-500 border-black/5'
-                    }`}
-                  >
-                    {d}d
-                  </button>
-                ))}
-              </div>
-            </FFCard>
-
-            {/* Auto-exclude salary */}
-            <FFCard className="p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1">
-                  <p className="font-display font-semibold text-sm text-primary">Auto-Exclude Salary Credits</p>
-                  <p className="font-body text-xs text-gray-400 mt-1">
-                    Salary credits are tagged as Income and excluded from expense calculations.
-                  </p>
+              {/* Consent reminder interval */}
+              <FFFormSection title="Consent reminder interval" hint="· SMS reminder of active sharing (DPDP Act 2023)">
+                <div className="flex gap-1.5">
+                  {REMINDER_OPTIONS.map(d => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setForm(f => ({ ...f, consentReminderIntervalDays: d }))}
+                      aria-pressed={form.consentReminderIntervalDays === d}
+                      className={`min-h-11 flex-1 rounded-xl border font-body text-sm font-semibold transition-colors ${
+                        form.consentReminderIntervalDays === d
+                          ? 'border-primary bg-primary text-white'
+                          : 'border-black/10 bg-white text-gray-600'
+                      }`}
+                    >
+                      {d}d
+                    </button>
+                  ))}
                 </div>
-                <button
-                  onClick={() => setForm(f => ({ ...f, autoExcludeSalaryCredits: !f.autoExcludeSalaryCredits }))}
-                  className={`relative w-12 h-6 rounded-full transition-colors flex-shrink-0 ${
-                    form.autoExcludeSalaryCredits ? 'bg-primary' : 'bg-black/10'
-                  }`}
-                  aria-label="Toggle auto-exclude salary credits"
-                >
-                  <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
-                    form.autoExcludeSalaryCredits ? 'translate-x-6' : 'translate-x-0'
-                  }`} />
-                </button>
-              </div>
-            </FFCard>
+              </FFFormSection>
 
+              {/* Auto-exclude salary */}
+              <FFInlineField label="Auto-exclude salary credits" hint="(tagged as Income, left out of expenses)">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className="size-5 shrink-0 accent-primary"
+                  checked={form.autoExcludeSalaryCredits}
+                  onChange={event => setForm(f => ({ ...f, autoExcludeSalaryCredits: event.target.checked }))}
+                  aria-label="Auto-exclude salary credits"
+                />
+              </FFInlineField>
+            </FFFormCard>
+
+            {saveError && <FFFormMessage ok={false}>{saveError}</FFFormMessage>}
             <FFButton
               icon={<Save className="w-4 h-4" />}
               isLoading={isSaving}
@@ -177,20 +157,17 @@ interface TierSelectorProps {
 }
 
 const TierSelector: React.FC<TierSelectorProps> = ({ label, desc, value, onChange }) => (
-  <FFCard className="p-4 space-y-3">
-    <div className="flex items-center gap-2">
-      <Shield className="w-4 h-4 text-primary" />
-      <p className="font-display font-semibold text-sm text-primary">{label}</p>
-    </div>
-    <p className="font-body text-xs text-gray-400">{desc}</p>
-    <div className="flex gap-2">
+  <FFFormSection title={label} hint={`· ${desc}`}>
+    <div className="flex gap-1.5">
       {([1, 2, 3] as const).map(tier => {
         const m = TIER_META[tier];
         return (
           <button
             key={tier}
+            type="button"
             onClick={() => onChange(tier)}
-            className={`flex-1 py-2 px-1 rounded-xl font-body text-xs font-semibold border transition-colors ${
+            aria-pressed={value === tier}
+            className={`min-h-11 flex-1 rounded-xl border px-1 font-body text-sm font-semibold transition-colors ${
               value === tier ? m.colorOn : m.colorOff
             }`}
           >
@@ -199,8 +176,8 @@ const TierSelector: React.FC<TierSelectorProps> = ({ label, desc, value, onChang
         );
       })}
     </div>
-    <p className="font-body text-xs text-gray-400">{TIER_META[value].desc}</p>
-  </FFCard>
+    <p className="mt-1 font-body text-xs text-gray-500">{TIER_META[value].label}: {TIER_META[value].desc}</p>
+  </FFFormSection>
 );
 
 export default FinancePrivacyScreen;

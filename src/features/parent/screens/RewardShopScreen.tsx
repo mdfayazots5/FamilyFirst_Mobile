@@ -294,7 +294,7 @@ const RewardShopScreen: React.FC = () => {
   );
 };
 
-const fieldClass = 'mt-1 min-h-12 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary';
+const fieldClass = 'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary';
 
 /** FF-131: Parent and FamilyAdmin add a family-only reward (POST /families/{familyId}/rewards, 201). */
 function CustomRewardForm({ familyId, onSaved, onCancel }: {
@@ -348,32 +348,32 @@ function CustomRewardForm({ familyId, onSaved, onCancel }: {
   };
 
   return (
-    <FFCard className="p-4">
-      <form aria-label="Add reward" onSubmit={save} className="space-y-4" noValidate>
+    <FFCard className="p-3">
+      <form aria-label="Add reward" onSubmit={save} className="space-y-3" noValidate>
         <h2 className="font-display text-base font-semibold text-primary">Add reward</h2>
-        <fieldset disabled={isSaving} className="grid gap-3 sm:grid-cols-2">
-          <label className="font-body text-sm font-semibold text-primary">
+        <fieldset disabled={isSaving} className="grid grid-cols-2 gap-x-3 gap-y-2">
+          <label className="col-span-2 font-body text-[13px] font-semibold text-primary">
             Reward name
             <input name="name" className={fieldClass} required minLength={2} maxLength={200} autoFocus placeholder="e.g. Extra 30 min cycling" />
           </label>
-          <label className="font-body text-sm font-semibold text-primary">
+          <label className="font-body text-[13px] font-semibold text-primary">
             Coin cost
             <input name="cost" type="number" inputMode="numeric" className={fieldClass} required min={10} max={9999} step={1} placeholder="10 to 9999" />
           </label>
-          <label className="font-body text-sm font-semibold text-primary">
+          <label className="font-body text-[13px] font-semibold text-primary">
             Category
             <select name="category" defaultValue="" required className={fieldClass}>
               <option value="" disabled>Select a category</option>
               {categories.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
             </select>
           </label>
-          <label className="font-body text-sm font-semibold text-primary sm:col-span-2">
+          <label className="col-span-2 font-body text-[13px] font-semibold text-primary">
             Description
             <textarea name="description" rows={2} maxLength={500} className={`${fieldClass} py-2`} placeholder="Optional" />
           </label>
         </fieldset>
         {error ? <p role="alert" className="font-body text-sm text-alert">{error}</p> : null}
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <FFButton type="submit" isLoading={isSaving}>Save reward</FFButton>
           <FFButton type="button" variant="outline" disabled={isSaving} onClick={onCancel}>Cancel</FFButton>
         </div>

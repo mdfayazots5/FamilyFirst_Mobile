@@ -16,7 +16,8 @@ interface Props {
   onRemove: () => void;
 }
 
-const fieldClass = 'mt-1 min-h-12 w-full rounded-xl border border-primary/20 bg-white px-3 text-sm text-primary';
+const fieldClass = 'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary';
+const labelClass = 'block font-body text-[13px] font-semibold text-primary';
 
 export default function FamilyMemberEditor({ familyId, member, memberId, canChangeAccess, onCancel, onSave, onRemove }: Props) {
   const roles = useApiResource(FamilyRepository.getRoleOptions, [], 'Could not load family roles.');
@@ -63,14 +64,14 @@ export default function FamilyMemberEditor({ familyId, member, memberId, canChan
   };
 
   return (
-    <form aria-label={`Edit ${memberName}`} onSubmit={save} className="mt-4 space-y-3 border-t border-primary/10 pt-4">
-      <fieldset disabled={pending !== null || confirmRemove} className="grid gap-3 sm:grid-cols-3">
-        <label className="text-sm font-semibold text-primary">
+    <form aria-label={`Edit ${memberName}`} onSubmit={save} className="mt-3 space-y-3 border-t border-primary/10 pt-3">
+      <fieldset disabled={pending !== null || confirmRemove} className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+        <label className={`${labelClass} col-span-2`}>
           Display name
           <input className={fieldClass} value={displayName} placeholder={member.name} maxLength={200}
             onChange={event => setDisplayName(event.target.value)} />
         </label>
-        <label className="text-sm font-semibold text-primary">
+        <label className={labelClass}>
           Relationship
           <select className={fieldClass} value={linkType} onChange={event => setLinkType(event.target.value)}>
             {!(linkTypes.data ?? []).some(type => type.code === member.linkType) && (
@@ -79,7 +80,7 @@ export default function FamilyMemberEditor({ familyId, member, memberId, canChan
             {(linkTypes.data ?? []).map(type => <option key={type.code} value={type.code}>{type.label}</option>)}
           </select>
         </label>
-        <label className="text-sm font-semibold text-primary">
+        <label className={labelClass}>
           Role
           <select className={fieldClass} disabled={!canChangeAccess || roles.isLoading} value={role?.id ?? ''}
             onChange={event => setRoleId(event.target.value)}>

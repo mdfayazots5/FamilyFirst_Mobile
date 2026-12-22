@@ -121,7 +121,8 @@ const statusBadge: Record<FamilyGoal['status'], { label: string; variant: 'prima
 };
 
 const inputClass =
-  'min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-base text-primary outline-none transition focus:border-accent';
+  'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition focus:border-accent';
+const labelClass = 'block font-body text-[13px] font-semibold text-primary';
 
 const FamilyGoalsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -300,11 +301,11 @@ const FamilyGoalsScreen: React.FC = () => {
           )}
 
           {state.showComposer && loaded ? (
-            <FFCard className="space-y-3 p-4">
+            <FFCard className="space-y-3 p-3">
               <FFSectionHeader icon={<Target />} title="New goal" />
-              <form className="space-y-4" onSubmit={handleCreateGoal} noValidate>
-                <div className="space-y-2">
-                  <label htmlFor="goal-title" className="block text-sm font-semibold text-slate-600">Title</label>
+              <form className="space-y-2" onSubmit={handleCreateGoal} noValidate>
+                <div>
+                  <label htmlFor="goal-title" className={labelClass}>Title</label>
                   <input
                     id="goal-title"
                     type="text"
@@ -315,11 +316,11 @@ const FamilyGoalsScreen: React.FC = () => {
                     placeholder="Example: Sunday picnic fund"
                   />
                 </div>
-                <div className="space-y-2">
-                  <label htmlFor="goal-description" className="block text-sm font-semibold text-slate-600">Description</label>
+                <div>
+                  <label htmlFor="goal-description" className={labelClass}>Description</label>
                   <textarea
                     id="goal-description"
-                    rows={3}
+                    rows={2}
                     maxLength={500}
                     value={state.newGoal.description}
                     onChange={(event) => dispatch({ type: 'SET_NEW_GOAL_FIELD', field: 'description', value: event.target.value })}
@@ -327,9 +328,9 @@ const FamilyGoalsScreen: React.FC = () => {
                     placeholder="What is the family working toward?"
                   />
                 </div>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="space-y-2">
-                    <label htmlFor="goal-target" className="block text-sm font-semibold text-slate-600">Target</label>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+                  <div>
+                    <label htmlFor="goal-target" className={labelClass}>Target</label>
                     <input
                       id="goal-target"
                       type="number"
@@ -340,8 +341,8 @@ const FamilyGoalsScreen: React.FC = () => {
                       className={inputClass}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label htmlFor="goal-unit" className="block text-sm font-semibold text-slate-600">Counted in</label>
+                  <div>
+                    <label htmlFor="goal-unit" className={labelClass}>Counted in</label>
                     <input
                       id="goal-unit"
                       type="text"
@@ -351,8 +352,8 @@ const FamilyGoalsScreen: React.FC = () => {
                       className={inputClass}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label htmlFor="goal-deadline" className="block text-sm font-semibold text-slate-600">Deadline</label>
+                  <div>
+                    <label htmlFor="goal-deadline" className={labelClass}>Deadline</label>
                     <input
                       id="goal-deadline"
                       type="date"
@@ -362,9 +363,8 @@ const FamilyGoalsScreen: React.FC = () => {
                       className={inputClass}
                     />
                   </div>
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="goal-reward" className="block text-sm font-semibold text-slate-600">Reward</label>
+                  <div>
+                    <label htmlFor="goal-reward" className={labelClass}>Reward</label>
                   <input
                     id="goal-reward"
                     type="text"
@@ -372,15 +372,16 @@ const FamilyGoalsScreen: React.FC = () => {
                     value={state.newGoal.reward}
                     onChange={(event) => dispatch({ type: 'SET_NEW_GOAL_FIELD', field: 'reward', value: event.target.value })}
                     className={inputClass}
-                    placeholder="Example: Family movie night"
+                    placeholder="Family movie night"
                   />
+                  </div>
                 </div>
 
                 {state.saveError ? (
                   <p role="alert" className="text-sm font-semibold text-alert">{state.saveError}</p>
                 ) : null}
 
-                <div className="flex gap-3">
+                <div className="flex gap-3 pt-1">
                   <FFButton variant="outline" className="flex-1" onClick={() => dispatch({ type: 'SET_SHOW_COMPOSER', showComposer: false })}>
                     Cancel
                   </FFButton>
@@ -428,7 +429,7 @@ const FamilyGoalsScreen: React.FC = () => {
                   const badge = statusBadge[goal.status] ?? statusBadge.Active;
                   const draft = progressDrafts[goal.id] ?? String(goal.currentValue);
                   return (
-                    <FFCard key={goal.id} variant="warm" className="space-y-3 p-4">
+                    <FFCard key={goal.id} variant="warm" className="space-y-2 p-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 space-y-1">
                           <p className="font-display text-base font-semibold text-primary">{goal.title}</p>
@@ -463,8 +464,8 @@ const FamilyGoalsScreen: React.FC = () => {
                             void handleUpdateProgress(goal);
                           }}
                         >
-                          <div className="flex-1 space-y-1">
-                            <label htmlFor={`progress-${goal.id}`} className="block text-xs font-semibold text-slate-600">
+                          <div className="flex-1">
+                            <label htmlFor={`progress-${goal.id}`} className={labelClass}>
                               Progress so far ({goal.unit})
                             </label>
                             <input

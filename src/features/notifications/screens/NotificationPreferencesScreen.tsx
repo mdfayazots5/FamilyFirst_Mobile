@@ -269,7 +269,7 @@ const NotificationPreferencesScreen: React.FC = () => {
     key: keyof NotificationPreferences,
     title: string,
     description: string,
-    icon: React.ReactNode,
+    _icon?: React.ReactNode,
   ) => {
     if (state.status !== 'ready') {
       return null;
@@ -278,27 +278,20 @@ const NotificationPreferencesScreen: React.FC = () => {
     const isEnabled = Boolean(state.prefs[key]);
 
     return (
-      <FFCard key={title} className="flex items-center justify-between gap-3 p-4 shadow-card">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-ff-sm bg-primary/5 text-primary">
-            {icon}
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-display font-semibold text-primary">{title}</p>
-            <p className="mt-1 text-sm text-gray-500">{description}</p>
-          </div>
-        </div>
-        <FFButton
-          type="button"
-          variant={isEnabled ? 'primary' : 'outline'}
-          size="sm"
-          onClick={() =>
-            dispatch({ type: 'UPDATE_PREF', key, value: !isEnabled })
-          }
-        >
-          {isEnabled ? 'On' : 'Off'}
-        </FFButton>
-      </FFCard>
+      <label key={title} className="flex min-h-11 items-center justify-between gap-3 py-1 font-body text-primary">
+        <span className="min-w-0">
+          <span className="block text-[13px] font-semibold leading-tight">{title}</span>
+          <span className="block text-xs leading-tight text-slate-600">{description}</span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="size-5 shrink-0 accent-primary"
+          checked={isEnabled}
+          aria-label={title}
+          onChange={(event) => dispatch({ type: 'UPDATE_PREF', key, value: event.target.checked })}
+        />
+      </label>
     );
   };
 
@@ -349,13 +342,13 @@ const NotificationPreferencesScreen: React.FC = () => {
         {state.status === 'ready' ? (
           <>
             {state.saveError ? (
-              <FFCard variant="warm" className="p-4 shadow-card">
+              <FFCard variant="warm" className="p-3 shadow-card">
                 <p className="text-sm text-alert">{state.saveError}</p>
               </FFCard>
             ) : null}
 
             {state.saveSuccess ? (
-              <FFCard variant="warm" className="p-4 shadow-card">
+              <FFCard variant="warm" className="p-3 shadow-card">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm text-success">Notification preferences saved.</p>
                   <FFButton
@@ -372,16 +365,16 @@ const NotificationPreferencesScreen: React.FC = () => {
 
             <section className="space-y-3">
               <FFSectionHeader icon={<Bell />} title="Alert Types" />
-              <div className="space-y-3">
+              <FFCard className="p-3 shadow-card">
                 {preferenceSections.map((section) =>
                   renderToggle(section.key, section.title, section.description, section.icon),
                 )}
-              </div>
+              </FFCard>
             </section>
 
             <section className="space-y-3">
               <FFSectionHeader icon={<Moon />} title="Quiet Hours" />
-              <FFCard className="space-y-3 p-4 shadow-card">
+              <FFCard className="space-y-2 p-3 shadow-card">
                 {renderToggle(
                   'quietHoursEnabled',
                   'Quiet hours',
@@ -390,9 +383,9 @@ const NotificationPreferencesScreen: React.FC = () => {
                 )}
 
                 {state.prefs.quietHoursEnabled ? (
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="block space-y-2">
-                      <span className="text-sm font-body font-semibold text-primary">Starts</span>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block">
+                      <span className="font-body text-[13px] font-semibold text-primary">Starts</span>
                       <input
                         type="time"
                         value={state.prefs.quietHoursStart}
@@ -403,11 +396,11 @@ const NotificationPreferencesScreen: React.FC = () => {
                             value: event.target.value,
                           })
                         }
-                        className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                        className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
                       />
                     </label>
-                    <label className="block space-y-2">
-                      <span className="text-sm font-body font-semibold text-primary">Ends</span>
+                    <label className="block">
+                      <span className="font-body text-[13px] font-semibold text-primary">Ends</span>
                       <input
                         type="time"
                         value={state.prefs.quietHoursEnd}
@@ -418,7 +411,7 @@ const NotificationPreferencesScreen: React.FC = () => {
                             value: event.target.value,
                           })
                         }
-                        className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                        className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
                       />
                     </label>
                   </div>
@@ -428,7 +421,7 @@ const NotificationPreferencesScreen: React.FC = () => {
 
             <section className="space-y-3">
               <FFSectionHeader icon={<Clock />} title="Digest Times" />
-              <FFCard className="space-y-3 p-4 shadow-card">
+              <FFCard className="space-y-2 p-3 shadow-card">
                 {renderToggle(
                   'weeklyDigestEnabled',
                   'Weekly digest',
@@ -436,9 +429,9 @@ const NotificationPreferencesScreen: React.FC = () => {
                   <Clock className="h-4 w-4" />,
                 )}
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="block space-y-2">
-                    <span className="text-sm font-body font-semibold text-primary">
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block">
+                    <span className="font-body text-[13px] font-semibold text-primary">
                       Morning digest
                     </span>
                     <input
@@ -451,12 +444,12 @@ const NotificationPreferencesScreen: React.FC = () => {
                           value: event.target.value,
                         })
                       }
-                      className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                      className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
                     />
                   </label>
 
-                  <label className="block space-y-2">
-                    <span className="text-sm font-body font-semibold text-primary">
+                  <label className="block">
+                    <span className="font-body text-[13px] font-semibold text-primary">
                       Evening digest
                     </span>
                     <input
@@ -469,14 +462,14 @@ const NotificationPreferencesScreen: React.FC = () => {
                           value: event.target.value,
                         })
                       }
-                      className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                      className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
                     />
                   </label>
                 </div>
               </FFCard>
             </section>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               <FFButton
                 className="w-full"
                 icon={<Save className="h-4 w-4" />}

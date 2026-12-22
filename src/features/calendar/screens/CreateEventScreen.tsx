@@ -1,14 +1,7 @@
 import React, { useEffect, useReducer, useState } from 'react';
 import { isAxiosError } from 'axios';
 import type { ApiResponse } from '../../../core/network/apiTypes';
-import {
-  Bell,
-  Calendar as CalendarIcon,
-  CheckCircle2,
-  Clock,
-  MapPin,
-  Users,
-} from 'lucide-react';
+import { Calendar as CalendarIcon, CheckCircle2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import {
@@ -21,7 +14,7 @@ import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
+import { FFFormCard, FFFormSection, FFPill, FFPillGrid, FFSwitchField, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 import { localInputToUtcIso } from '../../../core/utils/format';
@@ -273,205 +266,131 @@ const CreateEventScreen: React.FC = () => {
         ) : null}
 
         {bootstrapState.status === 'ready' && eventTypes.length > 0 && readyToEdit ? (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <section className="space-y-3">
-              <FFSectionHeader icon={<CalendarIcon />} title="Event Details" />
-              <FFCard className="space-y-3 p-4 shadow-card">
-                <label className="block space-y-2">
-                  <span className="text-sm font-body font-semibold text-primary">Title</span>
-                  <input
-                    type="text"
-                    required
-                    value={formData.title ?? ''}
-                    onChange={(event) => updateFormField('title', event.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                    placeholder="School annual day"
-                  />
-                </label>
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <FFFormCard>
+              <label className={labelClass}>
+                Title
+                <input
+                  type="text"
+                  required
+                  value={formData.title ?? ''}
+                  onChange={(event) => updateFormField('title', event.target.value)}
+                  className={stackedFieldClass}
+                  placeholder="School annual day"
+                />
+              </label>
 
-                <div className="grid gap-3 sm:grid-cols-2">
+              <FFFormSection title="Type">
+                <FFPillGrid>
                   {eventTypes.map((type) => (
-                    <FFButton
-                      key={type.id}
-                      type="button"
-                      variant={formData.type === type.value ? 'primary' : 'outline'}
-                      onClick={() => updateFormField('type', type.value)}
-                    >
+                    <FFPill key={type.id} selected={formData.type === type.value} onClick={() => updateFormField('type', type.value)}>
                       {type.label}
-                    </FFButton>
+                    </FFPill>
                   ))}
-                </div>
-              </FFCard>
-            </section>
+                </FFPillGrid>
+              </FFFormSection>
 
-            <section className="space-y-3">
-              <FFSectionHeader icon={<Clock />} title="Schedule" />
-              <FFCard className="space-y-3 p-4 shadow-card">
-                <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-primary/5 p-4">
-                  <div className="min-w-0">
-                    <p className="text-sm font-display font-semibold text-primary">All-day event</p>
-                    <p className="mt-1 text-sm text-gray-500">
-                      Use this when the family only needs the date, not a precise end time.
-                    </p>
-                  </div>
-                  <FFButton
-                    type="button"
-                    variant={formData.isAllDay ? 'primary' : 'outline'}
-                    size="sm"
-                    onClick={() => updateFormField('isAllDay', !formData.isAllDay)}
-                  >
-                    {formData.isAllDay ? 'On' : 'Off'}
-                  </FFButton>
-                </div>
+              <FFSwitchField label="All-day event" hint="(date only, no end time)" checked={!!formData.isAllDay}
+                onChange={(checked) => updateFormField('isAllDay', checked)} ariaLabel="All-day event" />
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="block space-y-2">
-                    <span className="text-sm font-body font-semibold text-primary">Start</span>
-                    <input
-                      type="datetime-local"
-                      required
-                      value={formData.startDateTime ?? ''}
-                      onChange={(event) => updateFormField('startDateTime', event.target.value)}
-                      className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                    />
-                  </label>
+              <label className={labelClass}>
+                Start
+                <input
+                  type="datetime-local"
+                  required
+                  value={formData.startDateTime ?? ''}
+                  onChange={(event) => updateFormField('startDateTime', event.target.value)}
+                  className={stackedFieldClass}
+                />
+              </label>
 
-                  {!formData.isAllDay ? (
-                    <label className="block space-y-2">
-                      <span className="text-sm font-body font-semibold text-primary">End</span>
-                      <input
-                        type="datetime-local"
-                        required
-                        value={formData.endDateTime ?? ''}
-                        onChange={(event) => updateFormField('endDateTime', event.target.value)}
-                        className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                      />
-                    </label>
-                  ) : null}
-                </div>
+              {!formData.isAllDay ? (
+                <label className={labelClass}>
+                  End
+                  <input
+                    type="datetime-local"
+                    required
+                    value={formData.endDateTime ?? ''}
+                    onChange={(event) => updateFormField('endDateTime', event.target.value)}
+                    className={stackedFieldClass}
+                  />
+                </label>
+              ) : null}
 
-                <div className="flex items-center justify-between gap-3 rounded-ff-sm bg-primary/5 p-4">
-                  <div className="min-w-0">
-                    <p className="text-sm font-display font-semibold text-primary">Recurring plan</p>
-                    <p className="mt-1 text-sm text-gray-500">
-                      Turn this on when the same event repeats on a regular pattern.
-                    </p>
-                  </div>
-                  <FFButton
-                    type="button"
-                    variant={formData.isRecurring ? 'primary' : 'outline'}
-                    size="sm"
-                    onClick={() => updateFormField('isRecurring', !formData.isRecurring)}
-                  >
-                    {formData.isRecurring ? 'On' : 'Off'}
-                  </FFButton>
-                </div>
+              <FFSwitchField label="Recurring plan" hint="(repeats on a pattern)" checked={!!formData.isRecurring}
+                onChange={(checked) => updateFormField('isRecurring', checked)} ariaLabel="Recurring plan" />
 
-                {formData.isRecurring ? (
-                  <label className="block space-y-2">
-                    <span className="text-sm font-body font-semibold text-primary">Repeat rule</span>
-                    <input
-                      type="text"
-                      value={formData.recurrenceRule ?? ''}
-                      onChange={(event) => updateFormField('recurrenceRule', event.target.value)}
-                      className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                      placeholder="FREQ=WEEKLY"
-                    />
-                  </label>
-                ) : null}
-              </FFCard>
-            </section>
-
-            <section className="space-y-3">
-              <FFSectionHeader icon={<Users />} title="Visibility" />
-              <FFCard className="space-y-3 p-4 shadow-card">
-                <p className="text-sm text-gray-500">
-                  Choose the main audience for this event. The mobile flow currently saves one
-                  visibility selection per event.
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {visibilityOptions.map(({ code, label }) => (
-                    <FFButton
-                      key={code}
-                      type="button"
-                      variant={selectedVisibility === code ? 'accent' : 'outline'}
-                      onClick={() => updateFormField('visibilityScope', [code])}
-                    >
-                      {label}
-                    </FFButton>
-                  ))}
-                </div>
-              </FFCard>
-            </section>
-
-            <section className="space-y-3">
-              <FFSectionHeader icon={<Bell />} title="Reminders" />
-              <FFCard className="space-y-3 p-4 shadow-card">
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {reminderOptions.map(({ value, label }) => {
-                    const selected = formData.reminders?.includes(value) ?? false;
-
-                    return (
-                      <FFButton
-                        key={value}
-                        type="button"
-                        variant={selected ? 'primary' : 'outline'}
-                        onClick={() => handleReminderToggle(value)}
-                      >
-                        {label}
-                      </FFButton>
-                    );
-                  })}
-                </div>
-                <p className="text-sm text-gray-500">Choose up to five reminders for one event.</p>
-              </FFCard>
-            </section>
-
-            <section className="space-y-3">
-              <FFSectionHeader icon={<MapPin />} title="Location and Notes" />
-              <FFCard className="space-y-3 p-4 shadow-card">
-                <label className="block space-y-2">
-                  <span className="text-sm font-body font-semibold text-primary">Location</span>
+              {formData.isRecurring ? (
+                <label className={labelClass}>
+                  Repeat rule
                   <input
                     type="text"
-                    value={formData.location ?? ''}
-                    onChange={(event) => updateFormField('location', event.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                    placeholder="School auditorium"
+                    value={formData.recurrenceRule ?? ''}
+                    onChange={(event) => updateFormField('recurrenceRule', event.target.value)}
+                    className={stackedFieldClass}
+                    placeholder="FREQ=WEEKLY"
                   />
                 </label>
+              ) : null}
 
-                <label className="block space-y-2">
-                  <span className="text-sm font-body font-semibold text-primary">Notes</span>
-                  <textarea
-                    rows={4}
-                    value={formData.description ?? ''}
-                    onChange={(event) => updateFormField('description', event.target.value)}
-                    className="w-full rounded-ff border border-black/5 bg-white px-4 py-3 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                    placeholder="Add the details everyone should know before the event."
-                  />
-                </label>
-              </FFCard>
-            </section>
+              <FFFormSection title="Visible to" hint="(one audience per event)">
+                <FFPillGrid columns={2}>
+                  {visibilityOptions.map(({ code, label }) => (
+                    <FFPill key={code} tone="accent" selected={selectedVisibility === code} onClick={() => updateFormField('visibilityScope', [code])}>
+                      {label}
+                    </FFPill>
+                  ))}
+                </FFPillGrid>
+              </FFFormSection>
 
-            <div className="space-y-3">
+              <FFFormSection title="Reminders" hint="(up to five)">
+                <FFPillGrid>
+                  {reminderOptions.map(({ value, label }) => (
+                    <FFPill key={value} selected={formData.reminders?.includes(value) ?? false} onClick={() => handleReminderToggle(value)}>
+                      {label}
+                    </FFPill>
+                  ))}
+                </FFPillGrid>
+              </FFFormSection>
+
+              <label className={labelClass}>
+                Location
+                <input
+                  type="text"
+                  value={formData.location ?? ''}
+                  onChange={(event) => updateFormField('location', event.target.value)}
+                  className={stackedFieldClass}
+                  placeholder="School auditorium"
+                />
+              </label>
+
+              <label className={labelClass}>
+                Notes
+                <textarea
+                  rows={2}
+                  value={formData.description ?? ''}
+                  onChange={(event) => updateFormField('description', event.target.value)}
+                  className={stackedFieldClass}
+                  placeholder="Details everyone should know"
+                />
+              </label>
+            </FFFormCard>
+
+            <div className="grid grid-cols-2 gap-2">
+              <FFButton
+                type="button"
+                variant="outline"
+                icon={<CalendarIcon className="h-4 w-4" />}
+                onClick={() => navigate('/calendar')}
+              >
+                Back
+              </FFButton>
               <FFButton
                 type="submit"
-                className="w-full"
                 icon={<CheckCircle2 className="h-4 w-4" />}
                 isLoading={isSubmitting}
               >
                 {isEditing ? 'Save event' : 'Create event'}
-              </FFButton>
-
-              <FFButton
-                type="button"
-                variant="outline"
-                className="w-full"
-                icon={<CalendarIcon className="h-4 w-4" />}
-                onClick={() => navigate('/calendar')}
-              >
-                Back to calendar
               </FFButton>
             </div>
           </form>

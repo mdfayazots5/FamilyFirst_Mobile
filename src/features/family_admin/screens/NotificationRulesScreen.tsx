@@ -1,24 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import {
   FamilyAdminL2Repository,
   NotificationRuleItem,
   NOTIFICATION_RULE_LABELS,
 } from '../repositories/FamilyAdminL2Repository';
-import FFCard from '../../../shared/components/FFCard';
 import FFButton from '../../../shared/components/FFButton';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
+import { FFFormCard, FFFormMessage, FFFormSection, FFInlineField } from '../../../shared/components/FFFormParts';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 
 // AC notification rules (R6). The API persists one `isEnabled` flag per family rule (plus priority / delay), so
 // the screen edits exactly that. Before R6 it showed six hardcoded rules with ids '1'–'6' and per-role recipient
 // and channel toggles that no endpoint stores; saving sent the fake ids and failed silently.
 // [VERIFY — Product Document AC "notification intelligence"] per-role recipients / channels need a backend contract first.
+// Layout (FF-170): one compact card, switch per row, Save inline under the card.
 
 const NotificationRulesScreen: React.FC = () => {
   const { user } = useAuth();
@@ -68,61 +68,46 @@ const NotificationRulesScreen: React.FC = () => {
 
   return (
     <div>
-      <FFPageHeader
-        title="Notification Rules"
-        subtitle="Choose which family events send notifications"
-        showBack
-        rightAction={
-          <FFButton
-            size="sm"
-            icon={<Save className="w-4 h-4" />}
-            onClick={() => void handleSave()}
-            isLoading={isSaving}
-            disabled={changed.length === 0}
-          >
-            Save
-          </FFButton>
-        }
-      />
+      <FFPageHeader title="Notification Rules" subtitle="Choose which family events send notifications" showBack />
 
-      <main className="space-y-4 page-enter">
-        <FFSectionHeader icon={<Bell className="w-[18px] h-[18px]" />} title="Events" />
-
-        {saveError && <p role="alert" className="font-body text-sm text-alert">{saveError}</p>}
-        {saved && !saveError && <p className="font-body text-sm text-success">Notification rules saved.</p>}
-
+      <main className="space-y-3 page-enter">
         {resource.isLoading ? (
           <div className="space-y-3">
-            {[...Array(6)].map((_, i) => <FFShimmer key={i} className="h-16 rounded-ff" />)}
+            {[...Array(6)].map((_, i) => <FFShimmer key={i} className="h-11 rounded-ff" />)}
           </div>
         ) : loadError ? (
           <FFErrorState message={loadError} type={resource.errorKind} onRetry={familyId ? resource.reload : undefined} />
         ) : rules.length === 0 ? (
           <FFEmptyState title="No notification rules" message="This family has no configurable notification rules yet." />
         ) : (
-          <FFCard className="overflow-hidden">
-            {rules.map((rule, index) => {
-              const isOn = enabled[rule.ruleId] ?? rule.isEnabled;
-              return (
-                <label
-                  key={rule.ruleId}
-                  className={`flex items-center justify-between gap-3 px-4 min-h-[56px] cursor-pointer ${index > 0 ? 'border-t border-black/5' : ''}`}
-                >
-                  <span className="font-body text-sm font-medium text-primary">
-                    {NOTIFICATION_RULE_LABELS[rule.ruleKey] ?? rule.ruleKey}
-                  </span>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    checked={isOn}
-                    onChange={e => setEnabled(prev => ({ ...prev, [rule.ruleId]: e.target.checked }))}
-                    className="w-6 h-6 accent-primary"
-                    aria-label={`${NOTIFICATION_RULE_LABELS[rule.ruleKey] ?? rule.ruleKey} notifications`}
-                  />
-                </label>
-              );
-            })}
-          </FFCard>
+          <form className="space-y-3" noValidate onSubmit={event => { event.preventDefault(); void handleSave(); }}>
+            <fieldset disabled={isSaving}>
+              <FFFormCard>
+                <FFFormSection title="Send a notification for">
+                  {rules.map(rule => {
+                    const label = NOTIFICATION_RULE_LABELS[rule.ruleKey] ?? rule.ruleKey;
+                    return (
+                      <FFInlineField key={rule.ruleId} label={label}>
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          checked={enabled[rule.ruleId] ?? rule.isEnabled}
+                          onChange={e => setEnabled(prev => ({ ...prev, [rule.ruleId]: e.target.checked }))}
+                          className="size-5 shrink-0 accent-primary"
+                          aria-label={`${label} notifications`}
+                        />
+                      </FFInlineField>
+                    );
+                  })}
+                </FFFormSection>
+              </FFFormCard>
+            </fieldset>
+            {saveError && <FFFormMessage ok={false}>{saveError}</FFFormMessage>}
+            {saved && !saveError && <FFFormMessage ok>Notification rules saved.</FFFormMessage>}
+            <FFButton type="submit" className="w-full" icon={<Save className="w-4 h-4" />} isLoading={isSaving} disabled={changed.length === 0}>
+              Save
+            </FFButton>
+          </form>
         )}
       </main>
     </div>

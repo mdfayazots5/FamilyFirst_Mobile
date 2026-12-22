@@ -218,7 +218,7 @@ function VersionForm({ current, disabled, isSaving, onSave }: {
         <input id="minimum-app-version" aria-describedby="version-description" type="text"
           pattern="[0-9]+[.][0-9]+[.][0-9]+" title="Enter three numbers separated by periods, such as 1.2.0."
           maxLength={32} required disabled={disabled} value={version} onChange={event => setVersion(event.target.value)}
-          className="min-h-12 w-full rounded-xl border border-primary/20 px-3 text-sm text-primary sm:w-48" />
+          className="w-full rounded-xl border border-primary/20 px-3 text-sm text-primary sm:w-48" />
         <FFButton type="submit" size="sm" aria-label="Save minimum app version" disabled={disabled || value === current} isLoading={isSaving}>
           Save version
         </FFButton>

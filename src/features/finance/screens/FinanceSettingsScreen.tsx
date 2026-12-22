@@ -150,7 +150,7 @@ const FinanceSettingsContent: React.FC = () => {
                         <button
                           onClick={() => handleRevoke(m.memberId)}
                           disabled={revoking === m.memberId}
-                          className="flex items-center gap-1 font-body text-xs text-alert border border-alert/20 px-2 py-1.5 rounded-xl disabled:opacity-50"
+                          className="flex items-center gap-1 font-body text-xs text-alert min-h-11 border border-alert/20 px-3 rounded-xl disabled:opacity-50"
                         >
                           {revoking === m.memberId
                             ? <RefreshCw className="w-3 h-3 animate-spin" />
@@ -161,7 +161,7 @@ const FinanceSettingsContent: React.FC = () => {
                         <button
                           onClick={() => handleInvite(m.memberId)}
                           disabled={inviting === m.memberId}
-                          className="flex items-center gap-1 font-body text-xs text-primary border border-black/10 px-2 py-1.5 rounded-xl disabled:opacity-50"
+                          className="flex items-center gap-1 font-body text-xs text-primary min-h-11 border border-black/10 px-3 rounded-xl disabled:opacity-50"
                         >
                           {inviting === m.memberId
                             ? <RefreshCw className="w-3 h-3 animate-spin" />

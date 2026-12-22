@@ -8,14 +8,14 @@ import {
   AllergyEntry,
 } from '../repositories/MedicalRepository';
 import FFButton from '../../../shared/components/FFButton';
-import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import { FFFieldGrid, FFFormCard, FFFormSection, FFSwitchField, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 import { INDIA_COUNTRY_CODE, INDIAN_MOBILE_ERROR, INDIAN_MOBILE_LENGTH, isValidIndianMobile, toIndianE164, toIndianMobileDigits } from '../../../core/utils/indianPhone';
 
-const inputClass = "w-full h-12 px-3 bg-bg-cream rounded-xl border border-black/5 font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20";
+const fieldClass = 'w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary';
 
 type LoadState =
   | { status: 'loading' }
@@ -160,145 +160,133 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
     <div>
       {header}
 
-      <div className="space-y-4">
-        {createMode && (
-          <label className="block space-y-2 font-body text-sm font-semibold text-primary">
-            <span>Family member</span>
-            <select className={inputClass} value={selectedId} disabled={isSaving} onChange={event => setSelectedId(event.target.value)}>
-              <option value="">Select a family member</option>
-              {loadState.members.map(member => <option key={familyMemberIdOf(member)} value={familyMemberIdOf(member)}>{member.name}</option>)}
-            </select>
-          </label>
-        )}
+      <div className="space-y-3">
+        <FFFormCard>
+          {createMode && (
+            <label className={labelClass}>
+              Family member
+              <select className={stackedFieldClass} value={selectedId} disabled={isSaving} onChange={event => setSelectedId(event.target.value)}>
+                <option value="">Select a family member</option>
+                {loadState.members.map(member => <option key={familyMemberIdOf(member)} value={familyMemberIdOf(member)}>{member.name}</option>)}
+              </select>
+            </label>
+          )}
 
-        {/* Blood Group */}
-        <div>
-          <label className="font-body text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">
-            Blood Group *
-          </label>
-          <div className="grid grid-cols-4 gap-2">
-            {bloodGroups.map(({ code: bg }) => (
-              <button
-                key={bg}
-                onClick={() => setBloodGroup(bg)}
-                className={`py-2.5 rounded-xl font-numbers font-bold text-sm transition-colors ${
-                  bloodGroup === bg
-                    ? 'bg-alert text-white'
-                    : 'bg-white text-gray-600 border border-black/5 hover:border-alert/30'
-                }`}
-              >
-                {bg}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Allergies */}
-        <div>
-          <label className="font-body text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">
-            Known Allergies
-            {allergies.length === 0 && (
-              <span className="ml-2 text-accent normal-case font-normal">Important for emergency care</span>
-            )}
-          </label>
-          <div className="space-y-2 mb-3">
-            {allergies.map((a, i) => (
-              <div key={i} className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-black/5">
-                <span className="flex-1 font-body text-sm text-primary">{a.text}</span>
-                <span className="font-body text-xs text-accent bg-accent/10 px-2 py-0.5 rounded-full">{a.category}</span>
-                <button onClick={() => removeAllergy(i)} aria-label="Remove allergy">
-                  <Trash2 className="w-3.5 h-3.5 text-alert" />
+          {/* Blood Group */}
+          <FFFormSection title="Blood group *">
+            <div className="grid grid-cols-4 gap-1.5">
+              {bloodGroups.map(({ code: bg }) => (
+                <button
+                  key={bg}
+                  type="button"
+                  aria-pressed={bloodGroup === bg}
+                  onClick={() => setBloodGroup(bg)}
+                  className={`min-h-11 rounded-xl border font-numbers text-sm font-bold transition-colors ${
+                    bloodGroup === bg
+                      ? 'border-alert bg-alert text-white'
+                      : 'border-black/10 bg-white text-gray-600'
+                  }`}
+                >
+                  {bg}
                 </button>
+              ))}
+            </div>
+          </FFFormSection>
+
+          {/* Allergies */}
+          <FFFormSection title="Known allergies" hint={allergies.length === 0 ? '· important for emergency care' : undefined}>
+            {allergies.length > 0 && (
+              <div className="mb-1.5 space-y-1">
+                {allergies.map((a, i) => (
+                  <div key={i} className="flex min-h-11 items-center gap-2 rounded-xl border border-black/10 bg-white px-3">
+                    <span className="flex-1 font-body text-[13px] text-primary">{a.text}</span>
+                    <span className="rounded-full bg-accent/10 px-2 py-0.5 font-body text-xs text-accent">{a.category}</span>
+                    <button type="button" onClick={() => removeAllergy(i)} aria-label="Remove allergy" className="flex size-11 items-center justify-center">
+                      <Trash2 className="h-4 w-4 text-alert" />
+                    </button>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <input
-              value={newAllergyText}
-              onChange={e => setNewAllergyText(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && addAllergy()}
-              placeholder="Add allergy…"
-              className="flex-1 px-3 py-2.5 bg-white rounded-xl border border-black/5 font-body text-sm focus:outline-none focus:ring-1 focus:ring-primary/20"
-            />
-            <select
-              value={newAllergyCategory}
-              onChange={e => setNewAllergyCategory(e.target.value)}
-              className="px-2 py-2.5 bg-white rounded-xl border border-black/5 font-body text-xs focus:outline-none"
-            >
-              {allergyCategories.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
-            </select>
-            <button
-              onClick={addAllergy}
-              className="p-2.5 bg-primary text-white rounded-xl"
-              aria-label="Add allergy"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Chronic Conditions */}
-        <div>
-          <label className="font-body text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">
-            Chronic Conditions
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {conditionOptions.map(({ code: c }) => (
-              <button
-                key={c}
-                onClick={() => toggleCondition(c)}
-                className={`px-3 py-1.5 rounded-full font-body text-sm font-medium transition-colors ${
-                  chronicConditions.includes(c)
-                    ? 'bg-primary text-white'
-                    : 'bg-white text-gray-600 border border-black/5'
-                }`}
+            )}
+            <div className="flex gap-1.5">
+              <input
+                value={newAllergyText}
+                onChange={e => setNewAllergyText(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && addAllergy()}
+                placeholder="Add allergy…"
+                className="min-w-0 flex-1 rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary"
+              />
+              <select
+                value={newAllergyCategory}
+                onChange={e => setNewAllergyCategory(e.target.value)}
+                className="w-28 rounded-xl border border-primary/20 bg-white px-2 font-body text-xs text-primary"
               >
-                {c}
+                {allergyCategories.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
+              </select>
+              <button
+                type="button"
+                onClick={addAllergy}
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white"
+                aria-label="Add allergy"
+              >
+                <Plus className="h-4 w-4" />
               </button>
-            ))}
-          </div>
-        </div>
+            </div>
+          </FFFormSection>
 
-        {/* Primary Doctor */}
-        <FFCard className="p-4 space-y-3">
-          <p className="font-body text-xs font-semibold text-gray-400 uppercase tracking-wider">Primary Doctor</p>
-          <input value={doctorName} onChange={e => setDoctorName(e.target.value)} placeholder="Doctor name" className={inputClass} />
-          <div className="flex items-center gap-2">
-            <span className="font-body text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
-            <input value={doctorPhone} onChange={e => { setDoctorPhone(toIndianMobileDigits(e.target.value)); setPhoneError(null); }} placeholder="10-digit mobile number" type="tel" inputMode="numeric" maxLength={INDIAN_MOBILE_LENGTH} aria-label="Doctor mobile number" className={inputClass} />
-          </div>
-        </FFCard>
+          {/* Chronic Conditions */}
+          <FFFormSection title="Chronic conditions">
+            <div className="flex flex-wrap gap-1.5">
+              {conditionOptions.map(({ code: c }) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={chronicConditions.includes(c)}
+                  onClick={() => toggleCondition(c)}
+                  className={`min-h-11 rounded-full px-3 font-body text-[13px] font-semibold transition-colors ${
+                    chronicConditions.includes(c)
+                      ? 'bg-primary text-white'
+                      : 'border border-black/10 bg-white text-gray-600'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </FFFormSection>
 
-        {/* Emergency Contact */}
-        <FFCard className="p-4 space-y-3">
-          <p className="font-body text-xs font-semibold text-gray-400 uppercase tracking-wider">Emergency Contact</p>
-          <input value={contactName} onChange={e => setContactName(e.target.value)} placeholder="Contact name" className={inputClass} />
-          <input value={contactRelationship} onChange={e => setContactRelationship(e.target.value)} placeholder="Relationship (e.g. Mother)" className={inputClass} />
-          <div className="flex items-center gap-2">
-            <span className="font-body text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
-            <input value={contactPhone} onChange={e => { setContactPhone(toIndianMobileDigits(e.target.value)); setPhoneError(null); }} placeholder="10-digit mobile number" type="tel" inputMode="numeric" maxLength={INDIAN_MOBILE_LENGTH} aria-label="Emergency contact mobile number" className={inputClass} />
-          </div>
-          {phoneError ? <p role="alert" className="font-body text-xs text-alert">{phoneError}</p> : null}
-        </FFCard>
+          {/* Primary Doctor */}
+          <FFFormSection title="Primary doctor">
+            <FFFieldGrid>
+              <input value={doctorName} onChange={e => setDoctorName(e.target.value)} placeholder="Doctor name" aria-label="Doctor name" className={fieldClass} />
+              <div className="flex items-center gap-1.5">
+                <span className="font-body text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
+                <input value={doctorPhone} onChange={e => { setDoctorPhone(toIndianMobileDigits(e.target.value)); setPhoneError(null); }} placeholder="Mobile" type="tel" inputMode="numeric" maxLength={INDIAN_MOBILE_LENGTH} aria-label="Doctor mobile number" className={`${fieldClass} min-w-0`} />
+              </div>
+            </FFFieldGrid>
+          </FFFormSection>
 
-        {/* Organ Donor */}
-        <FFCard className="p-4 flex items-center justify-between">
-          <div>
-            <p className="font-body text-sm font-semibold text-primary">Organ Donor</p>
-            <p className="font-body text-xs text-gray-400 mt-0.5">Adults only · Shown on emergency card if enabled</p>
-          </div>
-          <button
-            onClick={() => setOrganDonor(v => !v)}
-            className={`w-12 h-6 rounded-full transition-colors flex-shrink-0 relative ${organDonor ? 'bg-success' : 'bg-black/10'}`}
-            aria-label="Toggle organ donor"
-          >
-            <span className={`block w-5 h-5 bg-white rounded-full shadow mx-0.5 transition-transform ${organDonor ? 'translate-x-6' : 'translate-x-0'}`} />
-          </button>
-        </FFCard>
+          {/* Emergency Contact */}
+          <FFFormSection title="Emergency contact">
+            <FFFieldGrid>
+              <input value={contactName} onChange={e => setContactName(e.target.value)} placeholder="Contact name" aria-label="Contact name" className={fieldClass} />
+              <input value={contactRelationship} onChange={e => setContactRelationship(e.target.value)} placeholder="Relationship" aria-label="Relationship" className={fieldClass} />
+            </FFFieldGrid>
+            <div className="mt-1.5 flex items-center gap-1.5">
+              <span className="font-body text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
+              <input value={contactPhone} onChange={e => { setContactPhone(toIndianMobileDigits(e.target.value)); setPhoneError(null); }} placeholder="10-digit mobile number" type="tel" inputMode="numeric" maxLength={INDIAN_MOBILE_LENGTH} aria-label="Emergency contact mobile number" className={`${fieldClass} min-w-0 flex-1`} />
+            </div>
+            {phoneError ? <p role="alert" className="mt-1 font-body text-xs text-alert">{phoneError}</p> : null}
+          </FFFormSection>
+
+          {/* Organ Donor */}
+          <FFSwitchField label="Organ donor" hint="(adults only · shown on the emergency card)" checked={organDonor}
+            onChange={setOrganDonor} ariaLabel="Toggle organ donor" />
+        </FFFormCard>
 
         {isSaved ? (
-          <div className="flex items-center justify-center gap-2 py-3 bg-success/10 rounded-ff">
-            <CheckCircle className="w-5 h-5 text-success" />
+          <div className="flex items-center justify-center gap-2 rounded-ff bg-success/10 py-3">
+            <CheckCircle className="h-5 w-5 text-success" />
             <span className="font-body text-sm font-medium text-success">Profile saved!</span>
           </div>
         ) : (

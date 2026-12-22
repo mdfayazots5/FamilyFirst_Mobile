@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Calendar, CheckCircle2, Clock, Info, Repeat, Users } from 'lucide-react';
+import { CheckCircle2, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { AttendanceRepository } from '../repositories/AttendanceRepository';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
+import { FFFieldGrid, FFFormCard, FFInlineField, FFSwitchField, inlineFieldClass, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
 import { toLocalIsoDate } from '../../../core/utils/format';
 
 const CreateSessionScreen: React.FC = () => {
@@ -66,134 +66,87 @@ const CreateSessionScreen: React.FC = () => {
           </FFCard>
         ) : null}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <section className="space-y-3">
-            <FFSectionHeader icon={<Users />} title="Class details" />
-            <FFCard className="space-y-3 p-4">
-              <label className="block space-y-2">
-                <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                  Subject
-                </span>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <FFFormCard>
+            <FFFieldGrid>
+              <label className={labelClass}>
+                Subject
                 <input
                   required
                   value={subject}
                   onChange={(event) => setSubject(event.target.value)}
-                  className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                  className={stackedFieldClass}
                   placeholder="Mathematics"
                 />
               </label>
-
-              <label className="block space-y-2">
-                <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                  Session name
-                </span>
+              <label className={labelClass}>
+                Session name
                 <input
                   required
                   value={batch}
                   onChange={(event) => setBatch(event.target.value)}
-                  className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                  className={stackedFieldClass}
                   placeholder="Batch A"
                 />
               </label>
-            </FFCard>
-          </section>
-
-          <section className="space-y-3">
-            <FFSectionHeader icon={<Calendar />} title="Schedule" />
-            <FFCard className="grid gap-3 p-4 sm:grid-cols-2">
-              <label className="block space-y-2">
-                <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                  Date
-                </span>
+              <label className={labelClass}>
+                Date
                 <input
                   required
                   type="date"
                   value={scheduledDate}
                   onChange={(event) => setScheduledDate(event.target.value)}
-                  className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                  className={stackedFieldClass}
                 />
               </label>
-
-              <label className="block space-y-2">
-                <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                  Start time
-                </span>
+              <label className={labelClass}>
+                Start time
                 <input
                   required
                   type="time"
                   value={startTime}
                   onChange={(event) => setStartTime(event.target.value)}
-                  className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
+                  className={stackedFieldClass}
                 />
               </label>
+            </FFFieldGrid>
 
-              <label className="block space-y-2 sm:col-span-2">
-                <span className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">
-                  End time
-                </span>
-                <input
-                  type="time"
-                  value={endTime}
-                  onChange={(event) => setEndTime(event.target.value)}
-                  className="min-h-12 w-full rounded-xl border border-black/5 bg-white px-4 text-sm text-primary outline-none transition-colors focus:border-primary/20"
-                />
-              </label>
-            </FFCard>
-          </section>
+            <FFInlineField label="End time" hint="(optional)">
+              <input
+                type="time"
+                value={endTime}
+                onChange={(event) => setEndTime(event.target.value)}
+                className={`${inlineFieldClass} w-36`}
+              />
+            </FFInlineField>
 
-          <section className="space-y-3">
-            <FFSectionHeader icon={<Repeat />} title="Recurrence" />
-            <FFCard className="flex items-center justify-between gap-3 p-4">
-              <div className="min-w-0">
-                <p className="font-display text-sm font-semibold text-primary">Repeat weekly</p>
-                <p className="mt-1 text-sm text-gray-500">
-                  Use this when the same session runs every week.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsRecurring((current) => !current)}
-                className={`flex min-h-12 min-w-12 items-center rounded-full p-1 transition-colors ${
-                  isRecurring ? 'bg-primary' : 'bg-black/10'
-                }`}
-                aria-label="Toggle recurring session"
-              >
-                <span
-                  className={`h-10 w-10 rounded-full bg-white transition-transform ${
-                    isRecurring ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </FFCard>
-          </section>
+            <FFSwitchField label="Repeat weekly" hint="(same session every week)" checked={isRecurring}
+              onChange={setIsRecurring} ariaLabel="Toggle recurring session" />
 
-          <FFCard variant="warm" className="space-y-3 p-4">
-            <FFSectionHeader icon={<Info />} title="Session rules" />
-            <ul className="space-y-2 text-sm text-gray-600">
+            <ul className="list-disc space-y-0.5 pl-4 font-body text-xs text-gray-600">
               <li>Schedule within 7 days in the past and 30 days in the future.</li>
-              <li>When an end time is entered, it must be later than the start time.</li>
-              <li>Attendance submission will auto-fill any assigned child not marked manually.</li>
+              <li>An end time must be later than the start time.</li>
+              <li>Attendance submission auto-fills any assigned child not marked manually.</li>
             </ul>
-          </FFCard>
+          </FFFormCard>
 
-          <FFButton
-            type="submit"
-            className="w-full"
-            icon={<CheckCircle2 className="h-4 w-4" />}
-            isLoading={isSubmitting}
-          >
-            Create session
-          </FFButton>
-
-          <FFButton
-            type="button"
-            variant="outline"
-            className="w-full"
-            icon={<Clock className="h-4 w-4" />}
-            onClick={() => navigate('/teacher')}
-          >
-            Back to sessions
-          </FFButton>
+          <div className="grid grid-cols-2 gap-2">
+            <FFButton
+              type="button"
+              variant="outline"
+              icon={<Clock className="h-4 w-4" />}
+              onClick={() => navigate('/teacher')}
+            >
+              Back
+            </FFButton>
+            <FFButton
+              type="submit"
+              icon={<CheckCircle2 className="h-4 w-4" />}
+              isLoading={isSubmitting}
+            >
+              Create session
+            </FFButton>
+          </div>
         </form>
       </main>
     </div>

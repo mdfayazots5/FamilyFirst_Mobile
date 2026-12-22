@@ -185,8 +185,8 @@ function AddVaccinationForm({ familyId, memberId, onSaved, onCancel }: {
   };
 
   return (
-    <form aria-label="Add vaccination" onSubmit={save} noValidate className="space-y-3 rounded-ff border border-black/5 bg-white p-4 shadow-card">
-      <fieldset disabled={isSaving} className="space-y-3">
+    <form aria-label="Add vaccination" onSubmit={save} noValidate className="space-y-2 rounded-ff border border-black/5 bg-white p-3 shadow-card">
+      <fieldset disabled={isSaving} className="space-y-2">
         <label className="block font-body text-[13px] font-semibold text-primary">
           Vaccine name
           <input name="name" maxLength={200} autoFocus className={fieldClass} placeholder="e.g. MMR second dose" />

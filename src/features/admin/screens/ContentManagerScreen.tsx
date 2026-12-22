@@ -181,23 +181,23 @@ const ContentManagerScreen: React.FC = () => {
               </div>
 
               {/* Modal body */}
-              <div className="p-4 space-y-3">
+              <div className="p-3 space-y-2">
                 <div className="space-y-1.5">
-                  <label className="font-body font-semibold text-xs text-gray-500 uppercase tracking-wider">
+                  <label className="font-body text-[13px] font-semibold text-primary">
                     Title
                   </label>
                   <input
                     type="text"
-                    className="w-full h-12 px-4 bg-white border border-black/5 rounded-xl font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+                    className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary focus:outline-none focus:border-primary"
                     defaultValue={selectedItem.title}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="font-body font-semibold text-xs text-gray-500 uppercase tracking-wider">
+                  <label className="font-body text-[13px] font-semibold text-primary">
                     Content
                   </label>
                   <textarea
-                    className="w-full px-4 py-3 bg-white border border-black/5 rounded-xl font-body text-sm text-primary h-28 resize-none focus:outline-none focus:ring-1 focus:ring-primary/20"
+                    className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary min-h-[88px] resize-none focus:outline-none focus:border-primary"
                     defaultValue={selectedItem.content}
                   />
                 </div>
