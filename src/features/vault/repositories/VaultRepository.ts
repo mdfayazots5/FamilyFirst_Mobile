@@ -7,6 +7,7 @@ import { getMasters } from '../../../core/repositories/MasterDataRepository';
 import {
   downloadEmergencyFile, EmergencyOfflineStore, isEmergencyAccessFailure, isEmergencyNetworkFailure,
   type EmergencyLoad,
+  type EmergencyFolderContact,
 } from '../../../core/cache/EmergencyOfflineStore';
 import { SecureStorageService } from '../../../core/storage/SecureStorageService';
 
@@ -193,6 +194,25 @@ export const VaultRepository = {
 
   getEmergencyDocuments: async (familyId: string): Promise<VaultDocument[]> => {
     return (await VaultRepository.loadEmergencyDocuments(familyId)).data;
+  },
+
+  /** FF-056: emergency contacts for the folder; falls back to the sealed offline copy when the network fails. */
+  loadEmergencyContacts: async (familyId: string): Promise<EmergencyLoad<EmergencyFolderContact[]>> => {
+    const scope = SecureStorageService.getEmergencyCacheScope(familyId);
+    try {
+      const response = await apiClient.get<ApiResponse<EmergencyFolderContact[]>>(
+        resolvePath(MasterApiReference.Vault.EmergencyContacts, { familyId }),
+      );
+      const contacts = requireApiData(response.data, 'VaultRepository.loadEmergencyContacts');
+      if (scope) await EmergencyOfflineStore.saveContacts(scope, contacts).catch(() => undefined);
+      return { data: contacts, fromCache: false };
+    } catch (error) {
+      if (scope && isEmergencyNetworkFailure(error)) {
+        const cached = await EmergencyOfflineStore.getContacts(scope).catch(() => undefined);
+        if (cached) return { data: cached, fromCache: true };
+      }
+      throw error;
+    }
   },
 
   loadEmergencyDocuments: async (familyId: string): Promise<EmergencyLoad<VaultDocument[]>> => {

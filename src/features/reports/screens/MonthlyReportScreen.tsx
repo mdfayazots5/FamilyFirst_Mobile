@@ -34,7 +34,8 @@ const MonthlyFamilyView: React.FC<{
   report: MonthlyFamilyReport;
   onChildSelect: (id: string) => void;
 }> = ({ report, onChildSelect }) => {
-  const { narrativeHeadline, children, expiringDocuments, healthReminders, totalFeedbackCount } = report;
+  const { narrativeHeadline, children, expiringDocuments, healthReminders, totalFeedbackCount, financeSnapshot } = report;
+  const rupees = (value: number) => `₹${Math.round(value).toLocaleString('en-IN')}`;
 
   return (
     <div className="space-y-4">
@@ -116,6 +117,24 @@ const MonthlyFamilyView: React.FC<{
           </div>
         </FFCard>
       )}
+
+      {/* Finance snapshot (FF-090): only the finance manager receives it; everyone else sees why it is absent. */}
+      <FFCard className="p-4">
+        <p className="mb-2 font-body text-[13px] font-semibold uppercase tracking-wide text-slate-600">Family finance</p>
+        {financeSnapshot ? (
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div><p className="ff-stat-value text-primary">{rupees(financeSnapshot.totalIncome)}</p><p className="font-body text-xs text-slate-600">Income</p></div>
+            <div><p className="ff-stat-value text-primary">{rupees(financeSnapshot.totalSpend)}</p><p className="font-body text-xs text-slate-600">Spend</p></div>
+            <div><p className="ff-stat-value text-primary">{financeSnapshot.savingsRate}%</p><p className="font-body text-xs text-slate-600">Saved</p></div>
+            <p className="col-span-3 mt-1 font-body text-xs text-slate-600">
+              {financeSnapshot.topCategory ? `Top spend: ${financeSnapshot.topCategory}` : 'Category breakdown is private for this family.'}
+              {financeSnapshot.alertCount > 0 ? ` · ${financeSnapshot.alertCount} alert${financeSnapshot.alertCount === 1 ? '' : 's'}` : ''}
+            </p>
+          </div>
+        ) : (
+          <p className="font-body text-sm text-slate-600">Family finances are shown only to the family member chosen as finance manager.</p>
+        )}
+      </FFCard>
 
       {/* Health reminders */}
       {healthReminders.length > 0 && (

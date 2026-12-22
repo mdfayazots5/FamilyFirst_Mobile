@@ -1,6 +1,7 @@
 import React, { useEffect, useReducer, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldAlert, ExternalLink } from 'lucide-react';
+import { ShieldAlert, ExternalLink, Phone } from 'lucide-react';
+import type { EmergencyFolderContact } from '../../../core/cache/EmergencyOfflineStore';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { VaultRepository } from '../repositories/VaultRepository';
 import type { VaultDocument } from '../repositories/VaultRepository';
@@ -24,6 +25,7 @@ const EmergencyFolderScreen: React.FC = () => {
   const familyId = user?.familyId;
   const [folder, setFolder] = useReducer((_previous: FolderState, next: FolderState) => next, { status: 'loading' });
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [contacts, setContacts] = useState<EmergencyFolderContact[] | null>(null);
   const [selectedFile, setSelectedFile] = useState<VaultDocument | null>(null);
   const [preview, setPreview] = useState<FilePreview | 'loading' | 'unavailable'>('loading');
 
@@ -35,6 +37,10 @@ const EmergencyFolderScreen: React.FC = () => {
       setFolder({ status: 'error' });
       return;
     }
+    // FF-056: the family's emergency contacts load beside the documents (and from the offline copy when offline).
+    void VaultRepository.loadEmergencyContacts(familyId)
+      .then(({ data }) => { if (active) setContacts(data); })
+      .catch(() => { if (active) setContacts([]); });
     void VaultRepository.loadEmergencyDocuments(familyId)
       .then(({ data, fromCache }) => { if (active) setFolder({ status: 'ready', documents: data, fromCache }); })
       .catch(() => { if (active) setFolder({ status: 'error' }); });
@@ -112,6 +118,30 @@ const EmergencyFolderScreen: React.FC = () => {
             <FFButton className="ml-2" variant="outline" onClick={() => setSelectedFile(null)}>Close</FFButton>
           </FFCard>
         )}
+
+        {/* Emergency contacts (FF-056): set by the Family Admin under Emergency Access; tap to call. */}
+        <div className="space-y-2">
+          <FFSectionHeader icon={<Phone className="w-[18px] h-[18px]" />} title="Emergency contacts" />
+          {contacts === null ? (
+            <FFShimmer className="h-14 rounded-ff" />
+          ) : contacts.length === 0 ? (
+            <FFCard className="p-4">
+              <p className="font-body text-sm text-slate-500">No emergency contacts yet. A Family Admin can add up to three in Emergency Access settings.</p>
+            </FFCard>
+          ) : (
+            <FFCard className="divide-y divide-black/5 p-0">
+              {contacts.map((contact) => (
+                <a key={contact.phoneNumber} href={`tel:${contact.phoneNumber}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+                  <span className="min-w-0">
+                    <span className="block truncate font-body text-sm font-semibold text-primary">{contact.name}</span>
+                    <span className="block font-body text-xs text-slate-500">{contact.relationship} · {contact.phoneNumber}</span>
+                  </span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-alert text-white" aria-hidden="true"><Phone className="h-4 w-4" /></span>
+                </a>
+              ))}
+            </FFCard>
+          )}
+        </div>
 
         {/* Priority documents */}
         <div className="space-y-3">

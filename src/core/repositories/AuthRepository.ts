@@ -108,6 +108,11 @@ export const AuthRepository = {
     return mapApiAuthResponse(requireApiData(response.data, 'AuthRepository.auth'));
   },
 
+  /** POST /auth/set-pin — change the signed-in user's own PIN; currentPin is required when a PIN exists (FF-054). */
+  setPin: async (pin: string, currentPin: string): Promise<void> => {
+    await apiClient.post<ApiResponse<boolean>>(MasterApiReference.Auth.SetPin, { pin, currentPin });
+  },
+
   sendOtp: async (phoneNumber: string, countryCode: string) => {
     const response = await apiClient.post<ApiResponse<SendOtpResponse>>(MasterApiReference.Auth.SendOtp, { phoneNumber, countryCode });
     return requireApiData(response.data, 'AuthRepository.sendOtp');

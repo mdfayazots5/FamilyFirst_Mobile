@@ -73,6 +73,10 @@ const jsonBytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(va
 const readJson = async <T>(key: CryptoKey, data: SealedData): Promise<T> =>
   JSON.parse(new TextDecoder().decode(await unseal(key, data)));
 
+/** One emergency contact as GET …/vault/emergency/contacts returns it (EmergencyContactDto, camelCase). */
+export interface EmergencyFolderContact { name: string; phoneNumber: string; relationship: string; }
+const EMERGENCY_CONTACTS_KEY = '__emergency_contacts';
+
 export const EmergencyOfflineStore = {
   isCurrent: currentScope,
 
@@ -186,6 +190,24 @@ export const EmergencyOfflineStore = {
     const [key, sealed] = await Promise.all([encryptionKey(db, scope), db.get('cards', [scope, memberId])]);
     const card = key && sealed ? await readJson<EmergencyCard>(key, sealed) : undefined;
     return currentScope(scope) ? card : undefined;
+  },
+
+  /** FF-056: emergency contacts, sealed in the cards store under a fixed key so they open offline with the folder. */
+  async saveContacts(scope: string, contacts: EmergencyFolderContact[]) {
+    await clearing;
+    const db = await openDatabase();
+    const key = await encryptionKey(db, scope, true);
+    if (!key) return;
+    const sealed = await seal(key, jsonBytes(contacts));
+    if (currentScope(scope)) await db.put('cards', sealed, [scope, EMERGENCY_CONTACTS_KEY]);
+  },
+
+  async getContacts(scope: string) {
+    await clearing;
+    const db = await openDatabase();
+    const [key, sealed] = await Promise.all([encryptionKey(db, scope), db.get('cards', [scope, EMERGENCY_CONTACTS_KEY])]);
+    const contacts = key && sealed ? await readJson<EmergencyFolderContact[]>(key, sealed) : undefined;
+    return currentScope(scope) ? contacts : undefined;
   },
 
   async removeCard(scope: string, memberId: string) {

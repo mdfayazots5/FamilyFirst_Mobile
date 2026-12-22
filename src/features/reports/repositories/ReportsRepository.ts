@@ -54,7 +54,8 @@ export interface MonthlyFamilyReport {
   feedbackResolutionRate: number;
   expiringDocuments: ExpiringDocument[];
   healthReminders: HealthReminder[];
-  financeSnapshot: { totalSpend: number; savingsRate: number; topCategory?: string } | null;
+  /** MonthlyFinanceSnapshotDto; null unless the reader is the family's finance manager (FF-090). */
+  financeSnapshot: { totalIncome: number; totalSpend: number; savingsRate: number; topCategory?: string | null; alertCount: number } | null;
   generatedAt: string;
   narrativeHeadline: string;
 }
