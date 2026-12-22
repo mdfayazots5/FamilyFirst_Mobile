@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { initialsOf } from '../../core/utils/initials';
 
 interface FFAvatarProps {
   src?: string;
-  name: string;
+  name?: string | null;
+  /** Used for the initials when the name has no usable letters (for example the role). */
+  fallback?: string | null;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   status?: 'online' | 'offline' | 'busy' | 'away';
   className?: string;
@@ -11,6 +14,7 @@ interface FFAvatarProps {
 const FFAvatar: React.FC<FFAvatarProps> = ({
   src,
   name,
+  fallback,
   size = 'md',
   status,
   className = '',
@@ -30,12 +34,8 @@ const FFAvatar: React.FC<FFAvatarProps> = ({
     away: 'bg-accent',
   };
 
-  const initials = name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
+  const initials = initialsOf(name, fallback);
+  const [imageFailed, setImageFailed] = useState(false);
 
   return (
     <div className={`relative inline-flex shrink-0 ${className}`}>
@@ -43,10 +43,11 @@ const FFAvatar: React.FC<FFAvatarProps> = ({
         ${sizes[size]}
         rounded-2xl overflow-hidden bg-primary/10 flex items-center justify-center font-bold text-primary border-2 border-white shadow-sm
       `}>
-        {src ? (
+        {src && !imageFailed ? (
           <img 
             src={src} 
-            alt={name} 
+            alt={name ?? ''} 
+            onError={() => setImageFailed(true)}
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
           />

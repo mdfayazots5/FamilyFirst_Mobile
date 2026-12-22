@@ -4,6 +4,7 @@ import { Outlet, NavLink, useLocation, useNavigate, useNavigationType } from 're
 import { useAuth, UserRole } from '../../core/auth/AuthContext';
 import { useNotifications } from '../../features/notifications/providers/NotificationProvider';
 import OfflineBanner from '../../core/connectivity/OfflineBanner';
+import FFAvatar from '../components/FFAvatar';
 import FFErrorBoundary from '../components/FFErrorBoundary';
 import { headerActionSlotClass } from '../components/FFPageHeader';
 import { PageHeaderContext, usePageHeaderHost } from './PageHeaderContext';
@@ -13,7 +14,7 @@ import {
   Users,
   Shield,
   Calendar,
-  User,
+  Gift,
   Star,
   Settings,
   LayoutDashboard,
@@ -23,6 +24,14 @@ import {
   FileText,
   Bell,
 } from 'lucide-react';
+
+interface NavItem {
+  icon: React.ReactElement;
+  label: string;
+  path: string;
+  /** Extra paths that also light this tab. */
+  match?: string[];
+}
 
 const AppNavShell: React.FC = () => {
   const { user } = useAuth();
@@ -39,13 +48,21 @@ const AppNavShell: React.FC = () => {
 
 
   // Define navigation items based on role
-  const getNavItems = () => {
+  // FF-173: Reward shop, Family goals and Coin ledger are three sections of one Rewards tab.
+  const rewardsTab: NavItem = {
+    icon: <Gift size={20} />,
+    label: 'Rewards',
+    path: '/parent/rewards',
+    match: ['/parent/goals', '/parent/ledger'],
+  };
+
+  const getNavItems = (): NavItem[] => {
     switch (user?.role) {
       case UserRole.PARENT:
         return [
           { icon: <Home size={20} />, label: 'Home', path: '/parent' },
           { icon: <Users size={20} />, label: 'Family', path: '/parent/members' },
-          { icon: <Star size={20} />, label: 'Feedback', path: '/parent/feedback' },
+          rewardsTab,
           { icon: <Calendar size={20} />, label: 'Calendar', path: '/calendar' },
           { icon: <FileText size={20} />, label: 'Reports', path: '/reports' },
         ];
@@ -77,9 +94,10 @@ const AppNavShell: React.FC = () => {
         ];
       case UserRole.FAMILY_ADMIN:
         return [
-          { icon: <Shield size={20} />, label: 'Admin', path: '/parent/admin' },
+          { icon: <Home size={20} />, label: 'Home', path: '/parent' },
           { icon: <Users size={20} />, label: 'Family', path: '/parent/members' },
-          { icon: <Home size={20} />, label: 'Parent Home', path: '/parent' },
+          rewardsTab,
+          { icon: <Shield size={20} />, label: 'Admin', path: '/parent/admin' },
         ];
       default:
         return [{ icon: <Home size={20} />, label: 'Home', path: '/' }];
@@ -87,13 +105,16 @@ const AppNavShell: React.FC = () => {
   };
 
   const navItems = getNavItems();
+  // An item is also active on its extra paths and below them (the Rewards tab covers goals and the coin ledger).
+  const isMatched = (item: NavItem) =>
+    (item.match ?? []).some((extra) => pathname === extra || pathname.startsWith(`${extra}/`));
   const { header, value: headerHost } = usePageHeaderHost();
 
   // Founder decisions 2026-12-22 (MOBILE_ISSUE_CATALOG UX-05, UX-06):
   // - no back arrow on any screen: Android back works everywhere and forms keep Cancel;
   // - a bottom-nav screen does not repeat its tab name (the bottom bar already shows it): the header greets the
   //   user with the date instead, and the screens no longer draw their own greeting row.
-  const activeTab = navItems.find((item) => item.path === pathname);
+  const activeTab = navItems.find((item) => item.path === pathname || item.match?.includes(pathname));
   const isTabRoot = Boolean(activeTab) || pathname === '/';
   const firstName = user?.name?.trim().split(/\s+/)[0];
   const salutation = user?.role === UserRole.ELDER ? 'Namaste' : 'Hi';
@@ -159,7 +180,8 @@ const AppNavShell: React.FC = () => {
             title="My Account"
             aria-label="Open profile"
           >
-            <User size={20} />
+            {/* FF-173: initials of the signed-in user, never an empty circle. */}
+            <FFAvatar name={user?.name} fallback={user?.role} size="sm" />
           </button>
 
           <div className="h-8 w-px bg-black/[0.05] mx-1 hidden md:block" />
@@ -183,12 +205,15 @@ const AppNavShell: React.FC = () => {
                 key={item.path}
                 to={item.path}
                 end={item.path.split('/').length <= 2}
-                className={({ isActive }) => `
+                className={({ isActive: routeActive }) => {
+                  const isActive = routeActive || isMatched(item);
+                  return `
                   flex min-h-12 items-center gap-3.5 rounded-ff-sm px-4 py-3.5 transition-all duration-300
                   ${isActive
                     ? 'bg-primary text-white shadow-xl shadow-primary/15 translate-x-1'
                     : 'text-slate-600 hover:bg-gray-50 hover:text-primary'}
-                `}
+                `;
+                }}
               >
                 <span className="shrink-0">{item.icon}</span>
                 <span className="font-bold text-sm">{item.label}</span>
@@ -222,11 +247,13 @@ const AppNavShell: React.FC = () => {
             end={item.path.split('/').length <= 2}
             className={({ isActive }) =>
               `flex flex-col items-center justify-center gap-0.5 min-w-[56px] px-2 py-2 transition-colors duration-150
-               ${isActive ? 'text-accent' : 'text-white/80'}`
+               ${isActive || isMatched(item) ? 'text-accent' : 'text-white/80'}`
             }
             aria-label={item.label}
           >
-            {({ isActive }) => (
+            {({ isActive: routeActive }) => {
+              const isActive = routeActive || isMatched(item);
+              return (
               <>
                 {/* Active indicator bar */}
                 <div className={`h-0.5 w-6 rounded-full mb-0.5 transition-colors ${isActive ? 'bg-accent' : 'bg-transparent'}`} />
@@ -235,7 +262,8 @@ const AppNavShell: React.FC = () => {
                     10.8 px in the retest); inactive white/80 on navy meets 4.5:1. */}
                 <span className="font-body font-semibold text-sm leading-none mt-1">{item.label}</span>
               </>
-            )}
+              );
+            }}
           </NavLink>
         ))}
       </nav>

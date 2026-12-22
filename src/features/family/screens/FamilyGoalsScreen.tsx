@@ -9,6 +9,7 @@ import FFErrorState from '../../../shared/components/FFErrorState';
 import FFFab from '../../../shared/components/FFFab';
 import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import RewardsSectionTabs from '../../../shared/components/RewardsSectionTabs';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { formatGoalAmount } from '../../../core/utils/format';
 import { formatDeadline, progressOf, statusBadge } from './goalHelpers';
@@ -35,6 +36,7 @@ const FamilyGoalsScreen: React.FC = () => {
       <FFPageHeader title="Family goals" subtitle="Shared progress for the whole home" />
 
       <main className="space-y-3">
+        <RewardsSectionTabs />
         {resource.isLoading ? <FFShimmer className="h-40 rounded-ff" /> : null}
 
         {!resource.isLoading && loadError ? (

@@ -12,6 +12,7 @@ import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import RewardsSectionTabs from '../../../shared/components/RewardsSectionTabs';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { APP_LOCALE } from '../../../core/utils/format';
@@ -151,6 +152,7 @@ const FamilyLedgerScreen: React.FC = () => {
           transition={{ duration: 0.25, ease: 'easeOut' }}
           className="space-y-4"
         >
+          <RewardsSectionTabs />
 
           {/* Totals only from a successful load: zeros after a failure looked like real data (MOB-005). */}
           {!state.isLoading && !state.error && (

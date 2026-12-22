@@ -23,11 +23,9 @@ import { RewardAddScreen, RewardDetailScreen, RewardEditScreen } from '../../fea
 import { GoalAddScreen, GoalDetailScreen, GoalEditScreen } from '../../features/family/screens/GoalScreens';
 import { MemberDetailScreen, MemberEditScreen, MemberPinScreen } from '../../features/family/screens/MemberScreens';
 import AddMemberScreen from '../../features/family/screens/AddMemberScreen';
-import ParentProfileScreen from '../../features/parent/screens/ParentProfileScreen';
 import TeacherHomeScreen from '../../features/teacher/screens/TeacherHomeScreen';
 import AttendanceMarkingScreen from '../../features/teacher/screens/AttendanceMarkingScreen';
 import CreateSessionScreen from '../../features/teacher/screens/CreateSessionScreen';
-import TeacherProfileScreen from '../../features/teacher/screens/TeacherProfileScreen';
 import FeedbackSubmissionScreen from '../../features/teacher/screens/FeedbackSubmissionScreen';
 import FeedbackHistoryScreen from '../../features/teacher/screens/FeedbackHistoryScreen';
 import FeedbackInboxScreen from '../../features/parent/screens/FeedbackInboxScreen';
@@ -209,7 +207,7 @@ const AppRouter: React.FC = () => {
           <Route path="parent/goals/:goalId/edit" element={<GoalEditScreen />} />
           <Route path="parent/ledger" element={<FamilyLedgerScreen />} />
           <Route path="parent/settings" element={<ParentSettingsScreen />} />
-          <Route path="parent/profile" element={<ParentProfileScreen />} />
+          <Route path="parent/profile" element={<Navigate to="/profile" replace />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={[UserRole.FAMILY_ADMIN]}><Outlet /></ProtectedRoute>}>
@@ -241,7 +239,7 @@ const AppRouter: React.FC = () => {
           <Route path="teacher/feedback/:feedbackId" element={<TeacherFeedbackDetailScreen />} />
           <Route path="teacher/feedback/:feedbackId/edit" element={<FeedbackEditScreen />} />
           <Route path="teacher/settings" element={<TeacherSettingsScreen />} />
-          <Route path="teacher/profile" element={<TeacherProfileScreen />} />
+          <Route path="teacher/profile" element={<Navigate to="/profile" replace />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={[UserRole.CHILD]}><Outlet /></ProtectedRoute>}>

@@ -148,7 +148,7 @@ const PhoneLoginScreen: React.FC = () => {
             className="mx-auto flex min-h-11 items-center gap-2 rounded-xl px-3 font-body text-sm font-semibold text-primary underline-offset-4 hover:underline"
           >
             <KeyRound className="h-4 w-4 text-accent" aria-hidden="true" />
-            Child or elder? Sign in with a PIN
+            Child or elder? Sign in with your PIN
           </button>
         </motion.div>
       </main>

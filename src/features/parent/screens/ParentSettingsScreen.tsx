@@ -1,88 +1,36 @@
 import React from 'react';
-import {
-  Bell,
-  ChevronRight,
-  LogOut,
-  Repeat,
-  Shield,
-  Users,
-} from 'lucide-react';
+import { Bell, LogOut, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../../core/auth/AuthContext';
+import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import FFButton from '../../../shared/components/FFButton';
-import FFCard from '../../../shared/components/FFCard';
+import FFLinkList, { type FFLinkItem } from '../../../shared/components/FFLinkList';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 
+/** Parent settings (FF-173): a short list of links and Log out (one tap). */
 const ParentSettingsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
+  const items: FFLinkItem[] = [
+    ...(user?.role === UserRole.FAMILY_ADMIN
+      ? [{ label: 'Role and permissions', description: 'Who can manage children, approvals and family settings', icon: <ShieldCheck />, onClick: () => navigate('/parent/admin') }]
+      : []),
+    { label: 'Notifications', description: 'How updates, teacher messages and reminders reach you', icon: <Bell />, onClick: () => navigate('/notifications/preferences') },
+  ];
+
   return (
     <div>
-      <FFPageHeader title="Parent settings" subtitle="Household controls and preferences" showBack />
-
+      <FFPageHeader title="Parent settings" subtitle="Household controls and preferences" />
       <main className="flex w-full flex-col gap-3">
-        <section className="space-y-4">
-          <FFSectionHeader icon={<Users />} title="Family access" />
-
-          <FFCard hoverable onClick={() => navigate('/parent/admin')} className="shadow-card p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-display text-lg font-semibold text-primary">Role and permissions</p>
-                <p className="mt-2 font-body text-sm text-slate-500">
-                  Review who can manage children, approvals, and family settings.
-                </p>
-              </div>
-              <ChevronRight size={18} className="text-slate-400" />
-            </div>
-          </FFCard>
-
-          <FFCard hoverable onClick={() => navigate('/child-login')} className="shadow-card p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
-                  <Repeat size={18} />
-                </span>
-                <div>
-                  <p className="font-display text-lg font-semibold text-primary">Switch to child / elder</p>
-                  <p className="mt-2 font-body text-sm text-slate-500">
-                    Hand this device to a child or elder. They sign in with their own 4-digit PIN.
-                  </p>
-                </div>
-              </div>
-              <ChevronRight size={18} className="text-slate-400" />
-            </div>
-          </FFCard>
-        </section>
-
-        <section className="space-y-4">
-          <FFSectionHeader icon={<Bell />} title="Preferences" />
-
-          <FFCard hoverable onClick={() => navigate('/notifications/preferences')} className="shadow-card p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-display text-lg font-semibold text-primary">Notifications</p>
-                <p className="mt-2 font-body text-sm text-slate-500">
-                  Choose how updates, teacher messages, and reminders reach you.
-                </p>
-              </div>
-              <ChevronRight size={18} className="text-slate-400" />
-            </div>
-          </FFCard>
-        </section>
-
-        <section className="space-y-4">
-          <FFSectionHeader icon={<Shield />} title="Session" />
-          <FFButton variant="alert" onClick={handleLogout} icon={<LogOut size={18} />} className="w-full">
-            Log out
-          </FFButton>
-        </section>
+        <FFLinkList items={items} />
+        <FFButton variant="outline" className="w-full" icon={<LogOut size={18} />} onClick={() => void handleLogout()}>
+          Log out
+        </FFButton>
       </main>
     </div>
   );

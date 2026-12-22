@@ -10,6 +10,7 @@ import FFErrorState from '../../../shared/components/FFErrorState';
 import FFFab from '../../../shared/components/FFFab';
 import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import RewardsSectionTabs from '../../../shared/components/RewardsSectionTabs';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import RewardIcon from '../../../shared/components/RewardIcon';
 import { Redemption, Reward, RewardRepository, rewardCategoryLabel } from '../repositories/RewardRepository';
@@ -80,12 +81,13 @@ const RewardShopScreen: React.FC = () => {
       <FFPageHeader title="Reward shop" />
 
       <main className="space-y-3">
+        <RewardsSectionTabs />
         <div role="group" aria-label="Reward shop views" className="grid grid-cols-2 gap-1 rounded-ff border border-primary/10 bg-white p-1">
           <FFButton size="sm" variant={tab === 'active' ? 'primary' : 'ghost'} className="min-w-0! whitespace-normal! px-2!" aria-pressed={tab === 'active'} onClick={() => setTab('active')}>
-            Rewards
+            Catalogue
           </FFButton>
           <FFButton size="sm" variant={tab === 'pending' ? 'primary' : 'ghost'} className="min-w-0! whitespace-normal! px-2!" aria-pressed={tab === 'pending'} onClick={() => setTab('pending')}>
-            Pending approvals{pending.length > 0 ? ` (${pending.length})` : ''}
+            Approvals{pending.length > 0 ? ` (${pending.length})` : ''}
           </FFButton>
         </div>
 

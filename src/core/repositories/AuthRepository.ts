@@ -123,8 +123,9 @@ export const AuthRepository = {
     return mapApiAuthResponse(requireApiData(response.data, 'AuthRepository.auth'));
   },
 
-  verifyPin: async (userId: string, pin: string): Promise<AuthResponse> => {
-    const response = await apiClient.post<ApiResponse<ApiAuthResponseRaw>>(MasterApiReference.Auth.VerifyPin, { userId, pin });
+  /** POST /auth/verify-pin — child or elder signs in with their own mobile number and 4-digit PIN (FF-173). */
+  verifyPinByPhone: async (phoneNumber: string, countryCode: string, pin: string): Promise<AuthResponse> => {
+    const response = await apiClient.post<ApiResponse<ApiAuthResponseRaw>>(MasterApiReference.Auth.VerifyPin, { phoneNumber, countryCode, pin });
     return mapApiAuthResponse(requireApiData(response.data, 'AuthRepository.auth'));
   },
 

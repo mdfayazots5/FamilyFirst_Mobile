@@ -106,7 +106,7 @@ const TeacherSettingsScreen: React.FC = () => {
             navigate('/login');
           }}
         >
-          Sign out
+          Log out
         </FFButton>
       </main>
     </div>

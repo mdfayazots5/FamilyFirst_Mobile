@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useReducer } from 'react';
-import { CalendarDays, ChevronRight, ClipboardCheck, Flame, ShieldAlert, Star, Users, Gift, Target, Coins, Settings } from 'lucide-react';
+import { CalendarDays, ChevronRight, ClipboardCheck, Flame, ShieldAlert, Star, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import FFCard from '../../../shared/components/FFCard';
@@ -11,6 +11,8 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { DashboardData, DashboardRepository } from '../repositories/DashboardRepository';
+import { FeedbackRepository } from '../../teacher/repositories/FeedbackRepository';
+import { useApiResource } from '../../../core/hooks/useApiResource';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { formatEventTypeLabel } from '../../../core/utils/format';
@@ -77,6 +79,15 @@ const ParentHomeScreen: React.FC = () => {
   }, [loadDashboard]);
 
   const dashboard = state.data;
+  const feedbackInbox = useApiResource(
+    user?.familyId ? () => FeedbackRepository.getFeedbackInbox(user.familyId as string) : null,
+    [user?.familyId],
+    'Teacher feedback could not be loaded.',
+  );
+  const waitingFeedback = (feedbackInbox.data ?? []).filter((item) => !item.acknowledgedAt).length;
+  const feedbackHint = feedbackInbox.data
+    ? (waitingFeedback > 0 ? `${waitingFeedback} waiting for your reply` : 'Nothing waiting for your reply')
+    : 'Messages and summaries from teachers';
 
   return (
     <div>
@@ -86,6 +97,16 @@ const ParentHomeScreen: React.FC = () => {
       />
 
       <main className="flex w-full flex-col gap-3">
+        {/* FF-173: Feedback is no longer a tab; this card replaces it (with the unread count). */}
+        <FFLinkList
+          items={[{
+            label: 'Teacher feedback',
+            description: feedbackHint,
+            icon: <Star />,
+            onClick: () => navigate('/parent/feedback'),
+          }]}
+        />
+
         <FFGreeting
           name={user?.name}
           hint={dashboard && canReviewTasks && dashboard.pendingCount > 0
@@ -226,19 +247,6 @@ const ParentHomeScreen: React.FC = () => {
                   ))}
                 </div>
               </div>
-            </section>
-
-            {/* FF-126: one compact list instead of five full-width buttons; Feedback is already a tab. */}
-            <section className="space-y-2">
-              <FFSectionHeader icon={<ChevronRight />} title="More" />
-              <FFLinkList
-                items={[
-                  { label: 'Reward shop', description: 'Rewards and pending requests', icon: <Gift />, onClick: () => navigate('/parent/rewards') },
-                  { label: 'Family goals', description: 'Shared targets and progress', icon: <Target />, onClick: () => navigate('/parent/goals') },
-                  { label: 'Coin ledger', description: 'Coins earned and spent', icon: <Coins />, onClick: () => navigate('/parent/ledger') },
-                  { label: 'Parent settings', icon: <Settings />, onClick: () => navigate('/parent/settings') },
-                ]}
-              />
             </section>
           </>
         ) : null}
