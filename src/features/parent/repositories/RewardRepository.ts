@@ -2,6 +2,18 @@ import apiClient from '../../../core/network/apiClient';
 import { MasterApiReference, resolvePath } from '../../../core/api/MasterApiReference';
 import type { ApiResponse, MasterDataItem } from '../../../core/network/apiTypes';
 import { getMasters } from '../../../core/repositories/MasterDataRepository';
+/**
+ * Reward categories the API accepts (RewardCatalog.AllowedCategories in RewardService.cs).
+ * The API has no master-data lookup for these yet [VERIFY: add one to GetMasters], so this is the single mobile copy.
+ */
+export const REWARD_CATEGORIES: Record<string, string> = {
+  FamilyActivity: 'Family activity',
+  FoodTreat: 'Food treat',
+  Outing: 'Outing',
+  Purchase: 'Purchase',
+  ScreenTime: 'Screen time',
+};
+
 export interface Reward {
   id: string;
   name: string;

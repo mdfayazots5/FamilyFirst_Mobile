@@ -225,6 +225,23 @@ export const TaskRepository = {
     return (response.data.data ?? []).map(mapTaskDto);
   },
 
+  /**
+   * Every current task for one child, not only today's (GET …/tasks?all=true, Parent/FamilyAdmin). The routine
+   * builder and the edit form use this: with the per-date list, tasks that start later, repeat on other weekdays or
+   * were just edited (edits start tomorrow) could not be seen, edited or deleted (FLOW-002).
+   */
+  getRoutineTasks: async (familyId: string, childId: string): Promise<TaskItem[]> => {
+    const params: Record<string, string> = { all: 'true' };
+    if (childId.trim()) {
+      params.childId = childId;
+    }
+    const response = await apiClient.get<ApiResponse<TaskItemDto[]>>(
+      resolvePath(MasterApiReference.Tasks.FamilyTasks, { familyId }),
+      { params },
+    );
+    return (response.data.data ?? []).map(mapTaskDto);
+  },
+
   createTask: async (familyId: string, data: Partial<TaskItem>): Promise<TaskItem> => {
     const response = await apiClient.post<ApiResponse<TaskItemDto>>(
       resolvePath(MasterApiReference.Tasks.FamilyTasks, { familyId }),

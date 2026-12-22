@@ -135,7 +135,8 @@ const AddTaskScreen: React.FC = () => {
       try {
         const [members, tasks] = await Promise.all([
           FamilyRepository.getMembers(user.familyId),
-          TaskRepository.getTasks(user.familyId, childId),
+          // The full routine list: the task being edited may start later or repeat on other days (FLOW-002).
+          TaskRepository.getRoutineTasks(user.familyId, childId),
         ]);
 
         const child = members.find((member) => member.id === childId);

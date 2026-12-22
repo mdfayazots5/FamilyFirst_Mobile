@@ -25,7 +25,11 @@ export const headerActionSlotClass =
   '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert)_svg]:text-primary! ' +
   '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert)_span]:text-primary! ' +
   '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert)]:bg-transparent! ' +
-  '[&_a]:text-primary!';
+  '[&_a]:text-primary! ' +
+  // DSN-007: on a phone, header actions with an icon show the icon only, so the screen title keeps its room.
+  // The label stays in the DOM (font-size 0 / sr-only), so it is still the button's accessible name.
+  'max-sm:[&_button:has(svg)]:text-[0px] max-sm:[&_button:has(svg)]:gap-0 max-sm:[&_button:has(svg)]:min-w-12 max-sm:[&_button:has(svg)]:px-3 ' +
+  'max-sm:[&_button:has(svg)_span:not(:has(svg))]:sr-only';
 
 /**
  * Screen title. Inside the app shell it publishes title, subtitle and action to the one app header (FF-126:

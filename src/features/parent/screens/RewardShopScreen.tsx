@@ -1,6 +1,8 @@
-import React, { useCallback, useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
+import { isAxiosError } from 'axios';
 import {
   Coins,
+  Plus,
   ShoppingBag,
   WalletCards,
 } from 'lucide-react';
@@ -13,7 +15,8 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import RewardIcon from '../../../shared/components/RewardIcon';
-import { Redemption, Reward, RewardRepository } from '../repositories/RewardRepository';
+import { REWARD_CATEGORIES, Redemption, Reward, RewardRepository } from '../repositories/RewardRepository';
+import type { ApiResponse } from '../../../core/network/apiTypes';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE } from '../../../core/utils/format';
@@ -70,6 +73,8 @@ const RewardShopScreen: React.FC = () => {
   const { user } = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
   const [tab, setTab] = useState<RewardTab>('active');
+  const [isAdding, setIsAdding] = useState(false);
+  const [notice, setNotice] = useState('');
 
   const familyId = user?.familyId;
   const loadRewards = useCallback(async () => {
@@ -141,6 +146,12 @@ const RewardShopScreen: React.FC = () => {
       <FFPageHeader
         title="Reward shop"
         showBack
+        rightAction={tab === 'active' ? (
+          <FFButton size="sm" variant="ghost" icon={<Plus className="h-4 w-4" />} disabled={isAdding}
+            onClick={() => { setNotice(''); setIsAdding(true); }}>
+            Add reward
+          </FFButton>
+        ) : undefined}
       />
 
       <div className="flex flex-col gap-4 py-5 sm:py-6">
@@ -177,10 +188,25 @@ const RewardShopScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
+            {tab === 'active' && isAdding && familyId ? (
+              <CustomRewardForm
+                familyId={familyId}
+                onCancel={() => setIsAdding(false)}
+                onSaved={(reward) => {
+                  setIsAdding(false);
+                  setNotice(`${reward.name} added to your family rewards.`);
+                  dispatch({ type: 'REWARDS_UPDATED', payload: [reward, ...rewardData.rewards] });
+                }}
+              />
+            ) : null}
+            {tab === 'active' && notice ? (
+              <p role="status" className="rounded-xl bg-success/10 p-3 font-body text-sm text-success">{notice}</p>
+            ) : null}
+
             {tab === 'active' ? (
               <section aria-label="Reward catalogue">
                 {rewardData.rewards.length === 0 ? (
-                  <FFEmptyState title="No rewards available" message="Rewards will appear here when they are added to the catalogue." icon={<ShoppingBag size={32} />} />
+                  <FFEmptyState title="No rewards yet" message="Add a reward your children can save their coins for." icon={<ShoppingBag size={32} />} actionLabel={isAdding ? undefined : 'Add reward'} onAction={isAdding ? undefined : () => setIsAdding(true)} />
                 ) : (
                   <div className={rewardGrid}>
                     {rewardData.rewards.map((reward) => {
@@ -265,5 +291,92 @@ const RewardShopScreen: React.FC = () => {
     </div>
   );
 };
+
+const fieldClass = 'mt-1 min-h-12 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary';
+
+/** FF-131: Parent and FamilyAdmin add a family-only reward (POST /families/{familyId}/rewards, 201). */
+function CustomRewardForm({ familyId, onSaved, onCancel }: {
+  familyId: string;
+  onSaved: (reward: Reward) => void;
+  onCancel: () => void;
+}) {
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState('');
+  const pending = useRef(false);
+
+  const save = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (pending.current) return;
+    const fields = new FormData(event.currentTarget);
+    const name = String(fields.get('name') ?? '').trim();
+    const coinCost = Number(fields.get('cost'));
+    const category = String(fields.get('category') ?? '');
+    if (name.length < 2) {
+      setError('Enter a reward name of at least two characters.');
+      return;
+    }
+    if (!Number.isInteger(coinCost) || coinCost < 10 || coinCost > 9999) {
+      setError('Coin cost must be a whole number from 10 to 9999.');
+      return;
+    }
+    if (!category) {
+      setError('Choose a category.');
+      return;
+    }
+    pending.current = true;
+    setIsSaving(true);
+    setError('');
+    try {
+      const saved = await RewardRepository.createReward(familyId, {
+        name,
+        coinCost,
+        category,
+        description: String(fields.get('description') ?? '').trim() || undefined,
+      });
+      onSaved(saved);
+    } catch (caught) {
+      logger.error('Failed to create reward', caught);
+      const response = isAxiosError<ApiResponse<unknown>>(caught) ? caught.response?.data : undefined;
+      setError(response?.errors?.map(item => item.message).join(' ') || response?.message || 'Could not add the reward. Please try again.');
+    } finally {
+      pending.current = false;
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <FFCard className="p-4">
+      <form aria-label="Add reward" onSubmit={save} className="space-y-4" noValidate>
+        <h2 className="font-display text-base font-semibold text-primary">Add reward</h2>
+        <fieldset disabled={isSaving} className="grid gap-3 sm:grid-cols-2">
+          <label className="font-body text-sm font-semibold text-primary">
+            Reward name
+            <input name="name" className={fieldClass} required minLength={2} maxLength={200} autoFocus placeholder="e.g. Extra 30 min cycling" />
+          </label>
+          <label className="font-body text-sm font-semibold text-primary">
+            Coin cost
+            <input name="cost" type="number" inputMode="numeric" className={fieldClass} required min={10} max={9999} step={1} placeholder="10 to 9999" />
+          </label>
+          <label className="font-body text-sm font-semibold text-primary">
+            Category
+            <select name="category" defaultValue="" required className={fieldClass}>
+              <option value="" disabled>Select a category</option>
+              {Object.entries(REWARD_CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label className="font-body text-sm font-semibold text-primary sm:col-span-2">
+            Description
+            <textarea name="description" rows={2} maxLength={500} className={`${fieldClass} py-2`} placeholder="Optional" />
+          </label>
+        </fieldset>
+        {error ? <p role="alert" className="font-body text-sm text-alert">{error}</p> : null}
+        <div className="flex flex-wrap gap-2">
+          <FFButton type="submit" isLoading={isSaving}>Save reward</FFButton>
+          <FFButton type="button" variant="outline" disabled={isSaving} onClick={onCancel}>Cancel</FFButton>
+        </div>
+      </form>
+    </FFCard>
+  );
+}
 
 export default RewardShopScreen;

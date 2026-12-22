@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
-import { Calendar, Clock, Plus, RefreshCw, Sparkles, Trash2, Users } from 'lucide-react';
+import { Calendar, Clock, Plus, Sparkles, Trash2, Users } from 'lucide-react';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { FamilyRepository } from '../../family/repositories/FamilyRepository';
 import { TaskItem, TaskRepository, TimeBlock, isTaskOnWeekday } from '../repositories/TaskRepository';
-import { APP_LOCALE } from '../../../core/utils/format';
+import { APP_LOCALE, toLocalIsoDate } from '../../../core/utils/format';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
@@ -78,7 +79,7 @@ const RoutineBuilderScreen: React.FC = () => {
 
     try {
       const [tasks, members] = await Promise.all([
-        TaskRepository.getTasks(user.familyId, childId),
+        TaskRepository.getRoutineTasks(user.familyId, childId),
         FamilyRepository.getMembers(user.familyId),
       ]);
       const child = members.find((member) => member.id === childId);
@@ -98,6 +99,7 @@ const RoutineBuilderScreen: React.FC = () => {
   useEffect(() => {
     void loadRoutine();
   }, [loadRoutine]);
+  useRefreshOnResume(loadRoutine);
 
   const totals = useMemo(
     () => ({
@@ -167,20 +169,8 @@ const RoutineBuilderScreen: React.FC = () => {
         ) : null}
 
         <section className="space-y-3">
-          <FFSectionHeader
-            icon={<Users />}
-            title="Overview"
-            rightAction={
-              <button
-                type="button"
-                onClick={() => void loadRoutine()}
-                className="touch-target rounded-xl text-primary/70 transition-colors hover:text-primary"
-                aria-label="Refresh routine"
-              >
-                <RefreshCw className={`h-4 w-4 ${routineState.status === 'loading' ? 'animate-spin' : ''}`} />
-              </button>
-            }
-          />
+          {/* DSN-009: no manual refresh; the routine reloads when the app returns to the foreground. */}
+          <FFSectionHeader icon={<Users />} title="Overview" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
             <FFCard className="p-4">
               <p className="text-xs font-body font-semibold uppercase tracking-wider text-gray-400">Child</p>
@@ -297,7 +287,10 @@ const RoutineBuilderScreen: React.FC = () => {
                               ) : null}
                               {task.isRecurring ? (
                                 <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-body font-bold text-success">
-                                  Recurring
+                                  {/* A task that starts later (new, or edited: edits start tomorrow) says when. FLOW-002. */}
+                                  {task.activeFromDate && task.activeFromDate.slice(0, 10) > toLocalIsoDate()
+                                    ? `Repeats · starts ${new Date(`${task.activeFromDate.slice(0, 10)}T00:00:00`).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' })}`
+                                    : 'Repeats'}
                                 </span>
                               ) : (
                                 <span className="rounded-full bg-primary/5 px-3 py-1 text-xs font-body font-bold text-primary">

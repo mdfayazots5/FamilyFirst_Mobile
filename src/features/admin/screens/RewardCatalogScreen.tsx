@@ -12,14 +12,9 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import RewardIcon from '../../../shared/components/RewardIcon';
 import { AdminRepository, type RewardCatalogItem } from '../repositories/AdminRepository';
+import { REWARD_CATEGORIES } from '../../parent/repositories/RewardRepository';
 
-const categories: Record<string, string> = {
-  FamilyActivity: 'Family activity',
-  FoodTreat: 'Food treat',
-  Outing: 'Outing',
-  Purchase: 'Purchase',
-  ScreenTime: 'Screen time',
-};
+const categories = REWARD_CATEGORIES;
 const fieldClass = 'mt-1 min-h-12 w-full rounded-xl border border-primary/20 bg-white px-3 text-sm text-primary';
 
 export default function RewardCatalogScreen() {

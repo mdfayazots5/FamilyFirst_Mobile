@@ -103,7 +103,7 @@ const AppNavShell: React.FC = () => {
     <PageHeaderContext.Provider value={headerHost}>
     <div className="flex min-h-dvh flex-col bg-bg-cream text-primary [--app-header-height:3.5rem]">
       {/* Top Header */}
-      <header className="sticky top-0 z-50 flex h-[var(--app-header-height)] shrink-0 items-center justify-between gap-1 border-b border-black/[0.06] bg-white px-1.5 sm:px-6">
+      <header className="sticky top-0 z-50 flex min-h-[var(--app-header-height)] shrink-0 items-center justify-between gap-1 border-b border-black/[0.06] bg-white px-1.5 py-1 sm:px-6">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {isTabRoot ? (
             <button
@@ -127,7 +127,8 @@ const AppNavShell: React.FC = () => {
             </button>
           )}
           <div className="min-w-0 flex-1 leading-tight">
-            <h1 className="truncate font-display text-lg font-bold text-primary">{title}</h1>
+            {/* DSN-007: a long title wraps to a second line instead of being cut beside the header actions. */}
+            <h1 className="line-clamp-2 break-words font-display text-lg font-bold leading-tight text-primary">{title}</h1>
             {header?.subtitle ? <p className="truncate font-body text-xs text-slate-600">{header.subtitle}</p> : null}
           </div>
         </div>
