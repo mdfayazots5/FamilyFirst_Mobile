@@ -1,13 +1,9 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { CircleAlert, Eye, EyeOff, KeyRound, Phone } from 'lucide-react';
+import { CircleAlert, Eye, EyeOff, Home, KeyRound } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import FFButton from '../../shared/components/FFButton';
-import FFCard from '../../shared/components/FFCard';
-import FFPageHeader from '../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../shared/components/FFSectionHeader';
-import FFShimmer from '../../shared/components/FFShimmer';
 import { AuthRepository } from '../../core/repositories/AuthRepository';
 import type { ApiResponse } from '../../core/network/apiTypes';
 import {
@@ -61,114 +57,99 @@ const PhoneLoginScreen: React.FC = () => {
     }
   };
 
+  // UX-20 (MOBILE_ISSUE_CATALOG): one calm screen — logo, two fields and Sign in in the first viewport. The old page
+  // listed every role in a large navy card and added two more cards below the form.
   return (
-    <div className="min-h-screen bg-bg-cream page-enter">
-      <FFPageHeader title="Welcome back" subtitle="Sign in with your phone and password" />
-
-      <main className="mx-auto max-w-lg px-4 py-6 pb-24 sm:px-6">
+    <div className="flex min-h-dvh flex-col bg-bg-cream page-enter">
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-8">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="space-y-4"
+          className="space-y-6"
         >
-          <FFCard variant="primary" className="space-y-3 p-4 text-white">
-            <p className="font-display text-xl font-bold text-white">Family sign in</p>
-            <p className="text-sm text-white/75">
-              Secure access for parents, teachers, family admins, and platform admins.
-            </p>
-          </FFCard>
-
-          <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
-            <FFSectionHeader icon={<Phone />} title="Phone sign in" />
-
-            <form className="space-y-4" onSubmit={handleLogin}>
-              <div className="space-y-2">
-                <label htmlFor="phoneNumber" className="block text-xs font-semibold text-gray-500">
-                  Mobile number
-                </label>
-                <div className="flex min-h-12 w-full items-center rounded-xl border border-black/10 bg-white transition focus-within:border-accent">
-                  <span className="border-r border-black/10 px-4 py-3 text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
-                  <input
-                    id="phoneNumber"
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel-national"
-                    autoFocus
-                    maxLength={INDIAN_MOBILE_LENGTH}
-                    placeholder="98765 43210"
-                    value={phoneNumber}
-                    onChange={(event) => {
-                      setPhoneNumber(toIndianMobileDigits(event.target.value));
-                      setError(null);
-                    }}
-                    className="min-h-12 w-full rounded-r-xl bg-transparent px-4 py-3 text-sm text-primary outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="password" className="block text-xs font-semibold text-gray-500">
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(event) => {
-                      setPassword(event.target.value);
-                      setError(null);
-                    }}
-                    className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-4 py-3 pr-14 text-sm text-primary outline-none transition focus:border-accent"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((previous) => !previous)}
-                    className="touch-target absolute right-1 top-1/2 -translate-y-1/2 rounded-xl text-gray-500 transition hover:bg-primary/5 hover:text-primary"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <FFButton type="submit" className="w-full" isLoading={isLoading}>
-                  Sign in
-                </FFButton>
-                {error && (
-                  <p role="alert" className="flex items-start gap-2 rounded-ff-sm border border-alert/20 bg-alert/5 px-3 py-2 text-sm leading-5 text-alert">
-                    <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{error}</span>
-                  </p>
-                )}
-              </div>
-            </form>
-
-            {isLoading ? (
-              <div className="space-y-3">
-                <FFShimmer height="3rem" borderRadius="0.75rem" className="shimmer" />
-                <FFShimmer height="5rem" borderRadius="1rem" className="shimmer" />
-              </div>
-            ) : null}
-          </FFCard>
-
-          <FFCard variant="warm" className="space-y-4 p-4 sm:p-5 lg:p-6">
-            <FFSectionHeader icon={<KeyRound />} title="Other sign-in options" />
-            <p className="text-sm text-gray-500">
-              Children and elders sign in with their PIN on a parent&apos;s device after the parent signs in.
-            </p>
-            <FFButton variant="outline" className="w-full" onClick={() => navigate('/child-login')}>
-              How children and elders sign in
-            </FFButton>
-          </FFCard>
-
-          <div className="px-1 text-center text-xs text-gray-500">
-            Use the phone number linked to your FamilyFirst account.
+          <div className="flex flex-col items-center gap-3 text-center">
+            <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-2xl bg-primary text-accent shadow-card">
+              <Home size={28} fill="currentColor" />
+            </span>
+            <div>
+              <h1 className="font-display text-xl font-bold text-primary">Welcome to FamilyFirst</h1>
+              <p className="mt-1 font-body text-sm text-slate-600">Sign in with your mobile number</p>
+            </div>
           </div>
+
+          <form className="space-y-3" onSubmit={handleLogin} noValidate>
+            <div className="space-y-1.5">
+              <label htmlFor="phoneNumber" className="block text-[13px] font-semibold text-slate-600">
+                Mobile number
+              </label>
+              <div className="ff-field-wrap flex w-full items-center rounded-xl border border-black/10 bg-white transition focus-within:border-accent">
+                <span className="border-r border-black/10 px-3 text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
+                <input
+                  id="phoneNumber"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  autoFocus
+                  maxLength={INDIAN_MOBILE_LENGTH}
+                  placeholder="98765 43210"
+                  value={phoneNumber}
+                  onChange={(event) => {
+                    setPhoneNumber(toIndianMobileDigits(event.target.value));
+                    setError(null);
+                  }}
+                  className="w-full rounded-r-xl bg-transparent px-3 text-sm text-primary outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="block text-[13px] font-semibold text-slate-600">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    setError(null);
+                  }}
+                  className="w-full rounded-xl border border-black/10 bg-white px-3 pr-12 text-sm text-primary outline-none transition focus:border-accent"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((previous) => !previous)}
+                  className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-xl text-slate-500 transition hover:text-primary"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
+            </div>
+
+            <FFButton type="submit" className="w-full" isLoading={isLoading}>
+              Sign in
+            </FFButton>
+            {error && (
+              <p role="alert" className="flex items-start gap-2 rounded-ff-sm border border-alert/20 bg-alert/5 px-3 py-2 text-sm leading-5 text-alert">
+                <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </p>
+            )}
+          </form>
+
+          <button
+            type="button"
+            onClick={() => navigate('/child-login')}
+            className="mx-auto flex min-h-11 items-center gap-2 rounded-xl px-3 font-body text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            <KeyRound className="h-4 w-4 text-accent" aria-hidden="true" />
+            Child or elder? Sign in with a PIN
+          </button>
         </motion.div>
       </main>
     </div>

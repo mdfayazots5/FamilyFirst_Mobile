@@ -7,6 +7,7 @@ import OfflineBanner from '../../core/connectivity/OfflineBanner';
 import FFErrorBoundary from '../components/FFErrorBoundary';
 import { headerActionSlotClass } from '../components/FFPageHeader';
 import { PageHeaderContext, usePageHeaderHost } from './PageHeaderContext';
+import { APP_LOCALE } from '../../core/utils/format';
 import {
   Home,
   Users,
@@ -21,7 +22,6 @@ import {
   BarChart2,
   FileText,
   Bell,
-  ChevronLeft,
 } from 'lucide-react';
 
 const AppNavShell: React.FC = () => {
@@ -89,47 +89,44 @@ const AppNavShell: React.FC = () => {
   const navItems = getNavItems();
   const { header, value: headerHost } = usePageHeaderHost();
 
-  // A bottom-nav destination is a top-level screen: it shows the app icon, never a back button (FF-126).
+  // Founder decisions 2026-12-22 (MOBILE_ISSUE_CATALOG UX-05, UX-06):
+  // - no back arrow on any screen: Android back works everywhere and forms keep Cancel;
+  // - a bottom-nav screen does not repeat its tab name (the bottom bar already shows it): the header greets the
+  //   user with the date instead, and the screens no longer draw their own greeting row.
   const activeTab = navItems.find((item) => item.path === pathname);
   const isTabRoot = Boolean(activeTab) || pathname === '/';
-  const title = header?.title ?? activeTab?.label ?? '';
-  const goBack = () => {
-    if (header?.onBack) header.onBack();
-    else if (window.history.length > 1) navigate(-1);
-    else navigate('/');
-  };
+  const firstName = user?.name?.trim().split(/\s+/)[0];
+  const salutation = user?.role === UserRole.ELDER ? 'Namaste' : 'Hi';
+  const today = new Date().toLocaleDateString(APP_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
+  const title = isTabRoot ? (firstName ? `${salutation} ${firstName}` : salutation) : header?.title ?? '';
+  const homePath = navItems[0]?.path ?? '/';
 
   return (
     <PageHeaderContext.Provider value={headerHost}>
     <div className="flex min-h-dvh flex-col bg-bg-cream text-primary [--app-header-height:3.5rem]">
       {/* Top Header */}
-      <header className="sticky top-0 z-50 flex min-h-[var(--app-header-height)] shrink-0 items-center justify-between gap-1 border-b border-black/[0.06] bg-white px-1.5 py-1 sm:px-6">
+      {/* UX-12: the header clears the status bar / notch on every phone (safe-area inset). */}
+      <header className="sticky top-0 z-50 flex min-h-[var(--app-header-height)] shrink-0 items-center justify-between gap-1 border-b border-black/[0.06] bg-white px-1.5 py-1 sm:px-6" style={{ paddingTop: 'max(0.25rem, env(safe-area-inset-top, 0px))' }}>
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          {isTabRoot ? (
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              aria-label="FamilyFirst home"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-            >
-              <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-accent">
-                <Home size={20} fill="currentColor" />
-              </span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={goBack}
-              aria-label="Go back"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-            >
-              <ChevronLeft size={24} />
-            </button>
-          )}
+          {/* 48 px target (DSN-011 / UX-18). Goes to the role's home screen. */}
+          <button
+            type="button"
+            onClick={() => navigate(homePath)}
+            aria-label="FamilyFirst home"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+          >
+            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-accent">
+              <Home size={20} fill="currentColor" />
+            </span>
+          </button>
           <div className="min-w-0 flex-1 leading-tight">
-            {/* DSN-007: a long title wraps to a second line instead of being cut beside the header actions. */}
-            <h1 className="line-clamp-2 break-words font-display text-lg font-bold leading-tight text-primary">{title}</h1>
-            {header?.subtitle ? <p className="truncate font-body text-xs text-slate-600">{header.subtitle}</p> : null}
+            {/* A long title wraps to two balanced lines, never a single letter on line two (UX-07). */}
+            <h1 className="line-clamp-2 break-words text-balance font-display text-lg font-bold leading-tight text-primary">
+              {title}
+              {isTabRoot ? <span className="font-body text-sm font-semibold text-slate-600"> · {today}</span> : null}
+            </h1>
+            {/* Subtitles only from tablet width: on a phone they were cut with "…" beside the actions (UX-07). */}
+            {!isTabRoot && header?.subtitle ? <p className="hidden truncate font-body text-xs text-slate-600 sm:block">{header.subtitle}</p> : null}
           </div>
         </div>
 

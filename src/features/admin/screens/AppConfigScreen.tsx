@@ -85,8 +85,8 @@ export default function AppConfigScreen() {
   };
 
   return (
-    <div className="space-y-4 px-4 py-5 pb-24 page-enter">
-      <h1 className="font-display text-xl font-bold text-primary">Platform configuration</h1>
+    <div className="space-y-3 page-enter">
+      <h1 className="font-display text-lg font-bold text-primary">Platform configuration</h1>
       {flags.isLoading ? (
         <FFShimmer className="h-40 rounded-ff" />
       ) : flags.error ? (
@@ -96,7 +96,7 @@ export default function AppConfigScreen() {
           <section className="space-y-3" aria-label="Feature flags">
             <FFSectionHeader icon={<Settings />} title="Feature flags" />
             {maintenance && (
-              <FFCard className="space-y-4 p-4 sm:p-5">
+              <FFCard className="space-y-4 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -141,7 +141,7 @@ export default function AppConfigScreen() {
               </FFCard>
             )}
             {storedFlags.length > 0 && (
-              <FFCard className="p-4 sm:p-5">
+              <FFCard className="p-4">
                 <h2 className="font-display text-sm font-semibold text-primary">Stored flags</h2>
                 <p className="mt-1 text-sm text-slate-600">These values are shown for reference. This screen only changes maintenance mode and the minimum app version.</p>
                 <dl className="mt-2 divide-y divide-primary/10">
@@ -159,7 +159,7 @@ export default function AppConfigScreen() {
 
           <section className="space-y-3" aria-label="System settings">
             <FFSectionHeader icon={<Settings />} title="System settings" />
-            <FFCard className="space-y-3 p-4 sm:p-5">
+            <FFCard className="space-y-3 p-4">
               {minimumVersion ? (
                 <>
                   <VersionForm
@@ -179,7 +179,7 @@ export default function AppConfigScreen() {
 
       <section className="space-y-3" aria-label="System status">
         <FFSectionHeader icon={<Globe />} title="System status" />
-        <FFCard className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+        <FFCard className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
             <h2 className="font-display text-sm font-semibold text-primary">Configuration API</h2>
             <p className="mt-1 text-sm text-slate-600">Status from the latest configuration request.</p>

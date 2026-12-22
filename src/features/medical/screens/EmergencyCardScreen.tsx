@@ -1,8 +1,8 @@
 import React, { useEffect, useReducer, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import {
-  ArrowLeft, Heart, Phone, Share2, Copy, Check, Lock, Pill,
+  Heart, Phone, Share2, Copy, Check, Lock, Pill,
 } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { UserRole } from '../../../core/auth/UserRole';
@@ -25,7 +25,6 @@ type CardState =
   | { status: 'error'; message: string };
 
 const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken }) => {
-  const navigate = useNavigate();
   const { memberId } = useParams<{ memberId: string }>();
   const { user } = useAuth();
 
@@ -133,11 +132,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
       {/* Header — alert red intentional for emergency card */}
       <div className="bg-alert px-5 pt-12 pb-5">
         <div className="flex items-center gap-3">
-          {!isPublicView && (
-            <button onClick={() => navigate(-1)} className="grid min-h-12 min-w-12 place-items-center rounded-xl bg-white/10" aria-label="Go back">
-              <ArrowLeft className="w-5 h-5 text-white" />
-            </button>
-          )}
+          {/* No back arrow (founder decision 2026-12-22, UX-05): Android back returns. */}
           <div className="flex-1">
             <p className="font-body text-xs text-white/60 font-semibold uppercase tracking-wide">
               Medical Emergency Card
@@ -147,7 +142,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
         </div>
       </div>
 
-      <div className="px-4 pt-4 pb-24 space-y-4">
+      <div className="px-4 pt-4 space-y-4">
         {/* Blood Group — prominent */}
         <div className="bg-alert rounded-ff p-4 flex items-center gap-4">
           <div className="w-20 h-20 bg-white rounded-ff flex flex-col items-center justify-center">

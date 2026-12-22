@@ -7,7 +7,7 @@ afterEach(() => vi.restoreAllMocks());
 
 it('builds a roster for a new session and submits the API shape (FF-131)', async () => {
   vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { succeeded: true, data: [] } });
-  vi.spyOn(MasterData, 'getMasters').mockResolvedValue([{ id: 'arjun', name: 'Arjun Sharma (Child)', code: 'Grade 6' }]);
+  vi.spyOn(MasterData, 'getMasters').mockResolvedValue([{ id: 'arjun', name: 'Arjun Sharma (Child)', code: 'Grade 6', sortOrder: 0 }]);
   const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: { succeeded: true } });
 
   const roster = await AttendanceRepository.getSessionRoster('family', 'session');

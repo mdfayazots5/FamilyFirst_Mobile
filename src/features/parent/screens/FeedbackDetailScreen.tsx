@@ -153,7 +153,7 @@ const FeedbackDetailScreen: React.FC = () => {
                 <div className="flex items-center gap-4">
                   <FFAvatar name={feedback.childName} size="lg" />
                   <div>
-                    <p className="font-display text-xl font-bold text-primary">{feedback.childName}</p>
+                    <p className="font-display text-lg font-bold text-primary">{feedback.childName}</p>
                     <p className="mt-1 font-body text-sm text-slate-500">{feedback.teacherName}</p>
                   </div>
                 </div>
@@ -197,22 +197,22 @@ const FeedbackDetailScreen: React.FC = () => {
                 <div className="grid gap-4 md:grid-cols-2">
                   <FFCard className="shadow-card p-4">
                     <p className="font-body text-sm text-slate-500">Attendance rate</p>
-                    <p className="mt-2 font-display text-xl font-bold text-primary">
+                    <p className="mt-2 font-display text-lg font-bold text-primary">
                       {feedback.weeklyData.attendanceRate}%
                     </p>
                   </FFCard>
                   <FFCard className="shadow-card p-4">
                     <p className="font-body text-sm text-slate-500">Homework rate</p>
-                    <p className="mt-2 font-display text-xl font-bold text-primary">
+                    <p className="mt-2 font-display text-lg font-bold text-primary">
                       {feedback.weeklyData.homeworkRate}%
                     </p>
                   </FFCard>
                   <FFCard className="shadow-card p-4">
-                    <p className="font-display text-lg font-semibold text-primary">Standout</p>
+                    <p className="font-display text-base font-semibold text-primary">Standout</p>
                     <p className="mt-2 font-body text-sm text-slate-500">{feedback.weeklyData.standout}</p>
                   </FFCard>
                   <FFCard className="shadow-card p-4">
-                    <p className="font-display text-lg font-semibold text-primary">Focus area</p>
+                    <p className="font-display text-base font-semibold text-primary">Focus area</p>
                     <p className="mt-2 font-body text-sm text-slate-500">{feedback.weeklyData.focusArea}</p>
                   </FFCard>
                 </div>

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
 import { Camera, CheckCircle2, Eye, ShieldCheck, X } from 'lucide-react';
+import { isAxiosError } from 'axios';
 import { useAuth } from '../../../core/auth/AuthContext';
+import type { ApiResponse } from '../../../core/network/apiTypes';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
@@ -78,19 +80,33 @@ const VerificationQueueScreen: React.FC = () => {
 
   const queue = state.data ?? [];
 
-  const handleReview = async (item: TaskCompletion, status: 'approved' | 'flagged') => {
-    if (!user?.familyId) {
+  // FF-143: the API requires a 5–500 character note to flag a submission; without it the review returned 400 and
+  // the screen said nothing. Flag now asks for the note first, and any API reason is shown on the card.
+  const [flagging, setFlagging] = useState<{ id: string; note: string } | null>(null);
+  const [reviewError, setReviewError] = useState<{ id: string; message: string } | null>(null);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+
+  const handleReview = async (item: TaskCompletion, status: 'approved' | 'flagged', reviewNote?: string) => {
+    if (!user?.familyId || reviewingId) {
       return;
     }
 
+    setReviewingId(item.id);
+    setReviewError(null);
     try {
-      await TaskCompletionRepository.reviewCompletion(user.familyId, item.id, status);
+      await TaskCompletionRepository.reviewCompletion(user.familyId, item.id, status, reviewNote?.trim() || undefined);
+      setFlagging(null);
       dispatch({
         type: 'QUEUE_UPDATED',
         payload: queue.filter((entry) => entry.id !== item.id),
       });
     } catch (error) {
       logger.error('Failed to review verification item', error);
+      const response = isAxiosError<ApiResponse<unknown>>(error) ? error.response?.data : undefined;
+      const reason = response?.errors?.map((entry) => entry.message).filter(Boolean).join(' ') || response?.message;
+      setReviewError({ id: item.id, message: reason ? `Could not save the review: ${reason}` : 'Could not save the review. Please try again.' });
+    } finally {
+      setReviewingId(null);
     }
   };
 
@@ -123,7 +139,7 @@ const VerificationQueueScreen: React.FC = () => {
         <FFCard className="shadow-card p-4">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 className="font-display text-xl font-bold text-primary">Review proof with care and speed</h1>
+              <h1 className="font-display text-lg font-bold text-primary">Review proof with care and speed</h1>
               <p className="mt-2 font-body text-sm text-slate-500">
                 Check task photos, confirm effort, and clear the queue while the routine is still fresh.
               </p>
@@ -164,7 +180,7 @@ const VerificationQueueScreen: React.FC = () => {
                   <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-display text-xl font-semibold text-primary">{item.taskName}</p>
+                        <p className="font-display text-lg font-semibold text-primary">{item.taskName}</p>
                         <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-primary">
                           {item.coinValue} coins
                         </span>
@@ -173,7 +189,7 @@ const VerificationQueueScreen: React.FC = () => {
                         </span>
                       </div>
                       <p className="mt-2 font-body text-sm text-slate-500">
-                        Child profile {item.childProfileId} • submitted{' '}
+                        {item.childName ?? 'Your child'} • submitted{' '}
                         {item.submittedAt ? new Date(item.submittedAt).toLocaleString(APP_LOCALE) : 'recently'}
                       </p>
 
@@ -207,14 +223,49 @@ const VerificationQueueScreen: React.FC = () => {
                         ) : null}
                       </div>
 
-                      <div className="flex flex-col gap-3">
-                        <FFButton variant="outline" onClick={() => void handleReview(item, 'flagged')}>
-                          Flag submission
-                        </FFButton>
-                        <FFButton onClick={() => void handleReview(item, 'approved')} icon={<CheckCircle2 size={16} />}>
-                          Approve submission
-                        </FFButton>
-                      </div>
+                      {flagging?.id === item.id ? (
+                        <div className="space-y-2">
+                          <label className="block font-body text-[13px] font-semibold text-primary" htmlFor={`flag-note-${item.id}`}>
+                            What should {item.childName ?? 'your child'} do again?
+                          </label>
+                          <textarea
+                            id={`flag-note-${item.id}`}
+                            value={flagging.note}
+                            maxLength={500}
+                            onChange={(event) => setFlagging({ id: item.id, note: event.target.value })}
+                            placeholder="For example: the photo is blurry, please take it again."
+                            className="w-full rounded-xl border border-black/10 bg-white px-3 text-sm text-primary outline-none focus:border-accent"
+                          />
+                          {flagging.note.trim().length > 0 && flagging.note.trim().length < 5 ? (
+                            <p className="font-body text-xs text-slate-500">Write at least 5 characters.</p>
+                          ) : null}
+                          <div className="grid grid-cols-2 gap-2">
+                            <FFButton variant="outline" disabled={reviewingId === item.id} onClick={() => setFlagging(null)}>
+                              Cancel
+                            </FFButton>
+                            <FFButton
+                              variant="alert"
+                              disabled={flagging.note.trim().length < 5}
+                              isLoading={reviewingId === item.id}
+                              onClick={() => void handleReview(item, 'flagged', flagging.note)}
+                            >
+                              Send back
+                            </FFButton>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-2">
+                          <FFButton variant="outline" disabled={reviewingId === item.id} onClick={() => { setReviewError(null); setFlagging({ id: item.id, note: '' }); }}>
+                            Flag
+                          </FFButton>
+                          <FFButton isLoading={reviewingId === item.id} onClick={() => void handleReview(item, 'approved')} icon={<CheckCircle2 size={16} />}>
+                            Approve
+                          </FFButton>
+                        </div>
+                      )}
+                      {reviewError?.id === item.id ? (
+                        <p role="alert" className="font-body text-sm text-alert">{reviewError.message}</p>
+                      ) : null}
                     </div>
                   </div>
                 </FFCard>

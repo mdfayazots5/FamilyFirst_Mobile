@@ -214,7 +214,7 @@ const ChildDetailScreen: React.FC = () => {
                 <div className="flex items-center gap-4">
                   <FFAvatar name={payload.child.name} size="xl" />
                   <div>
-                    <h1 className="font-display text-xl font-bold text-primary">{payload.child.name}</h1>
+                    <h1 className="font-display text-lg font-bold text-primary">{payload.child.name}</h1>
                     <p className="mt-1 font-body text-sm text-slate-500">
                       Daily score {payload.child.todayScore} with a {payload.child.streak}-day streak.
                     </p>
@@ -222,15 +222,15 @@ const ChildDetailScreen: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                   <div className="rounded-ff-sm bg-primary/5 px-4 py-3 text-center">
-                    <p className="font-display text-xl font-bold text-primary">{payload.tasks.length}</p>
+                    <p className="font-display text-lg font-bold text-primary">{payload.tasks.length}</p>
                     <p className="font-body text-xs text-slate-500">Tasks</p>
                   </div>
                   <div className="rounded-ff-sm bg-accent/15 px-4 py-3 text-center">
-                    <p className="font-display text-xl font-bold text-primary">{payload.feedback.length}</p>
+                    <p className="font-display text-lg font-bold text-primary">{payload.feedback.length}</p>
                     <p className="font-body text-xs text-slate-500">Feedback items</p>
                   </div>
                   <div className="rounded-ff-sm bg-success/10 px-4 py-3 text-center">
-                    <p className="font-display text-xl font-bold text-primary">{payload.child.radarData.length}</p>
+                    <p className="font-display text-lg font-bold text-primary">{payload.child.radarData.length}</p>
                     <p className="font-body text-xs text-slate-500">Focus areas</p>
                   </div>
                 </div>
@@ -242,7 +242,7 @@ const ChildDetailScreen: React.FC = () => {
                 <FFCard key={item.subject} className="shadow-card p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-display text-lg font-semibold text-primary">{item.subject}</p>
+                      <p className="font-display text-base font-semibold text-primary">{item.subject}</p>
                       <p className="mt-1 font-body text-sm text-slate-500">
                         {item.score} out of {item.fullMark}
                       </p>
@@ -320,7 +320,7 @@ const ChildDetailScreen: React.FC = () => {
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="font-display text-lg font-semibold text-primary">{task.title}</p>
+                              <p className="font-display text-base font-semibold text-primary">{task.title}</p>
                               <span className={`rounded-full px-3 py-1 font-body text-xs ${statusTone[task.status]}`}>
                                 {task.status}
                               </span>
@@ -370,7 +370,7 @@ const ChildDetailScreen: React.FC = () => {
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="font-display text-lg font-semibold text-primary">{item.teacherName}</p>
+                              <p className="font-display text-base font-semibold text-primary">{item.teacherName}</p>
                               <span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">
                                 {item.type}
                               </span>

@@ -139,7 +139,7 @@ const AddMemberScreen: React.FC = () => {
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <div>
-              <p className="font-display text-xl font-bold text-primary">{state.name} has been added</p>
+              <p className="font-display text-lg font-bold text-primary">{state.name} has been added</p>
               <p className="mt-2 text-sm text-gray-500">
                 You can go back to the family list or add another person right away.
               </p>
@@ -162,7 +162,7 @@ const AddMemberScreen: React.FC = () => {
     <div className="page-enter">
       <FFPageHeader title="Add member" subtitle="Bring someone new into your family space" showBack onBack={() => navigate(-1)} />
 
-      <main className="mx-auto max-w-3xl px-4 py-6 pb-24 sm:px-6">
+      <main>
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -170,7 +170,7 @@ const AddMemberScreen: React.FC = () => {
           className="space-y-4"
         >
 
-          <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+          <FFCard className="space-y-4 p-4">
             <FFSectionHeader icon={<UserPlus />} title="Member details" />
 
             {state.isOptionsLoading ? (

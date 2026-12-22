@@ -16,7 +16,7 @@ import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
-import { TaskCompletion, TaskCompletionRepository } from '../repositories/TaskCompletionRepository';
+import { TaskCompletion, TaskCompletionRepository, COMPLETION_STATUS_LABEL } from '../repositories/TaskCompletionRepository';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { toLocalIsoDate } from '../../../core/utils/format';
@@ -184,15 +184,15 @@ const TaskDetailScreen: React.FC = () => {
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <p className="font-body text-xs uppercase tracking-wider text-white/70">Time block</p>
-                  <p className="mt-2 font-display text-xl font-bold">{task.timeBlock}</p>
+                  <p className="mt-2 font-display text-lg font-bold">{task.timeBlock}</p>
                 </div>
                 <div>
                   <p className="font-body text-xs uppercase tracking-wider text-white/70">Reward</p>
-                  <p className="mt-2 font-display text-xl font-bold">{task.coinValue} coins</p>
+                  <p className="mt-2 font-display text-lg font-bold">{task.coinValue} coins</p>
                 </div>
                 <div>
                   <p className="font-body text-xs uppercase tracking-wider text-white/70">Status</p>
-                  <p className="mt-2 font-display text-xl font-bold">{task.status}</p>
+                  <p className="mt-2 font-display text-lg font-bold">{COMPLETION_STATUS_LABEL[task.status]}</p>
                 </div>
               </div>
             </FFCard>

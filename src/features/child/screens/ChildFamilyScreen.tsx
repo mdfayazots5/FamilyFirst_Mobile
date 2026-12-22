@@ -171,7 +171,7 @@ const ChildFamilyScreen: React.FC = () => {
 
                     return (
                       <FFCard key={goal.id} className="shadow-card p-4">
-                        <p className="font-display text-xl font-semibold text-primary">{goal.title}</p>
+                        <p className="font-display text-lg font-semibold text-primary">{goal.title}</p>
                         <p className="mt-2 font-body text-sm text-slate-500">{goal.description}</p>
                         <div className="mt-4 h-3 rounded-full bg-slate-100">
                           <div className="h-3 rounded-full bg-accent" style={{ width: `${progress}%` }} />

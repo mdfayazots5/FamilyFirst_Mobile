@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
-import { AlertCircle, BookOpen, CheckCircle2, Clock, MessageSquare, Send, Users, WifiOff } from 'lucide-react';
+import { AlertCircle, BookOpen, CheckCircle2, MessageSquare, Send, Users, WifiOff } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { useAuth } from '../../../core/auth/AuthContext';
@@ -93,14 +93,16 @@ const statusTone: Record<AttendanceStatus, string> = {
   LeftEarly: 'bg-primary/10 text-primary',
 };
 
-const nextStatus = (current: AttendanceStatus, available: AttendanceStatus[]) => {
-  const sequence = available.length > 0
-    ? available
-    : ([]);
-  if (sequence.length === 0) return current;
-  const index = sequence.indexOf(current);
-  return sequence[(index + 1) % sequence.length];
-};
+/** Short labels for the status buttons. */
+const STATUS_LABEL: Record<AttendanceStatus, string> = { Present: 'Present', Absent: 'Absent', Late: 'Late', LeftEarly: 'Left early' };
+
+/**
+ * Master codes come back upper-case (PRESENT, LATE …). Matching them exactly against 'Present' etc. dropped every
+ * option, so "Cycle status" had nothing to cycle through and the row stayed Present (FF-146). Codes are matched
+ * without case or separators; codes the API's AttendanceStatus enum does not have (HALFDAY) are left out.
+ */
+const toAttendanceStatus = (code: string): AttendanceStatus | null =>
+  FALLBACK_STATUSES.find((status) => status.toLowerCase() === code.replace(/[\s_-]/g, '').toLowerCase()) ?? null;
 
 const AttendanceMarkingScreen: React.FC = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -153,8 +155,8 @@ const AttendanceMarkingScreen: React.FC = () => {
       ]);
 
       const statusOptions = masterStatuses
-        .map((item) => item.code as AttendanceStatus)
-        .filter((status): status is AttendanceStatus => FALLBACK_STATUSES.includes(status));
+        .map((item) => toAttendanceStatus(item.code))
+        .filter((status): status is AttendanceStatus => status !== null);
 
       setIsSaved(roster.isSaved);
       dispatch({
@@ -335,7 +337,7 @@ const AttendanceMarkingScreen: React.FC = () => {
             <FFErrorState message={loadState.error} onRetry={() => void loadAttendance()} />
           ) : null}
 
-          {loadState.status !== 'loading' && loadState.records.length === 0 ? (
+          {loadState.status === 'ready' && loadState.records.length === 0 ? (
             <FFEmptyState
               title="No attendance records"
               message="Assigned children will appear here once the session is ready for marking."
@@ -359,29 +361,28 @@ const AttendanceMarkingScreen: React.FC = () => {
                       </p>
                     </div>
                     <span className={`rounded-full px-3 py-1 text-xs font-body font-bold uppercase tracking-wider ${statusTone[record.status]}`}>
-                      {record.status}
+                      {STATUS_LABEL[record.status]}
                     </span>
                   </div>
 
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-                    <FFButton
-                      variant="outline"
-                      className="flex-1"
-                      icon={<Clock className="h-4 w-4" />}
-                      onClick={() =>
-                        updateRecord(record.id, (item) => ({
-                          ...item,
-                          status: nextStatus(
-                            item.status,
-                            loadState.statusOptions.length > 0
-                              ? loadState.statusOptions
-                              : ([]),
-                          ),
-                        }))
-                      }
-                    >
-                      Cycle status
-                    </FFButton>
+                    {/* One tap per status instead of cycling (FF-146 / UX-17). */}
+                    <div role="radiogroup" aria-label={`Attendance for ${record.childName}`} className="grid flex-1 gap-1.5" style={{ gridTemplateColumns: `repeat(${(loadState.statusOptions.length > 0 ? loadState.statusOptions : FALLBACK_STATUSES).length}, minmax(0, 1fr))` }}>
+                      {(loadState.statusOptions.length > 0 ? loadState.statusOptions : FALLBACK_STATUSES).map((option) => (
+                        <button
+                          key={option}
+                          type="button"
+                          role="radio"
+                          aria-checked={record.status === option}
+                          onClick={() => updateRecord(record.id, (item) => ({ ...item, status: option }))}
+                          className={`min-h-11 rounded-xl border px-1 font-body text-xs font-semibold transition-colors ${
+                            record.status === option ? 'border-primary bg-primary text-white' : 'border-black/10 bg-white text-primary'
+                          }`}
+                        >
+                          {STATUS_LABEL[option]}
+                        </button>
+                      ))}
+                    </div>
                     <FFButton
                       variant="ghost"
                       className="flex-1"

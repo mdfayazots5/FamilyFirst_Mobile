@@ -100,7 +100,7 @@ const DocumentSearchScreen: React.FC = () => {
             {[...Array(4)].map((_, i) => <FFShimmer key={i} className="h-16 rounded-ff" />)}
           </div>
         ) : !hasSearched ? (
-          <div className="text-center py-8">
+          <div className="text-center py-6">
             <p className="font-body text-sm text-gray-400">Start typing to search your documents</p>
           </div>
         ) : results.length === 0 ? (

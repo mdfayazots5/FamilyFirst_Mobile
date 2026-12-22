@@ -1,4 +1,5 @@
 import React from 'react';
+import { PageHeaderContext } from '../layouts/PageHeaderContext';
 import { APP_LOCALE } from '../../core/utils/format';
 
 interface FFGreetingProps {
@@ -11,6 +12,9 @@ interface FFGreetingProps {
 
 /** Compact home greeting (FF-126): one line with the date instead of a large navy hero card. */
 const FFGreeting: React.FC<FFGreetingProps> = ({ name, hint, salutation = 'Hi' }) => {
+  // Inside the app shell the header already greets the user with the date (UX-06), so only the hint remains.
+  const inShell = React.useContext(PageHeaderContext) !== null;
+  if (inShell) return hint ? <p className="font-body text-sm text-slate-600">{hint}</p> : null;
   const today = new Date().toLocaleDateString(APP_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
   const firstName = name?.trim().split(/\s+/)[0];
   return (

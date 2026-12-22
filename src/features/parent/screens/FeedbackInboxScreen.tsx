@@ -131,13 +131,13 @@ const FeedbackInboxScreen: React.FC = () => {
         <FFCard className="shadow-card p-4">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 className="font-display text-xl font-bold text-primary">Keep school communication clear</h1>
+              <h1 className="font-display text-lg font-bold text-primary">Keep school communication clear</h1>
               <p className="mt-2 font-body text-sm text-slate-500">
                 Review observations, homework notes, and urgent teacher messages in one stream.
               </p>
             </div>
             <div className="rounded-ff bg-accent/15 px-4 py-3 text-center">
-              <p className="font-display text-xl font-bold text-primary">{unreadCount}</p>
+              <p className="font-display text-lg font-bold text-primary">{unreadCount}</p>
               <p className="font-body text-xs text-slate-500">Unread</p>
             </div>
           </div>
@@ -207,7 +207,7 @@ const FeedbackInboxScreen: React.FC = () => {
                         </span>
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-display text-lg font-semibold text-primary">{item.teacherName}</p>
+                            <p className="font-display text-base font-semibold text-primary">{item.teacherName}</p>
                             {!item.isRead ? (
                               <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-primary">
                                 New

@@ -165,7 +165,7 @@ const FeedbackHistoryScreen: React.FC = () => {
             <FFErrorState message={historyState.error} onRetry={() => void loadHistory()} />
           ) : null}
 
-          {historyState.status !== 'loading' && filteredFeedback.length === 0 ? (
+          {historyState.status === 'ready' && filteredFeedback.length === 0 ? (
             <FFEmptyState
               title={searchQuery ? 'No matching feedback' : 'No feedback yet'}
               message={

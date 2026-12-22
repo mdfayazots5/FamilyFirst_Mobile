@@ -21,7 +21,7 @@ export default function AdminFamilyDetailScreen() {
   );
 
   return (
-    <div className="space-y-4 px-4 py-5 pb-24 page-enter">
+    <div className="space-y-3 page-enter">
       <div className="overflow-hidden rounded-ff">
         <FFPageHeader
           title="Family details"
@@ -39,9 +39,9 @@ export default function AdminFamilyDetailScreen() {
         <FFErrorState message={error} onRetry={reload} />
       ) : family && (
         <>
-          <FFCard className="space-y-4 p-4 sm:p-6">
+          <FFCard className="space-y-4 p-4">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="min-w-0 break-words font-display text-xl font-bold text-primary">{family.familyName}</h1>
+              <h1 className="min-w-0 break-words font-display text-lg font-bold text-primary">{family.familyName}</h1>
               <FFBadge variant={family.isActive ? 'success' : 'alert'}>{family.isActive ? 'Active family' : 'Flagged family'}</FFBadge>
             </div>
             <dl className="grid grid-cols-2 gap-4">

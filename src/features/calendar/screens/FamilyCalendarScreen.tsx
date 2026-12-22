@@ -102,6 +102,7 @@ const FamilyCalendarScreen: React.FC = () => {
   // FF-126: events reload when the user returns to the app; no Refresh button.
   useRefreshOnResume(refreshEvents);
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedDay, setSelectedDay] = useState<string>(toLocalIsoDate());
   const [viewMode, setViewMode] = useState<'month' | 'list'>(
     user?.role === UserRole.ELDER ? 'list' : 'month',
   );
@@ -185,70 +186,60 @@ const FamilyCalendarScreen: React.FC = () => {
     [state.events],
   );
 
+  // UX-21 (MOBILE_ISSUE_CATALOG): a compact month — 40 px day buttons with event dots — and the chosen day's plans
+  // listed below it. Each day used to be a 112 px card holding event buttons, so one month filled several screens.
   const monthGrid = useMemo(() => {
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayKey = toLocalIsoDate();
     const cells: React.ReactNode[] = [];
 
     for (let index = 0; index < firstDay; index += 1) {
-      cells.push(
-        <div
-          key={`empty-${index}`}
-          className="min-h-[112px] rounded-ff border border-black/5 bg-white/50 shadow-card"
-        />,
-      );
+      cells.push(<div key={`empty-${index}`} aria-hidden="true" />);
     }
 
     for (let day = 1; day <= daysInMonth; day += 1) {
-      const cellDate = new Date(year, month, day);
-      const dateKey = toLocalIsoDate(cellDate);
-      const dayEvents = monthEvents.filter((event) => event.startDateTime.startsWith(dateKey));
-      const isToday = new Date().toDateString() === cellDate.toDateString();
+      const dateKey = toLocalIsoDate(new Date(year, month, day));
+      const count = monthEvents.filter((event) => event.startDateTime.startsWith(dateKey)).length;
+      const isToday = dateKey === todayKey;
+      const isSelected = dateKey === selectedDay;
 
       cells.push(
-        <FFCard key={dateKey} className="min-h-[112px] p-3 shadow-card">
-          <div className="flex items-start justify-between gap-2">
-            <span
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-body font-bold ${
-                isToday ? 'bg-primary text-white' : 'bg-primary/5 text-primary'
-              }`}
-            >
-              {day}
-            </span>
-            {dayEvents.length > 0 ? (
-              <span className="rounded-full bg-accent/10 px-2.5 py-1 text-xs font-body font-bold tracking-wider text-accent">
-                {dayEvents.length} plan{dayEvents.length > 1 ? 's' : ''}
-              </span>
-            ) : null}
-          </div>
-
-          <div className="mt-3 space-y-2">
-            {dayEvents.slice(0, 2).map((event) => (
-              <button
-                key={event.id}
-                type="button"
-                onClick={() => navigate(`/calendar/event/${event.id}`)}
-                className="flex w-full items-center justify-between rounded-ff-sm border border-primary/10 bg-primary/5 px-2.5 py-2 text-left transition-colors hover:bg-primary/10"
-              >
-                <span className="min-w-0 text-xs font-body font-semibold text-primary">
-                  <span className="block truncate">{event.title}</span>
-                </span>
-                <ChevronRight className="h-4 w-4 flex-shrink-0 text-primary/60" />
-              </button>
-            ))}
-
-            {dayEvents.length > 2 ? (
-              <p className="text-xs text-gray-500">+{dayEvents.length - 2} more for this day</p>
-            ) : null}
-          </div>
-        </FFCard>,
+        <button
+          key={dateKey}
+          type="button"
+          aria-pressed={isSelected}
+          aria-label={`${new Date(year, month, day).toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}${count ? `, ${count} plan${count > 1 ? 's' : ''}` : ''}`}
+          onClick={() => setSelectedDay(dateKey)}
+          className={`flex h-11 flex-col items-center justify-center rounded-xl font-numbers text-sm font-semibold transition-colors ${
+            isSelected ? 'bg-primary text-white' : isToday ? 'bg-accent/15 text-primary' : 'text-primary hover:bg-primary/5'
+          }`}
+        >
+          {day}
+          <span aria-hidden="true" className={`mt-0.5 size-1.5 rounded-full ${count ? (isSelected ? 'bg-white' : 'bg-accent') : 'bg-transparent'}`} />
+        </button>,
       );
     }
 
     return cells;
-  }, [currentDate, monthEvents, navigate]);
+  }, [currentDate, monthEvents, selectedDay]);
+
+  // Keep the chosen day inside the month on show: today in the current month, otherwise the 1st.
+  useEffect(() => {
+    const monthKey = toLocalIsoDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)).slice(0, 7);
+    setSelectedDay((previous) => {
+      if (previous.startsWith(monthKey)) return previous;
+      const today = toLocalIsoDate();
+      return today.startsWith(monthKey) ? today : `${monthKey}-01`;
+    });
+  }, [currentDate]);
+
+  const selectedDayEvents = useMemo(
+    () => monthEvents.filter((event) => event.startDateTime.startsWith(selectedDay)),
+    [monthEvents, selectedDay],
+  );
 
   return (
     <div>
@@ -298,7 +289,7 @@ const FamilyCalendarScreen: React.FC = () => {
           <FFErrorState message={state.error} onRetry={() => refreshEvents()} />
         ) : null}
 
-        {state.status !== 'loading' && state.events.length === 0 ? (
+        {state.status === 'ready' && state.events.length === 0 ? (
           <FFEmptyState
             title="No events yet"
             message="Family plans, reminders, and celebrations will appear here once the first event is added."
@@ -344,14 +335,14 @@ const FamilyCalendarScreen: React.FC = () => {
                 }
               />
 
-              <FFCard className="space-y-4 p-4 shadow-card">
-                <p className="text-base font-display font-semibold text-primary">
+              <FFCard className="space-y-3 p-3 shadow-card">
+                <p className="px-1 text-base font-display font-semibold text-primary">
                   {formatMonthLabel(currentDate)}
                 </p>
 
                 {viewMode === 'month' ? (
                   <>
-                    <div className="grid grid-cols-7 gap-2">
+                    <div className="grid grid-cols-7 gap-1">
                       {weekdayLabels.map((day) => (
                         <p
                           key={day}
@@ -361,7 +352,30 @@ const FamilyCalendarScreen: React.FC = () => {
                         </p>
                       ))}
                     </div>
-                    <div className="grid grid-cols-7 gap-2">{monthGrid}</div>
+                    <div className="grid grid-cols-7 gap-1">{monthGrid}</div>
+                    <div className="space-y-2 border-t border-black/5 pt-3">
+                      <p className="px-1 font-body text-[13px] font-semibold uppercase tracking-wide text-slate-600">
+                        {new Date(`${selectedDay}T00:00:00`).toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}
+                      </p>
+                      {selectedDayEvents.length === 0 ? (
+                        <p className="px-1 font-body text-sm text-slate-500">No plans for this day.</p>
+                      ) : (
+                        selectedDayEvents.map((event) => (
+                          <button
+                            key={event.id}
+                            type="button"
+                            onClick={() => navigate(`/calendar/event/${event.id}`)}
+                            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-primary/10 bg-primary/5 px-3 py-2 text-left"
+                          >
+                            <span className="min-w-0">
+                              <span className="block truncate font-body text-sm font-semibold text-primary">{event.title}</span>
+                              <span className="block font-body text-xs text-slate-500">{formatEventDate(event.startDateTime, event.isAllDay)}</span>
+                            </span>
+                            <ChevronRight className="h-4 w-4 flex-shrink-0 text-primary/60" />
+                          </button>
+                        ))
+                      )}
+                    </div>
                   </>
                 ) : (
                   <div className="space-y-3">

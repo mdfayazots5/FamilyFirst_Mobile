@@ -11,7 +11,7 @@ const SplashScreen: React.FC = () => {
     <div className="min-h-screen bg-bg-cream page-enter">
       <FFPageHeader title="FamilyFirst" subtitle="Getting your account ready" />
 
-      <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-lg items-center px-4 py-6 sm:px-6">
+      <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-lg items-center px-4 py-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -32,7 +32,7 @@ const SplashScreen: React.FC = () => {
             </div>
           </FFCard>
 
-          <FFCard variant="warm" className="space-y-4 p-4 sm:p-5 lg:p-6">
+          <FFCard variant="warm" className="space-y-4 p-4">
             <FFSectionHeader icon={<Clock3 />} title="Preparing your space" />
             <div className="space-y-3">
               <FFShimmer height="1rem" borderRadius="0.75rem" className="shimmer" />

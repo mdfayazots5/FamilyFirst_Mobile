@@ -84,7 +84,7 @@ const SosAlertScreen: React.FC = () => {
           <p className="font-body text-sm text-gray-500 mt-2">
             SOS marked as resolved. Stay with your child until they are confirmed safe.
           </p>
-          <FFButton onClick={() => navigate('/safety')} className="mt-6 w-full">
+          <FFButton onClick={() => navigate('/safety')} className="mt-4 w-full">
             Back to Safety
           </FFButton>
         </div>
@@ -122,7 +122,7 @@ const SosAlertScreen: React.FC = () => {
       </div>
 
       {/* Content card */}
-      <div className="flex-1 bg-bg-cream rounded-t-ff px-5 pt-6 pb-24 space-y-4">
+      <div className="flex-1 bg-bg-cream rounded-t-ff px-5 pt-6 space-y-4">
         {/* Location */}
         {alert.latitude != null && (
           <FFCard className="p-4">

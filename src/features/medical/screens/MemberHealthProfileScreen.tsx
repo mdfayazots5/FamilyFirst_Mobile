@@ -209,7 +209,7 @@ const MemberHealthProfileScreen: React.FC = () => {
             {/* "Add Prescription" hidden: no add-prescription screen/route exists yet (it fell through to "/").
                 The API (POST .../prescriptions) is ready — re-add this button when the screen is built. */}
             {activeMeds.length === 0 ? (
-              <p className="font-body text-sm text-gray-400 text-center py-8">No active medications.</p>
+              <p className="font-body text-sm text-gray-400 text-center py-6">No active medications.</p>
             ) : (
               activeMeds.map(med => (
                 <FFCard key={med.prescriptionId} className="p-4">
@@ -247,7 +247,7 @@ const MemberHealthProfileScreen: React.FC = () => {
               </button>
             )}
             {profile.vaccinationStatus.length === 0 ? (
-              <p className="font-body text-sm text-gray-400 text-center py-8">No vaccination records.</p>
+              <p className="font-body text-sm text-gray-400 text-center py-6">No vaccination records.</p>
             ) : (
               profile.vaccinationStatus.map(v => {
                 const cfg = STATUS_CONFIG[v.status] ?? STATUS_CONFIG.NotApplicable;

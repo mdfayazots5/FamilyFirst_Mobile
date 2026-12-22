@@ -1,6 +1,6 @@
 import React, { useEffect, useReducer, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ShieldAlert, ExternalLink } from 'lucide-react';
+import { ShieldAlert, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { VaultRepository } from '../repositories/VaultRepository';
 import type { VaultDocument } from '../repositories/VaultRepository';
@@ -82,11 +82,7 @@ const EmergencyFolderScreen: React.FC = () => {
       {/* Emergency header — alert red is intentional for emergency context */}
       <div className="bg-alert px-5 pt-12 pb-5 sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          {user && (
-            <button onClick={() => navigate(-1)} className="grid min-h-12 min-w-12 place-items-center rounded-xl bg-white/10" aria-label="Go back">
-              <ArrowLeft className="w-5 h-5 text-white" />
-            </button>
-          )}
+          {/* No back arrow (founder decision 2026-12-22, UX-05): Android back returns. */}
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-5 h-5 text-white" />
             <h1 className="font-display font-bold text-lg text-white">Emergency Folder</h1>

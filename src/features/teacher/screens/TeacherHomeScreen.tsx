@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useReducer } from 'react';
-import { BookOpen, Calendar, CheckCircle2, ChevronRight, Clock, Home, List, RefreshCw, Settings, Star, Users } from 'lucide-react';
+import { BookOpen, Calendar, CheckCircle2, ChevronRight, Clock, Home, List, Settings, Star, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { AttendanceRepository, AttendanceSession } from '../repositories/AttendanceRepository';
@@ -12,6 +12,7 @@ import FFGreeting from '../../../shared/components/FFGreeting';
 import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
+import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE } from '../../../core/utils/format';
 
 type SessionState =
@@ -74,6 +75,8 @@ const TeacherHomeScreen: React.FC = () => {
       dispatch({ type: 'LOAD_ERROR', error: 'Today’s sessions could not be loaded. Try again.' });
     }
   }, [user?.familyId]);
+
+  useRefreshOnResume(loadSessions);
 
   useEffect(() => {
     void loadSessions();
@@ -158,20 +161,8 @@ const TeacherHomeScreen: React.FC = () => {
         ) : null}
 
         <section className="space-y-3">
-          <FFSectionHeader
-            icon={<Calendar />}
-            title="Today"
-            rightAction={
-              <button
-                type="button"
-                onClick={() => void loadSessions()}
-                className="touch-target rounded-xl text-primary/70 transition-colors hover:text-primary"
-                aria-label="Refresh sessions"
-              >
-                <RefreshCw className={`h-4 w-4 ${sessionState.status === 'loading' ? 'animate-spin' : ''}`} />
-              </button>
-            }
-          />
+          {/* No manual Refresh (FF-149 / UX-08): sessions reload when the app returns to the foreground. */}
+          <FFSectionHeader icon={<Calendar />} title="Today" />
 
           {sessionState.status === 'loading' && sessionState.data.length === 0 ? (
             <div className="space-y-3">
@@ -185,7 +176,7 @@ const TeacherHomeScreen: React.FC = () => {
             <FFErrorState message={sessionState.error} onRetry={() => void loadSessions()} />
           ) : null}
 
-          {sessionState.status !== 'loading' && sessionState.data.length === 0 ? (
+          {sessionState.status === 'ready' && sessionState.data.length === 0 ? (
             <FFEmptyState
               title="No sessions for today"
               message="Create a class session to start attendance for this family."
@@ -241,7 +232,7 @@ const TeacherHomeScreen: React.FC = () => {
 
         <section className="space-y-3">
           <FFSectionHeader icon={<Star />} title="Recent feedback" />
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-6">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             <FFCard hoverable onClick={() => navigate('/teacher/feedback/new')} className="p-4">
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-ff-sm bg-accent/10 text-accent">
                 <Star className="h-5 w-5" />

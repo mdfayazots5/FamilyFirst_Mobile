@@ -119,7 +119,7 @@ const OtpVerifyScreen: React.FC = () => {
         onBack={() => navigate('/login')}
       />
 
-      <main className="mx-auto max-w-lg px-4 py-6 pb-24 sm:px-6">
+      <main className="mx-auto max-w-lg px-4 py-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -138,7 +138,7 @@ const OtpVerifyScreen: React.FC = () => {
             </div>
           </FFCard>
 
-          <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+          <FFCard className="space-y-4 p-4">
             <FFSectionHeader icon={<CheckCircle2 />} title="Enter your code" />
 
             <div className="grid grid-cols-6 gap-2 sm:gap-3">
@@ -155,7 +155,7 @@ const OtpVerifyScreen: React.FC = () => {
                   value={digit}
                   onChange={(event) => handleChange(index, event.target.value)}
                   onKeyDown={(event) => handleKeyDown(index, event)}
-                  className="min-h-12 rounded-xl border border-black/10 bg-white text-center text-lg font-bold text-primary outline-none transition focus:border-accent sm:text-xl"
+                  className="ff-field-free min-h-12 rounded-xl border border-black/10 bg-white text-center text-lg font-bold text-primary outline-none transition focus:border-accent sm:text-xl"
                   aria-label={`OTP digit ${index + 1}`}
                 />
               ))}
@@ -192,7 +192,7 @@ const OtpVerifyScreen: React.FC = () => {
             ) : null}
           </FFCard>
 
-          <FFCard variant="warm" className="space-y-4 p-4 sm:p-5 lg:p-6">
+          <FFCard variant="warm" className="space-y-4 p-4">
             <FFSectionHeader icon={<RefreshCw />} title="Need another code" />
             <p className="text-sm text-gray-500">
               If the message has not arrived yet, you can request a fresh code.

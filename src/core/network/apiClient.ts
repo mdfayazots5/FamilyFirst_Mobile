@@ -23,6 +23,40 @@ const clientOptions = {
 
 const apiClient = axios.create(clientOptions);
 const refreshClient = axios.create(clientOptions);
+
+/*
+ * UX-13 (MOBILE_ISSUE_CATALOG): returning to a screen refetched everything and showed a full loader again. A read
+ * (GET) answered in the last 30 s is reused for the same account, URL and query; in-flight reads are shared. Any
+ * successful write (POST, PUT, PATCH, DELETE) clears the cache, so a change made in the app always shows. The cache
+ * sits in the adapter, below the interceptors, so token handling and error mapping are unchanged.
+ */
+const READ_CACHE_TTL_MS = 30_000;
+const readCache = new Map<string, { at: number; response: Promise<import('axios').AxiosResponse> }>();
+const baseAdapter = axios.getAdapter(apiClient.defaults.adapter ?? axios.defaults.adapter);
+
+export function clearReadCache(): void {
+  readCache.clear();
+}
+
+apiClient.defaults.adapter = (config) => {
+  const method = (config.method ?? 'get').toLowerCase();
+  if (method !== 'get') {
+    const write = baseAdapter(config);
+    write.then(() => readCache.clear(), () => undefined);
+    return write;
+  }
+  const headers = config.headers as { get?: (name: string) => unknown; Authorization?: unknown } | undefined;
+  const auth = String(headers?.get?.('Authorization') ?? headers?.Authorization ?? '');
+  const key = JSON.stringify([auth, config.baseURL, config.url, config.params ?? null]);
+  const cached = readCache.get(key);
+  if (cached && Date.now() - cached.at < READ_CACHE_TTL_MS) return cached.response;
+  const response = baseAdapter(config);
+  readCache.set(key, { at: Date.now(), response });
+  response.catch(() => {
+    if (readCache.get(key)?.response === response) readCache.delete(key);
+  });
+  return response;
+};
 export const apiForbiddenEvent = 'familyfirst:api-forbidden';
 
 const anonymousAuthPaths = new Set<string>([

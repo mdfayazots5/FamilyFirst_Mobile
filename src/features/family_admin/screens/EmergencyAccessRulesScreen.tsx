@@ -106,7 +106,7 @@ const EmergencyAccessRulesScreen: React.FC = () => {
           <fieldset disabled={isSaving} className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <legend className="sr-only">Emergency access settings</legend>
             <div className="min-w-0 space-y-4">
-              <section aria-labelledby="emergency-mode-heading" className="space-y-3 rounded-ff border border-primary/10 bg-white p-4 shadow-card sm:p-5">
+              <section aria-labelledby="emergency-mode-heading" className="space-y-3 rounded-ff border border-primary/10 bg-white p-4 shadow-card">
                 <div className="flex items-center gap-2.5">
                   <ShieldAlert size={20} className="shrink-0 text-primary" aria-hidden="true" />
                   <h2 id="emergency-mode-heading" className="text-base!">Who can open the link</h2>
@@ -136,7 +136,7 @@ const EmergencyAccessRulesScreen: React.FC = () => {
                 ) : null}
               </section>
 
-              <section aria-labelledby="emergency-expiry-heading" className="space-y-3 rounded-ff border border-primary/10 bg-white p-4 shadow-card sm:p-5">
+              <section aria-labelledby="emergency-expiry-heading" className="space-y-3 rounded-ff border border-primary/10 bg-white p-4 shadow-card">
                 <div className="flex items-center gap-2.5">
                   <Clock3 size={20} className="shrink-0 text-primary" aria-hidden="true" />
                   <h2 id="emergency-expiry-heading" className="text-base!">Link expiry</h2>
@@ -201,7 +201,7 @@ const EmergencyAccessRulesScreen: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <p className="px-4 py-6 text-sm text-slate-600 sm:px-5">No emergency contacts yet.</p>
+                <p className="px-4 py-4 text-sm text-slate-600 sm:px-5">No emergency contacts yet.</p>
               )}
             </section>
           </fieldset>

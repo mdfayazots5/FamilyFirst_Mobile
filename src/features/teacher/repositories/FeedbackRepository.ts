@@ -67,6 +67,8 @@ interface FeedbackDto {
   message?: string;
   SubmittedAt?: string;
   submittedAt?: string;
+  CreatedAt?: string;
+  createdAt?: string;
   IsAcknowledged?: boolean;
   isAcknowledged?: boolean;
   ParentResponseText?: string;
@@ -180,7 +182,8 @@ const mapFeedbackDto = (feedback: FeedbackDto): Feedback => ({
   type: mapFeedbackType(feedback.FeedbackType ?? feedback.feedbackType),
   severity: mapSeverity(feedback.Severity ?? feedback.severity),
   message: feedback.Message ?? feedback.message ?? '',
-  date: feedback.SubmittedAt ?? feedback.submittedAt ?? '',
+  // FeedbackDto sends CreatedAt (no SubmittedAt), so the date was empty and rendered Invalid Date (FF-142).
+  date: feedback.SubmittedAt ?? feedback.submittedAt ?? feedback.CreatedAt ?? feedback.createdAt ?? '',
   isRead: feedback.IsAcknowledged ?? feedback.isAcknowledged ?? false,
   parentResponse: feedback.ParentResponseText ?? feedback.parentResponseText ?? undefined,
   acknowledgedAt: feedback.AcknowledgedAt ?? feedback.acknowledgedAt ?? undefined,

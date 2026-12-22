@@ -158,7 +158,7 @@ const FamilyMapContent: React.FC = () => {
         <FFSectionHeader title="Member Locations" />
 
         {mapView?.memberPins.length === 0 && (
-          <p className="font-body text-center py-8 text-gray-400 text-sm">
+          <p className="font-body text-center py-6 text-gray-400 text-sm">
             No location data. Members need to enable location sharing.
           </p>
         )}

@@ -17,7 +17,7 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { RewardRepository } from '../../parent/repositories/RewardRepository';
-import { TaskCompletion, TaskCompletionRepository } from '../repositories/TaskCompletionRepository';
+import { COMPLETION_STATUS_LABEL, TaskCompletion, TaskCompletionRepository } from '../repositories/TaskCompletionRepository';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { toLocalIsoDate } from '../../../core/utils/format';
@@ -55,15 +55,6 @@ function reducer(state: ChildHomeState, action: ChildHomeAction): ChildHomeState
       return state;
   }
 }
-
-/** Child-friendly status words instead of the raw status codes. */
-const STATUS_LABEL: Record<TaskCompletion['status'], string> = {
-  pending: 'To do',
-  submitted: 'Waiting review',
-  approved: 'Done',
-  flagged: 'Try again',
-  missed: 'Missed',
-};
 
 const ChildHomeScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -198,7 +189,7 @@ const ChildHomeScreen: React.FC = () => {
                                           : 'bg-primary/5 text-primary'
                                   }`}
                                 >
-                                  {STATUS_LABEL[item.status]}
+                                  {COMPLETION_STATUS_LABEL[item.status]}
                                 </span>
                               </div>
                             </FFCard>

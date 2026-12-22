@@ -28,7 +28,7 @@ const ChildSettingsScreen: React.FC = () => {
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
             <FFAvatar name={user?.name ?? 'Child'} size="xl" />
             <div>
-              <h1 className="font-display text-xl font-bold text-primary">{user?.name ?? 'Child'}</h1>
+              <h1 className="font-display text-lg font-bold text-primary">{user?.name ?? 'Child'}</h1>
               <p className="mt-1 font-body text-sm text-slate-500">
                 Make this space feel fun, clear, and easy to use every day.
               </p>
@@ -64,7 +64,7 @@ const ChildSettingsScreen: React.FC = () => {
                   <Volume2 size={18} />
                 </span>
                 <div>
-                  <p className="font-display text-lg font-semibold text-primary">Sounds</p>
+                  <p className="font-display text-base font-semibold text-primary">Sounds</p>
                   <p className="mt-1 font-body text-sm text-slate-500">
                     Turn task and reward sounds on or off.
                   </p>
@@ -88,7 +88,7 @@ const ChildSettingsScreen: React.FC = () => {
           {/* The in-app "Change PIN" editor was removed with demo mode (2026-11-21): it never saved anything.
               [VERIFY] Re-add it wired to POST /auth/set-pin (AuthRepository has no setPin yet). */}
           <FFCard className="shadow-card p-4">
-            <p className="font-display text-lg font-semibold text-primary">Child PIN</p>
+            <p className="font-display text-base font-semibold text-primary">Child PIN</p>
             <p className="mt-1 font-body text-sm text-slate-500">
               Ask a parent to help if you want to change the PIN for this account.
             </p>

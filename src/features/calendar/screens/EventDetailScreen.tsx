@@ -167,7 +167,7 @@ const EventDetailScreen: React.FC = () => {
     return (
       <div>
         <FFPageHeader title="Event Details" subtitle="Shared family plan" showBack />
-        <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+        <main className="page-enter flex w-full flex-col gap-3">
           <FFErrorState message={state.error} onRetry={() => reloadDetail()} />
         </main>
       </div>
@@ -180,7 +180,7 @@ const EventDetailScreen: React.FC = () => {
     return (
       <div>
         <FFPageHeader title="Event Details" subtitle="Shared family plan" showBack />
-        <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+        <main className="page-enter flex w-full flex-col gap-3">
           <FFEmptyState
             title="Event not found"
             message="This calendar item is no longer available."
@@ -213,13 +213,13 @@ const EventDetailScreen: React.FC = () => {
         }
       />
 
-      <main className="page-enter mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <FFCard variant="primary" className="space-y-4 p-4 sm:p-6">
+      <main className="page-enter flex w-full flex-col gap-3">
+        <FFCard variant="primary" className="space-y-4 p-4">
           <div className="space-y-3">
             <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-body font-bold tracking-wider text-white">
               {formatEventTypeLabel(event.type)}
             </span>
-            <h1 className="text-xl font-display font-bold text-white sm:text-2xl">{event.title}</h1>
+            <h1 className="text-lg font-display font-bold text-white">{event.title}</h1>
             <p className="text-sm text-white/80">{formatDateTime(event.startDateTime, event.isAllDay)}</p>
           </div>
         </FFCard>

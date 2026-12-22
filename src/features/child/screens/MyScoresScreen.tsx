@@ -140,7 +140,7 @@ const MyScoresScreen: React.FC = () => {
                     <FFCard key={item.subject} className="shadow-card p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-display text-lg font-semibold text-primary">{item.subject}</p>
+                          <p className="font-display text-base font-semibold text-primary">{item.subject}</p>
                           <p className="mt-2 font-body text-sm text-slate-500">
                             {item.score} out of {item.fullMark}
                           </p>

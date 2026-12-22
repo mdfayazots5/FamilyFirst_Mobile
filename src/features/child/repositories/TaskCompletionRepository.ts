@@ -3,15 +3,25 @@ import { MasterApiReference, resolvePath } from '../../../core/api/MasterApiRefe
 import type { ApiResponse, MasterDataItem } from '../../../core/network/apiTypes';
 import { getMasters } from '../../../core/repositories/MasterDataRepository';
 import { TaskRepository, type TimeBlock } from '../../tasks/repositories/TaskRepository';
-import { toLocalIsoDate } from '../../../core/utils/format';
 
 export type CompletionStatus = 'pending' | 'submitted' | 'approved' | 'flagged' | 'missed';
+
+/** Child-friendly words for each status; used by My Day and the task detail (FF-140 / UX-14). */
+export const COMPLETION_STATUS_LABEL: Record<CompletionStatus, string> = {
+  pending: 'To do',
+  submitted: 'Waiting review',
+  approved: 'Done',
+  flagged: 'Try again',
+  missed: 'Missed',
+};
 
 export interface TaskCompletion {
   id: string;
   taskId: string;
   taskName: string;
   childProfileId: string;
+  /** From TaskCompletionDto.ChildName (FF-141). */
+  childName?: string;
   status: CompletionStatus;
   photoUrl?: string;
   submittedAt?: string;
@@ -34,6 +44,8 @@ interface TaskCompletionDto {
   taskId?: string;
   TaskName?: string;
   taskName?: string;
+  ChildName?: string;
+  childName?: string;
   ChildProfileId?: string;
   childProfileId?: string;
   Status?: number | string;
@@ -125,13 +137,15 @@ const mapTaskCompletionDto = (
     taskId,
     taskName: completion.TaskName ?? completion.taskName ?? '',
     childProfileId: completion.ChildProfileId ?? completion.childProfileId ?? '',
+    childName: (completion.ChildName ?? completion.childName ?? '').replace(/\s*\(Child\)$/, '') || undefined,
     status: mapCompletionStatus(completion.Status ?? completion.status),
     photoUrl: completion.PhotoUrl ?? completion.photoUrl ?? undefined,
     submittedAt: completion.SubmittedAt ?? completion.submittedAt ?? undefined,
     reviewedAt: completion.ReviewedAt ?? completion.reviewedAt ?? undefined,
     reviewNote: completion.ReviewNote ?? completion.reviewNote ?? undefined,
     timeBlock: normalizeTimeBlock(taskMeta?.timeBlock),
-    coinValue: completion.CoinsAwarded ?? completion.coinsAwarded ?? taskMeta?.coinValue ?? 0,
+    // CoinsAwarded is 0 until a parent approves, so a waiting item shows the task's coin value (FF-141).
+    coinValue: (completion.CoinsAwarded ?? completion.coinsAwarded ?? 0) || taskMeta?.coinValue || 0,
   };
 };
 
@@ -227,10 +241,12 @@ export const TaskCompletionRepository = {
   },
 
   getVerificationQueue: async (familyId: string): Promise<TaskCompletion[]> => {
-    const response = await apiClient.get<ApiResponse<TaskCompletionDto[]>>(
-      resolvePath(MasterApiReference.Tasks.VerificationQueue, { familyId }),
-    );
-    const taskDetails = await buildTaskDetailsMap(familyId, '', toLocalIsoDate());
+    const [response, tasks] = await Promise.all([
+      apiClient.get<ApiResponse<TaskCompletionDto[]>>(resolvePath(MasterApiReference.Tasks.VerificationQueue, { familyId })),
+      // Every current task, not only today's: a submission can wait in the queue past its day (FF-141).
+      TaskRepository.getRoutineTasks(familyId, ''),
+    ]);
+    const taskDetails = new Map(tasks.map((task) => [task.id, { timeBlock: task.timeBlock, coinValue: task.coinValue }]));
     return (response.data.data ?? []).map((completion) => mapTaskCompletionDto(completion, taskDetails));
   },
 

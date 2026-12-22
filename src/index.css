@@ -138,3 +138,29 @@
     clip: rect(0, 0, 0, 0);
   }
 }
+
+/*
+ * UX-09 (MOBILE_ISSUE_CATALOG): one compact size for every form field in the app — 44 px inputs and dropdowns,
+ * 14 px text, textareas from 88 px. Screens styled fields one by one (min-h-12, h-12, py-3 …), which made add,
+ * edit and delete forms feel oversized. This block is deliberately outside any @layer: in Tailwind v4 unlayered
+ * CSS wins over utility classes, so one rule sizes every field. A field that must keep its own size (PIN boxes,
+ * the header search) adds the class "ff-field-free".
+ */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]):not(.ff-field-free),
+select:not(.ff-field-free) {
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+textarea:not(.ff-field-free) {
+  min-height: 5.5rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+/* A wrapper that draws the border around a prefixed input (for example +91 | number) follows the same height. */
+.ff-field-wrap { min-height: 2.75rem; }

@@ -10,7 +10,7 @@ import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
-import { CoinTransaction, Redemption, Reward, RewardRepository } from '../../parent/repositories/RewardRepository';
+import { CoinTransaction, Redemption, Reward, RewardRepository, rewardCategoryLabel } from '../../parent/repositories/RewardRepository';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE, toLocalIsoDate } from '../../../core/utils/format';
@@ -213,8 +213,8 @@ const CoinsRewardsScreen: React.FC = () => {
                                 <RewardIcon code={reward.icon} />
                               </span>
                               <div className="min-w-0">
-                                <p className="break-words font-display text-lg font-semibold text-primary">{reward.name}</p>
-                                <p className="font-body text-sm text-slate-500">{reward.category}</p>
+                                <p className="break-words font-display text-base font-semibold text-primary">{reward.name}</p>
+                                <p className="font-body text-sm text-slate-500">{rewardCategoryLabel(reward.category)}</p>
                               </div>
                             </div>
                             <span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">

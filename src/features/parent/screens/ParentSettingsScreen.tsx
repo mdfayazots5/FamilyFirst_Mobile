@@ -34,7 +34,7 @@ const ParentSettingsScreen: React.FC = () => {
           <FFCard hoverable onClick={() => navigate('/parent/admin')} className="shadow-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-display text-xl font-semibold text-primary">Role and permissions</p>
+                <p className="font-display text-lg font-semibold text-primary">Role and permissions</p>
                 <p className="mt-2 font-body text-sm text-slate-500">
                   Review who can manage children, approvals, and family settings.
                 </p>
@@ -50,7 +50,7 @@ const ParentSettingsScreen: React.FC = () => {
                   <Repeat size={18} />
                 </span>
                 <div>
-                  <p className="font-display text-xl font-semibold text-primary">Switch to child / elder</p>
+                  <p className="font-display text-lg font-semibold text-primary">Switch to child / elder</p>
                   <p className="mt-2 font-body text-sm text-slate-500">
                     Hand this device to a child or elder. They sign in with their own 4-digit PIN.
                   </p>
@@ -67,7 +67,7 @@ const ParentSettingsScreen: React.FC = () => {
           <FFCard hoverable onClick={() => navigate('/notifications/preferences')} className="shadow-card p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-display text-xl font-semibold text-primary">Notifications</p>
+                <p className="font-display text-lg font-semibold text-primary">Notifications</p>
                 <p className="mt-2 font-body text-sm text-slate-500">
                   Choose how updates, teacher messages, and reminders reach you.
                 </p>

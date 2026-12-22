@@ -154,7 +154,7 @@ const ChildLoginScreen: React.FC = () => {
         onBack={handleBack}
       />
 
-      <main className="mx-auto max-w-lg px-4 py-6 pb-24 sm:px-6">
+      <main className="mx-auto max-w-lg px-4 py-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -174,7 +174,7 @@ const ChildLoginScreen: React.FC = () => {
           </FFCard>
 
           {!canHandOver ? (
-            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4">
               <FFSectionHeader icon={<LogIn />} title="Ask a parent to sign in" />
               <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-600">
                 <li>A parent signs in on this device with their mobile number.</li>
@@ -188,7 +188,7 @@ const ChildLoginScreen: React.FC = () => {
           ) : null}
 
           {canHandOver && !state.selected ? (
-            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4">
               <FFSectionHeader icon={<UserRound />} title="Who is using this device?" />
               <p className="text-sm text-gray-500">
                 Hand the device over, then tap the name of the child or elder who is signing in.
@@ -244,7 +244,7 @@ const ChildLoginScreen: React.FC = () => {
           ) : null}
 
           {canHandOver && state.selected ? (
-            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4">
               <FFSectionHeader icon={<KeyRound />} title="Enter your PIN" />
               <div className="flex items-center gap-3 rounded-ff-sm bg-primary/5 p-4">
                 <FFAvatar name={state.selected.displayName || state.selected.name} size="lg" />
@@ -322,7 +322,7 @@ const ChildLoginScreen: React.FC = () => {
             </FFCard>
           ) : null}
 
-          <FFCard variant="warm" className="space-y-4 p-4 sm:p-5 lg:p-6">
+          <FFCard variant="warm" className="space-y-4 p-4">
             <FFSectionHeader icon={<Heart />} title="Need help" />
             <p className="text-sm text-gray-500">
               If you do not know your PIN, ask a parent or family admin for help.

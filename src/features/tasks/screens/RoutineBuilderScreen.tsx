@@ -246,7 +246,7 @@ const RoutineBuilderScreen: React.FC = () => {
           <FFErrorState message={routineState.error} onRetry={() => void loadRoutine()} />
         ) : null}
 
-        {routineState.status !== 'loading' && routineState.tasks.length === 0 ? (
+        {routineState.status === 'ready' && routineState.tasks.length === 0 ? (
           <FFEmptyState
             title="No tasks yet"
             message="Create the first task to start building this child’s weekly routine."

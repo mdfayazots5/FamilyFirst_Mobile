@@ -293,7 +293,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
             <FFErrorState message={bootstrapState.error} onRetry={() => window.location.reload()} />
           ) : null}
 
-          {bootstrapState.status !== 'loading' && bootstrapState.children.length === 0 ? (
+          {bootstrapState.status === 'ready' && bootstrapState.children.length === 0 ? (
             <FFEmptyState
               title="No assigned children"
               message="Feedback can be sent once teacher assignments are available for this family."

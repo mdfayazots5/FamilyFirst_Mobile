@@ -147,7 +147,7 @@ function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated
   };
 
   return (
-    <FFCard className="p-4 sm:p-5">
+    <FFCard className="p-4">
       <form aria-label="New task template" onSubmit={save} className="space-y-4">
         <h2 className="font-display text-base font-semibold text-primary">New task template</h2>
         <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">

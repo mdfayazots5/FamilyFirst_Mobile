@@ -300,7 +300,7 @@ const FamilyGoalsScreen: React.FC = () => {
           )}
 
           {state.showComposer && loaded ? (
-            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4">
               <FFSectionHeader icon={<Target />} title="New goal" />
               <form className="space-y-4" onSubmit={handleCreateGoal} noValidate>
                 <div className="space-y-2">
@@ -392,7 +392,7 @@ const FamilyGoalsScreen: React.FC = () => {
             </FFCard>
           ) : null}
 
-          <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+          <FFCard className="space-y-4 p-4">
             <FFSectionHeader icon={<Trophy />} title="Goals" />
 
             {state.isLoading ? (

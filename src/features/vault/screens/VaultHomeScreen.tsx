@@ -145,7 +145,7 @@ const VaultHomeContent: React.FC = () => {
                 {[...Array(3)].map((_, i) => <FFShimmer key={i} className="h-16 rounded-ff" />)}
               </div>
             ) : error ? (
-              <div className="text-center py-8">
+              <div className="text-center py-6">
                 <p className="font-body text-sm text-alert mb-3">{error}</p>
                 <FFButton variant="outline" size="sm" onClick={() => loadDocuments()}>Retry</FFButton>
               </div>

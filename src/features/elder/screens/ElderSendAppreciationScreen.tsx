@@ -163,7 +163,7 @@ const ElderSendAppreciationScreen: React.FC = () => {
               <div className="flex items-center gap-4">
                 <FFAvatar name={child.name} size="xl" />
                 <div>
-                  <h1 className="font-display text-xl font-bold text-primary">{child.name}</h1>
+                  <h1 className="font-display text-lg font-bold text-primary">{child.name}</h1>
                   <p className="mt-1 font-body text-sm text-slate-500">
                     Send a loving message, blessing, or celebration note.
                   </p>
@@ -227,7 +227,7 @@ const ElderSendAppreciationScreen: React.FC = () => {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
               <CheckCircle2 size={32} />
             </div>
-            <h2 className="mt-4 font-display text-xl font-bold text-primary">Sent with love</h2>
+            <h2 className="mt-4 font-display text-lg font-bold text-primary">Sent with love</h2>
             <p className="mt-2 font-body text-sm text-slate-500">
               Your appreciation has been shared with {child?.name}.
             </p>

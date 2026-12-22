@@ -5,6 +5,7 @@ import { apiSessionExpiredEvent } from '../network/apiClient';
 import { logger } from '../services/logger';
 export { UserRole, normalizeRole } from './UserRole';
 import { UserRole, normalizeRole } from './UserRole';
+import { clearMasterCache } from '../repositories/MasterDataRepository';
 
 interface User {
   id: string;
@@ -85,6 +86,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const handleAuthResponse = (response: AuthResponse) => {
+    clearMasterCache();
     // Normalize on the way in: an API role string the app does not map would otherwise leave an
     // authenticated user that RoleRedirect sends to /login.
     const user = { ...response.user, role: normalizeRole(response.user.role) };
@@ -103,6 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const refreshToken = SecureStorageService.getRefreshToken();
     const accessToken = SecureStorageService.getAccessToken();
     SecureStorageService.clearAll();
+    clearMasterCache();
     setState({
       user: null,
       isAuthenticated: false,

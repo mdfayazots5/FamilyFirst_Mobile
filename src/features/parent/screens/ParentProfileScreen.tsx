@@ -51,7 +51,7 @@ const ParentProfileScreen: React.FC = () => {
             <div className="flex items-center gap-4">
               <FFAvatar name={user?.name ?? 'Parent'} size="xl" />
               <div>
-                <h1 className="font-display text-xl font-bold text-primary">{user?.name ?? 'Parent'}</h1>
+                <h1 className="font-display text-lg font-bold text-primary">{user?.name ?? 'Parent'}</h1>
                 <p className="mt-1 font-body text-sm text-slate-500">
                   {user?.phoneNumber ?? 'Phone number not available'}
                 </p>
@@ -63,15 +63,15 @@ const ParentProfileScreen: React.FC = () => {
 
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-ff-sm bg-primary/5 px-4 py-3 text-center">
-                <p className="font-display text-xl font-bold text-primary">Parent</p>
+                <p className="font-display text-lg font-bold text-primary">Parent</p>
                 <p className="font-body text-xs text-slate-500">Role</p>
               </div>
               <div className="rounded-ff-sm bg-accent/15 px-4 py-3 text-center">
-                <p className="font-display text-xl font-bold text-primary">1</p>
+                <p className="font-display text-lg font-bold text-primary">1</p>
                 <p className="font-body text-xs text-slate-500">Family</p>
               </div>
               <div className="rounded-ff-sm bg-success/10 px-4 py-3 text-center">
-                <p className="font-display text-xl font-bold text-primary">Active</p>
+                <p className="font-display text-lg font-bold text-primary">Active</p>
                 <p className="font-body text-xs text-slate-500">Status</p>
               </div>
             </div>
@@ -88,7 +88,7 @@ const ParentProfileScreen: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-display text-xl font-semibold text-primary">Family members</p>
+                  <p className="font-display text-lg font-semibold text-primary">Family members</p>
                   <p className="mt-2 font-body text-sm text-slate-500">
                     Add members, review roles, and keep access aligned with your family setup.
                   </p>
@@ -104,7 +104,7 @@ const ParentProfileScreen: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-display text-xl font-semibold text-primary">Parent settings</p>
+                  <p className="font-display text-lg font-semibold text-primary">Parent settings</p>
                   <p className="mt-2 font-body text-sm text-slate-500">
                     Adjust notifications, sharing preferences, and day-to-day account options.
                   </p>
@@ -120,27 +120,27 @@ const ParentProfileScreen: React.FC = () => {
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <FFCard hoverable onClick={() => navigate('/parent/feedback')} className="shadow-card p-4">
               <Bell size={20} className="text-primary" />
-              <p className="mt-4 font-display text-lg font-semibold text-primary">Feedback inbox</p>
+              <p className="mt-4 font-display text-base font-semibold text-primary">Feedback inbox</p>
               <p className="mt-2 font-body text-sm text-slate-500">Check teacher messages and summaries.</p>
             </FFCard>
 
             <FFCard hoverable onClick={() => navigate('/parent/rewards')} className="shadow-card p-4">
               <Award size={20} className="text-primary" />
-              <p className="mt-4 font-display text-lg font-semibold text-primary">Reward shop</p>
+              <p className="mt-4 font-display text-base font-semibold text-primary">Reward shop</p>
               <p className="mt-2 font-body text-sm text-slate-500">Approve redemptions and tune family rewards.</p>
             </FFCard>
 
             {user?.role === UserRole.PARENT || user?.role === UserRole.FAMILY_ADMIN ? (
               <FFCard hoverable onClick={() => navigate('/parent/verification')} className="shadow-card p-4">
                 <Shield size={20} className="text-primary" />
-                <p className="mt-4 font-display text-lg font-semibold text-primary">Verification queue</p>
+                <p className="mt-4 font-display text-base font-semibold text-primary">Verification queue</p>
                 <p className="mt-2 font-body text-sm text-slate-500">Review proof-based task submissions.</p>
               </FFCard>
             ) : null}
 
             <FFCard hoverable onClick={() => navigate('/child-login')} className="shadow-card p-4">
               <Repeat size={20} className="text-primary" />
-              <p className="mt-4 font-display text-lg font-semibold text-primary">Switch to child / elder</p>
+              <p className="mt-4 font-display text-base font-semibold text-primary">Switch to child / elder</p>
               <p className="mt-2 font-body text-sm text-slate-500">Hand this device over for a PIN sign-in.</p>
             </FFCard>
           </div>

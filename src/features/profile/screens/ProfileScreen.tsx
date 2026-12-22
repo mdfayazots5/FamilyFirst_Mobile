@@ -93,12 +93,12 @@ const ProfileScreen: React.FC = () => {
       <FFPageHeader title="Profile" subtitle={isSuperAdmin ? 'Platform account and preferences' : 'Account and family preferences'} showBack />
 
       <main className="page-enter flex w-full flex-col gap-4">
-        <FFCard variant="primary" className="p-4 sm:p-6">
+        <FFCard variant="primary" className="p-4">
           <div className="flex items-start gap-4">
             <FFAvatar name={user?.name || 'Family Member'} size="lg" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-display font-bold text-white sm:text-2xl">
+                <h1 className="text-lg font-display font-bold text-white">
                   {user?.name || 'Family member'}
                 </h1>
                 <FFBadge variant="accent" size="sm">

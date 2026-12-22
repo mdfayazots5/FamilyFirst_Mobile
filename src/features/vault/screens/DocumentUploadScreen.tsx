@@ -248,7 +248,7 @@ const DocumentUploadScreen: React.FC = () => {
             <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center">
               <CheckCircle className="w-8 h-8 text-success" />
             </div>
-            <p className="font-display font-semibold text-lg text-primary">Document Saved!</p>
+            <p className="font-display font-semibold text-base text-primary">Document Saved!</p>
             <p className="font-body text-sm text-gray-500 text-center">Your document is securely stored in the vault.</p>
             <div className="flex gap-3 w-full">
               <FFButton

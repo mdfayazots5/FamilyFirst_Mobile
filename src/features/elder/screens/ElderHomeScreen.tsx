@@ -182,7 +182,7 @@ const ElderHomeScreen: React.FC = () => {
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <p className="font-display text-xl font-semibold text-primary">{child.name}</p>
+                          <p className="font-display text-lg font-semibold text-primary">{child.name}</p>
                           <p className="mt-2 font-body text-sm text-slate-500">
                             {child.tasksCompleted} of {child.totalTasks} tasks completed
                           </p>
@@ -247,7 +247,7 @@ const ElderHomeScreen: React.FC = () => {
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {filteredEvents.slice(0, 3).map((event) => (
                     <FFCard key={event.id} className="p-4 shadow-card">
-                      <p className="font-display text-lg font-semibold text-primary">{event.title}</p>
+                      <p className="font-display text-base font-semibold text-primary">{event.title}</p>
                       <p className="mt-2 font-body text-sm text-slate-500">{formatEventTypeLabel(event.type)}</p>
                       <p className="mt-2 font-body text-sm text-slate-500">
                         {new Date(event.startDateTime).toLocaleDateString(APP_LOCALE)}

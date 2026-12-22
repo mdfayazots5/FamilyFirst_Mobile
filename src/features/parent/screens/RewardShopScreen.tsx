@@ -15,7 +15,7 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import RewardIcon from '../../../shared/components/RewardIcon';
-import { REWARD_CATEGORIES, Redemption, Reward, RewardRepository } from '../repositories/RewardRepository';
+import { REWARD_CATEGORIES, Redemption, Reward, RewardRepository, rewardCategoryLabel } from '../repositories/RewardRepository';
 import type { ApiResponse } from '../../../core/network/apiTypes';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
@@ -154,7 +154,7 @@ const RewardShopScreen: React.FC = () => {
         ) : undefined}
       />
 
-      <div className="flex flex-col gap-4 py-5 sm:py-6">
+      <div className="flex flex-col gap-4 py-4">
         <div role="group" aria-label="Reward shop views" className="grid grid-cols-2 gap-1 rounded-ff border border-primary/10 bg-white p-1.5 sm:w-fit">
           <FFButton size="sm" variant={tab === 'active' ? 'primary' : 'ghost'} className="min-w-0! whitespace-normal! px-2! sm:px-4!" aria-pressed={tab === 'active'} onClick={() => setTab('active')}>
             Reward catalogue
@@ -210,7 +210,7 @@ const RewardShopScreen: React.FC = () => {
                 ) : (
                   <div className={rewardGrid}>
                     {rewardData.rewards.map((reward) => {
-                      const category = reward.category.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ');
+                      const category = rewardCategoryLabel(reward.category);
                       return (
                         <FFCard key={reward.id} className="shadow-card flex min-w-0 flex-col p-4">
                           <div className="flex items-start justify-between gap-3">
@@ -258,7 +258,7 @@ const RewardShopScreen: React.FC = () => {
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="font-display text-lg font-semibold text-primary">{item.rewardName}</p>
+                              <p className="font-display text-base font-semibold text-primary">{item.rewardName}</p>
                               <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-primary">
                                 {item.coinCost} coins
                               </span>

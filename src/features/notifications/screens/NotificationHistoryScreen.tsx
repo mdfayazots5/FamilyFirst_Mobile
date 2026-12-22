@@ -328,7 +328,7 @@ const NotificationHistoryScreen: React.FC = () => {
           </>
         ) : null}
 
-        {state.status !== 'loading' && state.notifications.length === 0 ? (
+        {state.status === 'ready' && state.notifications.length === 0 ? (
           <FFEmptyState
             title="No notifications yet"
             message="Recent alerts, reminders, and family updates will appear here."

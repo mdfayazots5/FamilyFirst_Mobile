@@ -37,13 +37,13 @@ const TeacherSettingsScreen: React.FC = () => {
       />
 
       <main className="page-enter flex w-full flex-col gap-4">
-        <FFCard variant="primary" className="space-y-4 p-4 sm:p-6">
+        <FFCard variant="primary" className="space-y-4 p-4">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="font-body text-xs font-bold uppercase tracking-wider text-white/70">
                 Teacher preferences
               </p>
-              <h1 className="mt-1 text-xl font-display font-bold text-white sm:text-2xl">
+              <h1 className="mt-1 text-lg font-display font-bold text-white">
                 Keep the classroom flow fast
               </h1>
               <p className="mt-2 text-sm text-white/80">

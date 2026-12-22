@@ -125,7 +125,7 @@ function RewardForm({ reward, onSaved, onCancel }: {
 
   const title = reward ? 'Edit reward' : 'Add reward';
   return (
-    <FFCard className="p-4 sm:p-5">
+    <FFCard className="p-4">
       <form aria-label={title} onSubmit={save} className="space-y-4">
         <h2 className="font-display text-base font-semibold text-primary">{title}</h2>
         <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">

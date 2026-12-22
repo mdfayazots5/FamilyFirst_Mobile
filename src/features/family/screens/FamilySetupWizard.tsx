@@ -143,7 +143,7 @@ const FamilySetupWizard: React.FC = () => {
     <div className="min-h-screen bg-bg-cream page-enter">
       <FFPageHeader title="Family setup" subtitle={`Step ${state.step} of 4`} showBack onBack={state.step === 1 ? () => navigate(-1) : previousStep} />
 
-      <main className="mx-auto max-w-3xl px-4 py-6 pb-24 sm:px-6">
+      <main className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -151,14 +151,14 @@ const FamilySetupWizard: React.FC = () => {
           className="space-y-4"
         >
           <FFCard variant="primary" className="space-y-3 p-4 text-white">
-            <p className="font-display text-xl font-bold text-white">Start your family space</p>
+            <p className="font-display text-lg font-bold text-white">Start your family space</p>
             <p className="text-sm text-white/75">
               Set up your home, then add children, elders, and other members.
             </p>
           </FFCard>
 
           {state.step === 1 ? (
-            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4">
               <FFSectionHeader icon={<Users />} title="Family details" />
               <div className="space-y-2">
                 <label htmlFor="familyName" className="block text-xs font-semibold text-gray-500">
@@ -193,7 +193,7 @@ const FamilySetupWizard: React.FC = () => {
           ) : null}
 
           {state.step === 2 ? (
-            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4">
               <FFSectionHeader icon={<Baby />} title="Children" />
               <p className="text-sm text-gray-500">
                 Add the children you want to bring into your family dashboard first.
@@ -253,7 +253,7 @@ const FamilySetupWizard: React.FC = () => {
           ) : null}
 
           {state.step === 3 ? (
-            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4">
               <FFSectionHeader icon={<Heart />} title="Elders" />
               <p className="text-sm text-gray-500">
                 Add an elder contact now if you want them included from the first day.
@@ -314,10 +314,10 @@ const FamilySetupWizard: React.FC = () => {
           ) : null}
 
           {state.step === 4 ? (
-            <FFCard className="space-y-4 p-4 sm:p-5 lg:p-6">
+            <FFCard className="space-y-4 p-4">
               <FFSectionHeader icon={<CheckCircle2 />} title="Family created" />
               <FFCard variant="warm" className="p-4 text-center">
-                <p className="font-display text-xl font-bold text-primary">{state.familyName.trim()}</p>
+                <p className="font-display text-lg font-bold text-primary">{state.familyName.trim()}</p>
                 <p className="mt-2 text-sm text-gray-500">Your family space is ready.</p>
               </FFCard>
               <p className="text-sm text-gray-500">

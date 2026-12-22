@@ -1,12 +1,10 @@
 import React from 'react';
-import { ChevronLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { PageHeaderContext } from '../layouts/PageHeaderContext';
 
 interface FFPageHeaderProps {
   title?: string;
   subtitle?: string;
-  /** Kept for compatibility. Inside the app shell the back button is decided centrally: none on bottom-nav tabs. */
+  /** Ignored: no screen shows a back arrow (founder decision 2026-12-22, UX-05). Kept so callers compile. */
   showBack?: boolean;
   onBack?: () => void;
   rightAction?: React.ReactNode;
@@ -36,10 +34,9 @@ export const headerActionSlotClass =
  * no second title row, no brand text, no back button on tab screens). Outside the shell (login, splash, public
  * share links) it renders a simple title row itself.
  */
-const FFPageHeader: React.FC<FFPageHeaderProps> = ({ title, subtitle, showBack = false, onBack, rightAction, variant = 'detail' }) => {
+const FFPageHeader: React.FC<FFPageHeaderProps> = ({ title, subtitle, onBack, rightAction, variant = 'detail' }) => {
   const host = React.useContext(PageHeaderContext);
   const ownerRef = React.useRef(Symbol('page-header'));
-  const navigate = useNavigate();
 
   // Publish on every render so the header always shows the screen's current title and action handlers.
   React.useLayoutEffect(() => {
@@ -54,16 +51,6 @@ const FFPageHeader: React.FC<FFPageHeaderProps> = ({ title, subtitle, showBack =
   return (
     <header className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
       <div className="flex min-w-0 items-center gap-2">
-        {showBack && (
-          <button
-            type="button"
-            onClick={() => (onBack ? onBack() : navigate(-1))}
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-            aria-label="Go back"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-        )}
         <div className="min-w-0">
           {title && <h1 className="truncate font-display text-lg font-bold leading-tight text-primary">{title}</h1>}
           {subtitle && <p className="truncate font-body text-sm text-slate-600">{subtitle}</p>}
