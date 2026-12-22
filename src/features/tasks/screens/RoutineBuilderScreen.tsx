@@ -3,7 +3,8 @@ import { Calendar, Clock, Plus, RefreshCw, Sparkles, Trash2, Users } from 'lucid
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { FamilyRepository } from '../../family/repositories/FamilyRepository';
-import { TaskItem, TaskRepository, TimeBlock } from '../repositories/TaskRepository';
+import { TaskItem, TaskRepository, TimeBlock, isTaskOnWeekday } from '../repositories/TaskRepository';
+import { APP_LOCALE } from '../../../core/utils/format';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
@@ -48,7 +49,7 @@ const routineReducer = (state: RoutineState, action: RoutineAction): RoutineStat
 
 const getTasksForBlock = (tasks: TaskItem[], blockId: TimeBlock, dayIndex: number) => {
   const apiDay = dayIndex + 1;
-  return tasks.filter((task) => task.timeBlock === blockId && task.recurringDays.includes(apiDay));
+  return tasks.filter((task) => task.timeBlock === blockId && isTaskOnWeekday(task, apiDay));
 };
 
 const RoutineBuilderScreen: React.FC = () => {
@@ -308,10 +309,16 @@ const RoutineBuilderScreen: React.FC = () => {
                                 </span>
                               ) : null}
                               {task.isRecurring ? (
-                                <span className="rounded-full bg-success/10 px-3 py-1 text-[10px] font-body font-bold uppercase tracking-wider text-success">
+                                <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-body font-bold text-success">
                                   Recurring
                                 </span>
-                              ) : null}
+                              ) : (
+                                <span className="rounded-full bg-primary/5 px-3 py-1 text-xs font-body font-bold text-primary">
+                                  {task.activeFromDate
+                                    ? `One-off · ${new Date(`${task.activeFromDate.slice(0, 10)}T00:00:00`).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'short' })}`
+                                    : 'One-off'}
+                                </span>
+                              )}
                             </div>
 
                             <div className="flex gap-3">

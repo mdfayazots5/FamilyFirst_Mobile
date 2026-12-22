@@ -10,6 +10,7 @@ import {
   TaskLookupOption,
   TaskRepository,
   TaskTemplate,
+  apiWeekdayOf,
   TimeBlock,
 } from '../repositories/TaskRepository';
 import FFButton from '../../../shared/components/FFButton';
@@ -20,6 +21,7 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
 import { toLocalIsoDate } from '../../../core/utils/format';
+import { classifyApiError } from '../../../core/network/apiError';
 
 const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const timeBlocks: Array<{ value: TimeBlock; label: string; detail: string }> = [
@@ -210,6 +212,11 @@ const AddTaskScreen: React.FC = () => {
       return;
     }
 
+    if (isRecurring && recurringDays.length === 0) {
+      setSubmitError('Choose at least one day for a repeating task.');
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError(null);
 
@@ -234,8 +241,8 @@ const AddTaskScreen: React.FC = () => {
       }
 
       navigate(-1);
-    } catch {
-      setSubmitError('Task could not be saved. Review the form and try again.');
+    } catch (error: unknown) {
+      setSubmitError(classifyApiError(error, 'Task could not be saved. Review the form and try again.').message);
     } finally {
       setIsSubmitting(false);
     }
@@ -473,7 +480,14 @@ const AddTaskScreen: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setIsRecurring((current) => !current)}
+                    onClick={() => {
+                      // Turning a one-off task into a routine needs at least one day; the API refuses an empty
+                      // day list with 400 (FF-125 retest). Start from the task's own weekday.
+                      if (!isRecurring && recurringDays.length === 0) {
+                        setRecurringDays([apiWeekdayOf(activeFromDate) ?? 1]);
+                      }
+                      setIsRecurring((current) => !current);
+                    }}
                     className={`flex min-h-12 min-w-12 items-center rounded-full p-1 transition-colors ${
                       isRecurring ? 'bg-primary' : 'bg-black/10'
                     }`}
@@ -531,6 +545,10 @@ const AddTaskScreen: React.FC = () => {
             ) : null}
 
             <div className="space-y-3">
+              {taskId ? (
+                // TaskService applies an edit from tomorrow so today's routine and submissions stay as they were.
+                <p className="text-sm text-slate-600">Changes start from tomorrow. Today's routine stays as it is.</p>
+              ) : null}
               <FFButton
                 type="submit"
                 className="w-full"

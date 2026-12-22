@@ -62,5 +62,13 @@ export const FamilyGoalRepository = {
       data,
     );
     return mapFamilyGoalDto(requireApiData(response.data, 'FamilyGoalRepository.updateGoal'));
+  },
+
+  /** DELETE /families/{familyId}/goals/{goalId} → ApiResponse<bool> (soft delete; FamilyAdmin or the creating Parent). */
+  deleteGoal: async (familyId: string, goalId: string): Promise<boolean> => {
+    const response = await apiClient.delete<ApiResponse<boolean>>(
+      resolvePath(MasterApiReference.Families.Goal, { familyId, goalId }),
+    );
+    return response.data.data === true;
   }
 };

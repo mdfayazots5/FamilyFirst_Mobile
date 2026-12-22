@@ -145,6 +145,22 @@ const mapPillarTag = (value: string | null | undefined): PillarTag => {
 const normalizeRecurringDays = (days: number[] | undefined, isRecurring: boolean): number[] =>
   isRecurring ? (days ?? []).filter((day) => day >= 1 && day <= 7) : [];
 
+/** API weekday (1 = Monday … 7 = Sunday) of a YYYY-MM-DD date, read in local time; null when missing or invalid. */
+export const apiWeekdayOf = (isoDate: string | undefined): number | null => {
+  if (!isoDate) return null;
+  const parsed = new Date(`${isoDate.slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.getDay() === 0 ? 7 : parsed.getDay();
+};
+
+/**
+ * Whether a task belongs on an API weekday (1-7). A recurring task uses its recurringDays. A one-off task has no
+ * recurringDays, so it belongs on the weekday of its activeFromDate; before this rule one-off tasks were counted
+ * in the routine totals but shown on no day (FF-125 retest).
+ */
+export const isTaskOnWeekday = (task: Pick<TaskItem, 'isRecurring' | 'recurringDays' | 'activeFromDate'>, apiDay: number): boolean =>
+  task.isRecurring ? task.recurringDays.includes(apiDay) : apiWeekdayOf(task.activeFromDate) === apiDay;
+
 const mapTaskDto = (task: TaskItemDto): TaskItem => {
   const isRecurring = task.IsRecurring ?? task.isRecurring ?? false;
 

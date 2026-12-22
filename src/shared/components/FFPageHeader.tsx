@@ -21,9 +21,14 @@ interface FFPageHeaderProps {
  * Header actions were written for the old navy band (`text-white`, `border-white/25`). The action slot
  * recolours its buttons and links to the primary ink so no screen needs editing.
  */
+// Only unfilled actions are recoloured: a filled FFButton (bg-primary / bg-accent / bg-alert) keeps its own
+// contrasting text. Recolouring every button turned "Add goal" navy-on-navy (FF-125 retest, 2026-12-22).
 const actionSlotClass =
   'flex flex-shrink-0 items-center gap-1 ' +
-  '[&_button]:text-primary! [&_a]:text-primary! [&_button]:border-primary/15! [&_button:hover]:bg-primary/5!';
+  '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert)]:text-primary! ' +
+  '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert)]:border-primary/15! ' +
+  '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert):hover]:bg-primary/5! ' +
+  '[&_a]:text-primary!';
 
 const FFPageHeader: React.FC<FFPageHeaderProps> = ({
   title,

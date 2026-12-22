@@ -156,7 +156,7 @@ const AppNavShell: React.FC = () => {
                   flex min-h-12 items-center gap-3.5 rounded-ff-sm px-4 py-3.5 transition-all duration-300
                   ${isActive
                     ? 'bg-primary text-white shadow-xl shadow-primary/15 translate-x-1'
-                    : 'text-gray-400 hover:bg-gray-50 hover:text-primary'}
+                    : 'text-slate-600 hover:bg-gray-50 hover:text-primary'}
                 `}
               >
                 <span className="shrink-0">{item.icon}</span>
@@ -199,8 +199,9 @@ const AppNavShell: React.FC = () => {
                 {/* Active indicator bar */}
                 <div className={`h-0.5 w-6 rounded-full mb-0.5 transition-colors ${isActive ? 'bg-accent' : 'bg-transparent'}`} />
                 {React.cloneElement(item.icon as React.ReactElement<LucideProps>, { size: 22 })}
-                {/* DSN-001: 12 px labels; inactive white/80 on navy meets 4.5:1 (was 9-10 px at 40%). */}
-                <span className="font-body font-semibold text-xs leading-none mt-1">{item.label}</span>
+                {/* DSN-001: 14 px labels so they stay at or above 12 px at the phone's 0.9 font scale (text-xs measured
+                    10.8 px in the retest); inactive white/80 on navy meets 4.5:1. */}
+                <span className="font-body font-semibold text-sm leading-none mt-1">{item.label}</span>
               </>
             )}
           </NavLink>

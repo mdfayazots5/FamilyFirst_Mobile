@@ -42,6 +42,7 @@ type Action =
   | { type: 'LOAD_SUCCESS'; goals: FamilyGoal[] }
   | { type: 'LOAD_ERROR'; error: string; kind: ApiErrorKind }
   | { type: 'UPSERT_GOAL'; goal: FamilyGoal }
+  | { type: 'REMOVE_GOAL'; goalId: string }
   | { type: 'SET_SAVING'; isSaving: boolean }
   | { type: 'SET_SAVE_ERROR'; error: string | null }
   | { type: 'SET_SHOW_COMPOSER'; showComposer: boolean }
@@ -85,6 +86,8 @@ const reducer = (state: State, action: Action): State => {
           : [...state.goals, action.goal],
       };
     }
+    case 'REMOVE_GOAL':
+      return { ...state, goals: state.goals.filter((goal) => goal.id !== action.goalId) };
     case 'SET_SAVING':
       return { ...state, isSaving: action.isSaving };
     case 'SET_SAVE_ERROR':
@@ -128,6 +131,9 @@ const FamilyGoalsScreen: React.FC = () => {
   const [progressDrafts, setProgressDrafts] = useState<Record<string, string>>({});
   const [updatingGoalId, setUpdatingGoalId] = useState<string | null>(null);
   const [progressError, setProgressError] = useState<{ goalId: string; message: string } | null>(null);
+  // Two-step remove: the first tap asks, the second removes (the retest found no way to remove a goal).
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [removingGoalId, setRemovingGoalId] = useState<string | null>(null);
 
   const familyId = user?.familyId;
   const loadGoals = useCallback(async () => {
@@ -217,6 +223,28 @@ const FamilyGoalsScreen: React.FC = () => {
       });
     } finally {
       setUpdatingGoalId(null);
+    }
+  };
+
+  const handleRemoveGoal = async (goal: FamilyGoal) => {
+    if (!familyId) return;
+    if (confirmRemoveId !== goal.id) {
+      setConfirmRemoveId(goal.id);
+      return;
+    }
+    setRemovingGoalId(goal.id);
+    setProgressError(null);
+    try {
+      await FamilyGoalRepository.deleteGoal(familyId, goal.id);
+      dispatch({ type: 'REMOVE_GOAL', goalId: goal.id });
+      setConfirmRemoveId(null);
+    } catch (caughtError: unknown) {
+      setProgressError({
+        goalId: goal.id,
+        message: classifyApiError(caughtError, 'The goal could not be removed. Please try again.').message,
+      });
+    } finally {
+      setRemovingGoalId(null);
     }
   };
 
@@ -459,6 +487,24 @@ const FamilyGoalsScreen: React.FC = () => {
                           </FFButton>
                         </form>
                       ) : null}
+                      <div className="flex items-center justify-end gap-2 border-t border-black/5 pt-3">
+                        {confirmRemoveId === goal.id ? (
+                          <>
+                            <span className="mr-auto text-sm text-slate-600">Remove this goal for everyone?</span>
+                            <FFButton size="sm" variant="outline" onClick={() => setConfirmRemoveId(null)}>
+                              Keep
+                            </FFButton>
+                          </>
+                        ) : null}
+                        <FFButton
+                          size="sm"
+                          variant={confirmRemoveId === goal.id ? 'alert' : 'ghost'}
+                          isLoading={removingGoalId === goal.id}
+                          onClick={() => void handleRemoveGoal(goal)}
+                        >
+                          {confirmRemoveId === goal.id ? 'Remove' : 'Remove goal'}
+                        </FFButton>
+                      </div>
                       {progressError?.goalId === goal.id ? (
                         <p role="alert" className="text-sm font-semibold text-alert">{progressError.message}</p>
                       ) : null}
