@@ -9,12 +9,9 @@ import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFErrorState from '../../../shared/components/FFErrorState';
+import { AdvancedConfigRepository } from '../../family_admin/repositories/AdvancedConfigRepository';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 
-const DEFAULT_RADIUS_BY_TYPE: Record<string, number> = {
-  Home: 100, School: 200, Tuition: 100, RelativesHouse: 150,
-  Workplace: 150, PlaceOfWorship: 100, Other: 150,
-};
 
 interface FormState {
   zoneName: string;
@@ -63,6 +60,8 @@ const AddEditSafeZoneScreen: React.FC = () => {
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const familyId = user?.familyId;
+  // FF-050: default radius per zone type comes from the family's Safe Zone rules (AC-05), not a list in the app.
+  const safeZoneRules = useApiResource(familyId ? () => AdvancedConfigRepository.getSafeZoneRules(familyId) : null, [familyId], 'Could not load safe zone rules.').data;
   const zoneTypesResource = useApiResource<SafetyLookupOption[]>(
     () => SafetyRepository.getSafeZoneTypes(),
     [],
@@ -143,7 +142,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
     setForm(f => ({
       ...f,
       zoneType:           type,
-      radiusMetres:       DEFAULT_RADIUS_BY_TYPE[type] ?? 150,
+      radiusMetres:       safeZoneRules?.defaultRadiusMetres[type] ?? 150,
       alertOnArrival:     type !== 'Home',
       alertOnDeparture:   true,
       lateAlertEnabled:   type === 'School',

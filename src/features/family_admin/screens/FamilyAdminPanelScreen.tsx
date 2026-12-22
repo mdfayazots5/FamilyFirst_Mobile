@@ -64,6 +64,11 @@ const advancedModules = [
     Icon: Settings,
     path: '/family-admin/storage',
   },
+  // Level 2 config (FF-049 … FF-052)
+  { id: 'doc-categories', label: 'Document Categories', desc: 'Names, order, expiry reminders', Icon: ClipboardList, path: '/family-admin/document-categories' },
+  { id: 'safe-zone-rules', label: 'Safe Zone Rules', desc: 'Default radius and tracking', Icon: Shield, path: '/family-admin/safe-zone-rules' },
+  { id: 'report-automation', label: 'Report Automation', desc: 'Weekly digest and monthly report', Icon: Settings, path: '/family-admin/report-automation' },
+  { id: 'escalation', label: 'Escalation', desc: 'Who is alerted if nobody responds', Icon: Bell, path: '/family-admin/escalation' },
 ];
 
 const FamilyAdminPanelScreen: React.FC = () => {

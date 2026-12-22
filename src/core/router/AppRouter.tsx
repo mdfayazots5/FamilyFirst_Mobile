@@ -67,6 +67,7 @@ import ModuleVisibilityScreen from '../../features/family_admin/screens/ModuleVi
 import NotificationRulesScreen from '../../features/family_admin/screens/NotificationRulesScreen';
 import StorageConfigScreen from '../../features/family_admin/screens/StorageConfigScreen';
 import SafetyAlertThresholdsScreen from '../../features/family_admin/screens/SafetyAlertThresholdsScreen';
+import { DocumentCategoryConfigScreen, EscalationSettingsScreen, ReportAutomationScreen, SafeZoneRulesScreen } from '../../features/family_admin/screens/AdvancedConfigScreens';
 import EmergencyAccessRulesScreen from '../../features/family_admin/screens/EmergencyAccessRulesScreen';
 import FinancePrivacyScreen from '../../features/family_admin/screens/FinancePrivacyScreen';
 import VaultHomeScreen from '../../features/vault/screens/VaultHomeScreen';
@@ -198,6 +199,10 @@ const AppRouter: React.FC = () => {
           <Route path="family-admin/alert-thresholds" element={<SafetyAlertThresholdsScreen />} />
           <Route path="family-admin/emergency-access" element={<EmergencyAccessRulesScreen />} />
           <Route path="family-admin/finance-privacy" element={<FinancePrivacyScreen />} />
+          <Route path="family-admin/safe-zone-rules" element={<SafeZoneRulesScreen />} />
+          <Route path="family-admin/report-automation" element={<ReportAutomationScreen />} />
+          <Route path="family-admin/escalation" element={<EscalationSettingsScreen />} />
+          <Route path="family-admin/document-categories" element={<DocumentCategoryConfigScreen />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={[UserRole.TEACHER]}><Outlet /></ProtectedRoute>}>
