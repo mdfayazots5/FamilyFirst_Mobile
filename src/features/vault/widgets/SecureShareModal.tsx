@@ -97,7 +97,7 @@ const SecureShareModal: React.FC<SecureShareModalProps> = ({ documentId, documen
                     allowDownload ? 'bg-tint' : 'bg-fill-strong'
                   }`}
                 >
-                  <span className={`block w-4 h-4 bg-surface rounded-full shadow transition-transform mx-1
+                  <span className={`block w-4 h-4 bg-white rounded-full shadow transition-transform mx-1
                     ${allowDownload ? 'translate-x-4' : 'translate-x-0'}`} />
                 </button>
               </div>

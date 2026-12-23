@@ -117,7 +117,7 @@ const PhoneLoginScreen: React.FC = () => {
             <p className="text-center text-[13px] font-semibold text-label-2">Your {PIN_LENGTH}-digit PIN</p>
             <div role="group" aria-label={`PIN, ${pin.length} of ${PIN_LENGTH} digits entered`} className="flex justify-center gap-3">
               {Array.from({ length: PIN_LENGTH }, (_, index) => (
-                <span key={index} aria-hidden="true" className={`size-3.5 rounded-full border-2 border-tint-text/30 ${pin.length > index ? 'bg-tint' : 'bg-surface'}`} />
+                <span key={index} aria-hidden="true" className={`size-3.5 rounded-full border-2 border-tint-text/30 ${pin.length > index ? 'bg-tint' : 'bg-transparent'}`} />
               ))}
             </div>
             <PinPad pin={pin} onPinChange={handlePinChange} maxLength={PIN_LENGTH} compact />

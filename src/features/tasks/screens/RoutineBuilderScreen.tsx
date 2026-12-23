@@ -190,7 +190,7 @@ const RoutineBuilderScreen: React.FC = () => {
                 <span className="text-xs font-semibold">{label}</span>
                 <span className="font-numbers text-base font-bold leading-tight">{weekDates[index].getDate()}</span>
                 {index === todayIndex ? (
-                  <span aria-hidden="true" className={`mt-0.5 size-1.5 rounded-full ${selected ? 'bg-surface' : 'bg-accent'}`} />
+                  <span aria-hidden="true" className={`mt-0.5 size-1.5 rounded-full ${selected ? 'bg-white' : 'bg-accent'}`} />
                 ) : null}
               </button>
             );

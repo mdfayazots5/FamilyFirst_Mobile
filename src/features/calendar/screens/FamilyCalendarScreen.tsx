@@ -226,7 +226,7 @@ const FamilyCalendarScreen: React.FC = () => {
           }`}
         >
           {day}
-          <span aria-hidden="true" className={`mt-0.5 size-1.5 rounded-full ${count ? (isSelected ? 'bg-surface' : 'bg-accent') : 'bg-transparent'}`} />
+          <span aria-hidden="true" className={`mt-0.5 size-1.5 rounded-full ${count ? (isSelected ? 'bg-white' : 'bg-accent') : 'bg-transparent'}`} />
         </button>,
       );
     }
