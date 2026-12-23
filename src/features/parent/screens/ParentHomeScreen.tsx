@@ -211,7 +211,7 @@ const ParentHomeScreen: React.FC = () => {
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="font-display text-base font-semibold text-label">
-                            {alert.type.replace('_', ' ')}
+                            {alert.type === 'FEEDBACK' ? 'Teacher feedback' : alert.type.charAt(0) + alert.type.slice(1).toLowerCase().replace('_', ' ')}
                           </p>
                           <p className="mt-1 font-body text-sm text-label-2">{alert.message}</p>
                         </div>

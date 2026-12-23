@@ -227,7 +227,7 @@ const RoutineBuilderScreen: React.FC = () => {
               const blockTasks = getTasksForBlock(routineState.tasks, block.id, selectedDay);
               return (
                 <div key={block.id} className="space-y-1">
-                  <p className="font-body text-xs font-semibold uppercase tracking-wide text-label-2">{block.label}</p>
+                  <p className="font-body text-xs font-semibold text-label-2">{block.label}</p>
                   {blockTasks.length === 0 ? (
                     <p className="rounded-ff border border-dashed border-separator px-3 py-2.5 font-body text-xs text-label-2">
                       No {block.label.toLowerCase()} tasks

@@ -161,7 +161,7 @@ const MemberHealthProfileScreen: React.FC = () => {
 
             {profile.chronicConditions.length > 0 && (
               <FFCard className="p-4">
-                <p className="font-body text-xs font-medium text-label-3 uppercase tracking-wider mb-2">Chronic Conditions</p>
+                <p className="font-body text-xs font-medium text-label-3r mb-2">Chronic Conditions</p>
                 <div className="flex flex-wrap gap-2">
                   {profile.chronicConditions.map(c => (
                     <span key={c} className="font-body text-sm bg-tint-text/10 text-label px-3 py-1 rounded-full">{c}</span>
@@ -172,7 +172,7 @@ const MemberHealthProfileScreen: React.FC = () => {
 
             {profile.primaryDoctor && (
               <FFCard className="p-4 space-y-2">
-                <p className="font-body text-xs font-medium text-label-3 uppercase tracking-wider">Primary Doctor</p>
+                <p className="font-body text-xs font-medium text-label-3r">Primary Doctor</p>
                 <p className="font-body text-sm font-semibold text-label">{profile.primaryDoctor.name}</p>
                 {profile.primaryDoctor.phone && (
                   <a href={`tel:${profile.primaryDoctor.phone}`} className="font-body text-sm text-success-text">
@@ -184,7 +184,7 @@ const MemberHealthProfileScreen: React.FC = () => {
 
             {profile.emergencyContact && (
               <FFCard className="p-4 space-y-2">
-                <p className="font-body text-xs font-medium text-label-3 uppercase tracking-wider">Emergency Contact</p>
+                <p className="font-body text-xs font-medium text-label-3r">Emergency Contact</p>
                 <p className="font-body text-sm font-semibold text-label">
                   {profile.emergencyContact.name}
                   {profile.emergencyContact.relationship && (

@@ -134,7 +134,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
         <div className="flex items-center gap-3">
           {/* No back arrow (founder decision 2026-12-22, UX-05): Android back returns. */}
           <div className="flex-1">
-            <p className="font-body text-xs text-white/60 font-semibold uppercase tracking-wide">
+            <p className="font-body text-xs text-white/60 font-semibold">
               Medical Emergency Card
             </p>
             <h1 className="font-display font-bold text-xl text-white">{card.memberName}</h1>
@@ -152,7 +152,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
             </span>
           </div>
           <div>
-            <p className="font-body text-xs text-white/60 font-semibold uppercase tracking-wide">Blood Group</p>
+            <p className="font-body text-xs text-white/60 font-semibold">Blood Group</p>
             <p className="font-numbers font-bold text-xl text-white">
               {card.bloodGroup || 'Unknown'}
             </p>
@@ -172,7 +172,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
           <FFCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Pill className="w-4 h-4 text-label" />
-              <p className="font-body text-xs font-medium text-label-3 uppercase tracking-wider">Current Medications</p>
+              <p className="font-body text-xs font-medium text-label-3r">Current Medications</p>
             </div>
             {card.currentMedications.map((m, i) => (
               <div key={i} className="flex items-center justify-between">

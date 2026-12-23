@@ -156,7 +156,7 @@ const AppNavShell: React.FC = () => {
             >
               <Bell size={22} />
               {unreadCount > 0 && (
-                <span className="absolute right-2 top-2 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-alert px-1 text-xs font-bold text-white">
+                <span className="absolute right-0.5 top-0.5 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-alert px-1 text-xs font-bold text-white">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}

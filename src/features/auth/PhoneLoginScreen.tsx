@@ -1,3 +1,4 @@
+import WelcomeSheet from './components/WelcomeSheet';
 import React, { useRef, useState } from 'react';
 import axios from 'axios';
 import { CircleAlert, Home } from 'lucide-react';
@@ -131,6 +132,7 @@ const PhoneLoginScreen: React.FC = () => {
           <p className="text-center font-body text-xs text-label-2">Forgot your PIN? Ask your family administrator to set a new one.</p>
         </motion.div>
       </main>
+      <WelcomeSheet />
     </div>
   );
 };

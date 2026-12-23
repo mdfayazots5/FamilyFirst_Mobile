@@ -93,14 +93,14 @@ const VerificationQueueScreen: React.FC = () => {
 
     setReviewingId(item.id);
     setReviewError(null);
+    // The card leaves at once and comes back, with the reason, if the server refuses.
+    const before = queue;
+    dispatch({ type: 'QUEUE_UPDATED', payload: before.filter((entry) => entry.id !== item.id) });
     try {
       await TaskCompletionRepository.reviewCompletion(user.familyId, item.id, status, reviewNote?.trim() || undefined);
       setFlagging(null);
-      dispatch({
-        type: 'QUEUE_UPDATED',
-        payload: queue.filter((entry) => entry.id !== item.id),
-      });
     } catch (error) {
+      dispatch({ type: 'QUEUE_UPDATED', payload: before });
       logger.error('Failed to review verification item', error);
       const response = isAxiosError<ApiResponse<unknown>>(error) ? error.response?.data : undefined;
       const reason = response?.errors?.map((entry) => entry.message).filter(Boolean).join(' ') || response?.message;
@@ -116,11 +116,13 @@ const VerificationQueueScreen: React.FC = () => {
     }
 
     setIsApprovingAll(true);
+    const before = queue;
+    dispatch({ type: 'QUEUE_UPDATED', payload: [] });
 
     try {
       await TaskCompletionRepository.approveAll(user.familyId);
-      dispatch({ type: 'QUEUE_UPDATED', payload: [] });
     } catch (error) {
+      dispatch({ type: 'QUEUE_UPDATED', payload: before });
       logger.error('Failed to approve all verification items', error);
     } finally {
       setIsApprovingAll(false);

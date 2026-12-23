@@ -183,15 +183,15 @@ const TaskDetailScreen: React.FC = () => {
             <FFCard variant="primary" className="shadow-card p-4 text-white">
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <p className="font-body text-xs uppercase tracking-wider text-white/70">Time block</p>
+                  <p className="font-body text-xsr text-white/70">Time block</p>
                   <p className="mt-2 font-display text-lg font-bold">{task.timeBlock}</p>
                 </div>
                 <div>
-                  <p className="font-body text-xs uppercase tracking-wider text-white/70">Reward</p>
+                  <p className="font-body text-xsr text-white/70">Reward</p>
                   <p className="mt-2 font-display text-lg font-bold">{task.coinValue} coins</p>
                 </div>
                 <div>
-                  <p className="font-body text-xs uppercase tracking-wider text-white/70">Status</p>
+                  <p className="font-body text-xsr text-white/70">Status</p>
                   <p className="mt-2 font-display text-lg font-bold">{COMPLETION_STATUS_LABEL[task.status]}</p>
                 </div>
               </div>

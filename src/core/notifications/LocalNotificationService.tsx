@@ -68,13 +68,13 @@ export const LocalNotificationProvider: React.FC<{ children: React.ReactNode }> 
               <div 
                 onClick={() => handleTap(notification)}
                 className={`
-                  relative overflow-hidden rounded-3xl shadow-2xl border border-separator p-4 flex items-center gap-4 cursor-pointer
+                  relative overflow-hidden rounded-ff-lg shadow-elevated p-3 flex items-center gap-3 cursor-pointer
                   ${notification.priority === 'urgent' ? 'bg-alert text-white' : 
-                    notification.priority === 'birthday' ? 'bg-amber-400 text-white' : 'bg-surface text-label'}
+                    notification.priority === 'birthday' ? 'bg-amber-400 text-white' : 'ff-glass text-label'}
                 `}
               >
                 <div className={`
-                  w-12 h-12 rounded-2xl flex items-center justify-center shrink-0
+                  size-10 rounded-ff-sm flex items-center justify-center shrink-0
                   ${notification.priority === 'urgent' ? 'bg-white/20' : 
                     notification.priority === 'birthday' ? 'bg-white/20' : 'bg-tint-text/5 text-label'}
                 `}>
@@ -82,7 +82,7 @@ export const LocalNotificationProvider: React.FC<{ children: React.ReactNode }> 
                 </div>
                 
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-bold text-sm truncate">{notification.title}</h4>
+                  <h4 className="font-semibold text-sm truncate">{notification.title}</h4>
                   <p className={`text-xs truncate opacity-80 ${notification.priority === 'normal' ? 'text-label-2' : 'text-white'}`}>
                     {notification.body}
                   </p>
@@ -95,7 +95,8 @@ export const LocalNotificationProvider: React.FC<{ children: React.ReactNode }> 
                       e.stopPropagation();
                       removeNotification(notification.id);
                     }}
-                    className="p-1 hover:bg-fill rounded-full"
+                    aria-label="Dismiss notification"
+                    className="flex size-11 items-center justify-center rounded-full"
                   >
                     <X size={16} className="opacity-40" />
                   </button>

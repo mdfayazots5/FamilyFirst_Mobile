@@ -57,7 +57,7 @@ const ScoreTrendChart: React.FC<ScoreTrendChartProps> = ({ data }) => {
             wrapperStyle={{ pointerEvents: 'none' }}
             contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', fontSize: 12 }}
           />
-          <Legend iconType="circle" wrapperStyle={{ fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase' }} />
+          <Legend iconType="circle" wrapperStyle={{ fontSize: '10px', fontWeight: 'bold' }} />
           {(Object.keys(PILLAR_STROKES) as (keyof typeof PILLAR_STROKES)[]).map((key) => (
             <Line key={key} type="monotone" dataKey={PILLAR_LABELS[key]} stroke={PILLAR_STROKES[key]} strokeWidth={3} dot={false} />
           ))}

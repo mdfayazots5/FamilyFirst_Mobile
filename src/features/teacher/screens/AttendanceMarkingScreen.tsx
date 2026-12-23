@@ -314,7 +314,7 @@ const AttendanceMarkingScreen: React.FC = () => {
               {loadState.customStatuses.map((status) => (
                 <span
                   key={status.id}
-                  className="rounded-full border border-separator bg-surface px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-label"
+                  className="rounded-full border border-separator bg-surface px-3 py-1 text-xs font-body font-boldr text-label"
                 >
                   {status.name}
                 </span>
@@ -361,7 +361,7 @@ const AttendanceMarkingScreen: React.FC = () => {
                         {record.comment ? record.comment : 'No note added yet'}
                       </p>
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-xs font-body font-bold uppercase tracking-wider ${statusTone[record.status]}`}>
+                    <span className={`rounded-full px-3 py-1 text-xs font-body font-boldr ${statusTone[record.status]}`}>
                       {STATUS_LABEL[record.status]}
                     </span>
                   </div>

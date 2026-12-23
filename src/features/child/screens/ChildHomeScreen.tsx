@@ -162,7 +162,7 @@ const ChildHomeScreen: React.FC = () => {
                   {grouped.map(({ block, items }) =>
                     items.length > 0 ? (
                       <div key={block} className="space-y-3">
-                        <p className="font-body text-xs font-semibold uppercase tracking-wider text-label-2">{block}</p>
+                        <p className="font-body text-xs font-semiboldr text-label-2">{block}</p>
                         <FFListCard>
                           {items.map((item) => (
                             <FFListRow

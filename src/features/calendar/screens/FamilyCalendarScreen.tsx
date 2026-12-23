@@ -334,7 +334,7 @@ const FamilyCalendarScreen: React.FC = () => {
                     </div>
                     <div className="grid grid-cols-7 gap-1">{monthGrid}</div>
                     <div className="space-y-2 border-t border-separator pt-3">
-                      <p className="px-1 font-body text-[13px] font-semibold uppercase tracking-wide text-label-2">
+                      <p className="px-1 font-body text-[13px] font-semibold text-label-2">
                         {new Date(`${selectedDay}T00:00:00`).toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}
                       </p>
                       {selectedDayEvents.length === 0 ? (
@@ -361,7 +361,7 @@ const FamilyCalendarScreen: React.FC = () => {
                   <div className="space-y-2">
                     {groupedEvents.map(([date, events]) => (
                       <div key={date} className="space-y-1">
-                        <p className="px-1 font-body text-xs font-semibold uppercase tracking-wide text-label-2">
+                        <p className="px-1 font-body text-xs font-semibold text-label-2">
                           {new Date(`${date}T00:00:00`).toLocaleDateString(APP_LOCALE, { weekday: 'long', month: 'long', day: 'numeric' })}
                         </p>
                         <FFListCard>
@@ -384,7 +384,7 @@ const FamilyCalendarScreen: React.FC = () => {
 
             {viewMode === 'month' ? (
             <section className="space-y-1">
-              <p className="px-1 font-body text-xs font-semibold uppercase tracking-wide text-label-2">Coming up</p>
+              <p className="px-1 font-body text-xs font-semibold text-label-2">Coming up</p>
               <FFListCard>
                 {upcomingEvents.map((event) => (
                   <FFListRow

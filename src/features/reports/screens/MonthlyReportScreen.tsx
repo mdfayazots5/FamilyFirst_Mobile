@@ -120,7 +120,7 @@ const MonthlyFamilyView: React.FC<{
 
       {/* Finance snapshot (FF-090): only the finance manager receives it; everyone else sees why it is absent. */}
       <FFCard className="p-4">
-        <p className="mb-2 font-body text-[13px] font-semibold uppercase tracking-wide text-label-2">Family finance</p>
+        <p className="mb-2 font-body text-[13px] font-semibold text-label-2">Family finance</p>
         {financeSnapshot ? (
           <div className="grid grid-cols-3 gap-2 text-center">
             <div><p className="ff-stat-value text-label">{rupees(financeSnapshot.totalIncome)}</p><p className="font-body text-xs text-label-2">Income</p></div>

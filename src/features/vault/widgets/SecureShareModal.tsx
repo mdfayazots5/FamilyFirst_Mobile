@@ -66,7 +66,7 @@ const SecureShareModal: React.FC<SecureShareModalProps> = ({ documentId, documen
             <>
               {/* Expiry picker */}
               <div>
-                <label className="text-xs font-medium text-label-2 uppercase tracking-wide mb-2 block">
+                <label className="text-xs font-medium text-label-2 mb-2 block">
                   Link expires after
                 </label>
                 <div className="flex gap-2">
