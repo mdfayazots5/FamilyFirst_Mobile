@@ -93,7 +93,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
 
   if (cardState.status === 'loading') {
     return (
-      <div className="min-h-screen bg-canvas">
+      <div className="min-h-screen">
         <div className="bg-alert px-4 pt-12 pb-5">
           <div className="h-6 w-48 bg-white/20 rounded-full" />
         </div>
@@ -108,7 +108,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
 
   if (cardState.status === 'error') {
     return (
-      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-8 gap-3">
+      <div className="min-h-screen flex flex-col items-center justify-center px-8 gap-3">
         <FFErrorState
           title="Emergency card unavailable"
           message={cardState.message}
@@ -127,7 +127,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
   const { card, fromCache } = cardState;
   const showShareActions = canShare && !fromCache;
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen">
       {fromCache && <EmergencyCacheBanner />}
       {/* Header — alert red intentional for emergency card */}
       <div className="bg-alert px-4 pt-12 pb-5">

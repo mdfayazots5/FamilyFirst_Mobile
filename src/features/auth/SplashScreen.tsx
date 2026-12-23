@@ -8,7 +8,7 @@ import FFShimmer from '../../shared/components/FFShimmer';
 
 const SplashScreen: React.FC = () => {
   return (
-    <div className="min-h-screen bg-canvas page-enter">
+    <div className="min-h-screen page-enter">
       <FFPageHeader title="FamilyFirst" subtitle="Getting your account ready" />
 
       <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-lg items-center px-4 py-4 sm:px-6">

@@ -133,7 +133,7 @@ const AppNavShell: React.FC = () => {
 
   return (
     <PageHeaderContext.Provider value={headerHost}>
-    <div className="flex min-h-dvh flex-col bg-canvas text-label [--app-header-height:3.25rem]">
+    <div className="flex min-h-dvh flex-col text-label [--app-header-height:3.25rem]">
       {/* Translucent bar. It shows the compact title once the large one below has scrolled away (UI standard v5 §2.8). */}
       {/* UX-12: the header clears the status bar / notch on every phone (safe-area inset). */}
       <header className={`ff-glass sticky top-0 z-50 flex min-h-[var(--app-header-height)] shrink-0 items-center justify-between gap-1 border-b px-2 sm:px-6 ${collapsed ? 'border-separator' : 'border-transparent'}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>

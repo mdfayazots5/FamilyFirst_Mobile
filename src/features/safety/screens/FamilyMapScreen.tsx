@@ -130,7 +130,7 @@ const FamilyMapContent: React.FC = () => {
           />
         )}
         {/* Zone legend */}
-        <div className="absolute bottom-3 right-3 bg-surface rounded-xl px-3 py-2 text-xs space-y-1 shadow-card">
+        <div className="absolute bottom-3 right-3 ff-glass rounded-xl px-3 py-2 text-xs space-y-1 shadow-card">
           {Object.entries(ZONE_COLORS).slice(0, 4).map(([type, color]) => (
             <div key={type} className="flex items-center gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />

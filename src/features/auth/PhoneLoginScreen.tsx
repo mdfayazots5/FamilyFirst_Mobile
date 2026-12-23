@@ -66,7 +66,7 @@ const PhoneLoginScreen: React.FC = () => {
 
   // UX-20: one calm screen — logo, mobile number, PIN dots and the number pad in the first viewport.
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas page-enter">
+    <div className="flex min-h-dvh flex-col page-enter">
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-5">
         <motion.div
           initial={{ opacity: 0, y: 12 }}

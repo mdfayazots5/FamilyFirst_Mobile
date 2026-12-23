@@ -35,7 +35,7 @@ const FFSwipeRow: React.FC<{ actionLabel: string; icon?: React.ReactNode; onActi
         {actionLabel}
       </button>
       <motion.div
-        className="relative bg-surface"
+        className="relative bg-surface-solid"
         style={{ x, touchAction: 'pan-y' }}
         drag="x"
         dragDirectionLock

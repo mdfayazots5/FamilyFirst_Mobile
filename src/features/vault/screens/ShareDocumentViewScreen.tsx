@@ -31,7 +31,7 @@ const ShareDocumentViewScreen: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-canvas">
+      <div className="min-h-screen">
         <div className="bg-tint px-4 pt-12 pb-5">
           <div className="h-5 w-48 bg-white/20 rounded-full" />
         </div>
@@ -48,7 +48,7 @@ const ShareDocumentViewScreen: React.FC = () => {
 
   if (error || !doc) {
     return (
-      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-8 gap-3">
+      <div className="min-h-screen flex flex-col items-center justify-center px-8 gap-3">
         <div className="w-16 h-16 bg-alert/10 rounded-full flex items-center justify-center">
           <AlertCircle className="w-8 h-8 text-alert-text" />
         </div>
@@ -70,7 +70,7 @@ const ShareDocumentViewScreen: React.FC = () => {
   const isImage = isImageFileUrl(doc.fileUrl);
 
   return (
-    <div className="min-h-screen bg-canvas pb-16 overflow-x-hidden">
+    <div className="min-h-screen pb-16 overflow-x-hidden">
       {/* Header */}
       <div className="bg-tint px-4 pt-12 pb-5">
         <div className="flex items-center gap-2 mb-1">

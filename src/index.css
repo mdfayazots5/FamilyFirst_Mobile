@@ -11,12 +11,19 @@
 
   /* Surfaces, text and lines (UI standard v5 §1.1). The dark values are below. */
   --color-canvas: #f2f2f7;
-  --color-surface: #ffffff;
-  --color-fill: #efeff4;
-  --color-fill-strong: #e5e5ea;
+  /* Frosted glass (founder 2026-12-23): surfaces let the colour behind them through. surface-solid is for anything
+     that covers other content and must not show it. */
+  --color-surface: rgb(255 255 255 / 0.55);
+  --color-surface-solid: #ffffff;
+  --color-glass-edge: rgb(255 255 255 / 0.6);
+  --color-fill: rgb(118 118 128 / 0.11);
+  --color-fill-strong: rgb(118 118 128 / 0.2);
+  --ff-wash-1: #b9d2ff;
+  --ff-wash-2: #e6cdf7;
+  --ff-wash-3: #c4ecdc;
   --color-label: #111114;
   --color-label-2: #55555c;
-  --color-label-3: #6c6c72;
+  --color-label-3: #65656c;
   --color-separator: rgb(60 60 67 / 0.18);
 
   /* Tint is split: fills carry white text, tint-text is readable on the surfaces. */
@@ -36,7 +43,8 @@
   --radius-ff-lg: 22px;
 
   /* Depth comes from surface contrast; shadows stay faint. */
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  /* A light edge and a soft drop make a pane read as glass. */
+  --shadow-card: inset 0 0 0 1px var(--color-glass-edge), 0 6px 20px rgb(31 38 70 / 0.07);
   --shadow-elevated: 0 10px 30px rgb(0 0 0 / 0.16);
   --shadow-header: none;
   --shadow-pressed: 0 0 0 rgb(0 0 0 / 0);
@@ -47,12 +55,16 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-canvas: #000000;
-  --color-surface: #1c1c1e;
-  --color-fill: #2c2c2e;
-  --color-fill-strong: #3a3a3c;
+  --color-surface: rgb(58 58 68 / 0.46);
+  --color-surface-solid: #1c1c1e;
+  --color-fill: rgb(120 120 128 / 0.24);
+  --color-fill-strong: rgb(120 120 128 / 0.38);
+  --ff-wash-1: #13294f;
+  --ff-wash-2: #2d1a47;
+  --ff-wash-3: #0c322c;
   --color-label: #ffffff;
   --color-label-2: #aeaeb4;
-  --color-label-3: #98989f;
+  --color-label-3: #a0a0a7;
   --color-separator: rgb(120 120 128 / 0.45);
   --color-tint: #3566cf;
   --color-tint-text: #8ab4ff;
@@ -74,13 +86,25 @@
   --color-orange-50: #3a220f; --color-orange-600: #ffa25c;
   --color-indigo-50: #1d2140; --color-indigo-600: #a5adff;
 
-  --shadow-card: 0 0 0 rgb(0 0 0 / 0);
+  --color-glass-edge: rgb(255 255 255 / 0.09);
 }
 
 @layer base {
   body {
     @apply bg-canvas text-label font-body antialiased;
     -webkit-tap-highlight-color: transparent;
+  }
+  /* The soft colour behind the glass. A fixed layer, because a fixed background stutters on Android. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(90% 55% at 0% 8%, var(--ff-wash-1), transparent 70%),
+      radial-gradient(90% 55% at 100% 42%, var(--ff-wash-2), transparent 70%),
+      radial-gradient(100% 55% at 15% 95%, var(--ff-wash-3), transparent 70%),
+      var(--color-canvas);
   }
 
   h1 { @apply text-xl font-display font-bold tracking-tight sm:text-2xl; }
@@ -138,7 +162,7 @@
 
   /* Translucent bar material: header and tab bar. */
   .ff-glass {
-    background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+    background: color-mix(in srgb, var(--color-surface-solid) 55%, transparent);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
   }
@@ -268,6 +292,14 @@ input[type="checkbox"][role="switch"]:focus-visible { outline: 2px solid var(--c
 body:has([data-fab]) {
   padding-bottom: 5.5rem;
 }
+
+/* A sheet covers content, so it is frosted more heavily than a card. */
+.ff-sheet {
+  background-color: color-mix(in srgb, var(--color-surface-solid) 82%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
+}
+select option { background-color: var(--color-surface-solid); }
 
 /* Fields follow the theme. */
 :root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),

@@ -57,7 +57,7 @@ const DocumentSearchScreen: React.FC = () => {
     <div>
       {/* FF-126: the app header shows the title and back; the search field sits at the top of the page. */}
       <FFPageHeader title="Search documents" />
-      <div className="sticky top-[var(--app-header-height)] z-30 -mx-4 bg-canvas px-4 pb-3 pt-1">
+      <div className="sticky top-[var(--app-header-height)] z-30 ff-glass -mx-4 px-4 pb-3 pt-1">
         <div className="flex items-center gap-3">
           <div className="flex min-h-12 flex-1 items-center gap-2 rounded-ff border border-separator bg-surface px-3">
             <Search className="w-4 h-4 text-label-2 flex-shrink-0" />
