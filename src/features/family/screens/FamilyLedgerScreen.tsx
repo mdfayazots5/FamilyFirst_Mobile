@@ -243,7 +243,7 @@ const FamilyLedgerScreen: React.FC = () => {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate font-display text-sm font-semibold text-primary">
+                          <p className="break-words font-display text-sm font-semibold text-primary">
                             {transaction.description}
                           </p>
                           <div className="mt-1 flex items-center gap-2 text-xs text-gray-500">

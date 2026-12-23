@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Filter, Plus } from 'lucide-react';
+import { Filter } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { VaultRepository } from '../repositories/VaultRepository';
 import { useApiResource } from '../../../core/hooks/useApiResource';
@@ -94,15 +94,6 @@ const CategoryViewScreen: React.FC = () => {
       </main>
 
       <FFFab label="Add document" onClick={() => navigate('/vault/upload')} />
-
-      {/* FAB */}
-      <button
-        onClick={() => navigate('/vault/upload')}
-        className="fixed bottom-6 right-5 w-14 h-14 bg-accent rounded-full flex items-center justify-center shadow-card"
-        aria-label="Upload document"
-      >
-        <Plus className="w-6 h-6 text-white" />
-      </button>
     </div>
   );
 };

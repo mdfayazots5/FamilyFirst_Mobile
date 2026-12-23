@@ -77,7 +77,7 @@ const ShareDocumentViewScreen: React.FC = () => {
           <Shield className="w-4 h-4 text-accent" />
           <span className="font-body text-xs text-white/60 font-semibold uppercase tracking-wide">Secure Shared Document</span>
         </div>
-        <h1 className="font-display font-bold text-lg text-white truncate">{doc.documentName}</h1>
+        <h1 className="font-display font-bold text-lg text-white break-words">{doc.documentName}</h1>
         <p className="font-body text-xs text-white/50 mt-0.5">{doc.categoryName}</p>
       </div>
 

@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
-  Shield, Plus, Search, AlertTriangle, ShieldAlert,
+  Shield, Search, AlertTriangle, ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { VaultProvider, useVault } from '../providers/VaultProvider';
@@ -14,6 +14,7 @@ import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import FFFab from '../../../shared/components/FFFab';
 
 const VaultHomeContent: React.FC = () => {
   const navigate = useNavigate();
@@ -34,19 +35,11 @@ const VaultHomeContent: React.FC = () => {
       <FFPageHeader
         title="Document Vault"
         subtitle={user?.familyId ? "Your family's secure document store" : ''}
-        rightAction={
-          <FFButton
-            size="sm"
-            variant="accent"
-            icon={<Plus className="w-4 h-4" />}
-            onClick={() => navigate('/vault/upload')}
-          >
-            Upload
-          </FFButton>
-        }
       />
 
-      <main className="space-y-4 page-enter">
+      <FFFab label="Upload document" onClick={() => navigate('/vault/upload')} />
+
+      <main className="space-y-4 pb-20 page-enter">
         {/* Emergency folder shortcut */}
         <motion.button
           initial={{ opacity: 0, y: 8 }}
@@ -93,7 +86,7 @@ const VaultHomeContent: React.FC = () => {
                   className="flex items-center gap-2 w-full text-left"
                 >
                   <AlertTriangle className={`w-3.5 h-3.5 flex-shrink-0 ${doc.expiryStatus === 'Red' ? 'text-alert' : 'text-accent'}`} />
-                  <span className="font-body text-xs text-primary truncate">{doc.documentName}</span>
+                  <span className="font-body text-xs text-primary break-words">{doc.documentName}</span>
                 </button>
               ))}
             </div>

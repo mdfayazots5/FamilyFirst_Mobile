@@ -232,7 +232,7 @@ const WeeklyDigestScreen: React.FC = () => {
                 <div key={event.eventId} className="flex items-center justify-between gap-3 px-4 py-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="h-2 w-2 flex-shrink-0 rounded-full bg-accent" />
-                    <span className="truncate font-body text-sm text-primary">{event.eventTitle}</span>
+                    <span className="break-words font-body text-sm text-primary">{event.eventTitle}</span>
                   </div>
                   <span className="flex-shrink-0 font-body text-sm text-slate-600">{formatEventDate(event.startDateTime)}</span>
                 </div>

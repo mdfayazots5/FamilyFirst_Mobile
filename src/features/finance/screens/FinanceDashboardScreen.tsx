@@ -43,7 +43,7 @@ const TxRow: React.FC<{ tx: FinanceTransaction; categoryLabel: (code: string) =>
       {FINANCE_CATEGORY_ICONS[tx.category] ?? FINANCE_DEFAULT_ICON}
     </div>
     <div className="flex-1 min-w-0">
-      <p className="font-body text-sm font-medium text-primary truncate">
+      <p className="font-body text-sm font-medium text-primary break-words">
         {tx.merchantName ?? (tx.isCategoryBlurred ? '••••' : categoryLabel(tx.category))}
       </p>
       <p className="font-body text-xs text-gray-400">
@@ -189,7 +189,7 @@ const FinanceDashboardContent: React.FC = () => {
                   <div className="w-7 h-7 bg-primary rounded-full flex items-center justify-center text-white font-numbers font-bold text-xs">
                     {card.memberName.charAt(0)}
                   </div>
-                  <p className="font-body text-xs font-semibold text-primary truncate flex-1">{card.memberName}</p>
+                  <p className="font-body text-xs font-semibold text-primary break-words flex-1">{card.memberName}</p>
                   {card.isAboveThreshold && (
                     <AlertTriangle className="w-3.5 h-3.5 text-accent flex-shrink-0" />
                   )}

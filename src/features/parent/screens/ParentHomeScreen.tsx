@@ -171,7 +171,7 @@ const ParentHomeScreen: React.FC = () => {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate font-display text-base font-semibold text-primary">{child.name}</p>
+                          <p className="break-words font-display text-base font-semibold text-primary">{child.name}</p>
                           <p className="mt-1 font-body text-sm text-slate-500">
                             {child.tasksCompleted} of {child.totalTasks} tasks completed
                           </p>

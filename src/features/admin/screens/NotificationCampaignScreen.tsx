@@ -176,7 +176,7 @@ const NotificationCampaignScreen = () => {
                   <span className="font-body font-semibold text-xs text-gray-500">FamilyFirst</span>
                   <span className="font-body text-xs text-gray-500 ml-auto">{campaign.scheduledFor}</span>
                 </div>
-                <p className="font-display font-semibold text-xs text-primary truncate">
+                <p className="font-display font-semibold text-xs text-primary break-words">
                   {campaign.title || 'Notification Title'}
                 </p>
                 <p className="font-body text-xs text-gray-500 mt-0.5 line-clamp-2">

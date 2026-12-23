@@ -161,7 +161,7 @@ const SupportTicketsScreen: React.FC = () => {
               <div className="p-4 border-b border-black/5 flex items-center gap-3">
                 <FFAvatar name={selectedTicket.user} size="sm" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-display font-semibold text-sm text-primary truncate">
+                  <p className="font-display font-semibold text-sm text-primary break-words">
                     {selectedTicket.subject}
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">

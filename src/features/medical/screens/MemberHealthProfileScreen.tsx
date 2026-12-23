@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Heart, Edit3, Plus } from 'lucide-react';
+import { Heart, Edit3 } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { MedicalRepository, HealthProfile } from '../repositories/MedicalRepository';
 import AllergyBadge from '../widgets/AllergyBadge';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFErrorState from '../../../shared/components/FFErrorState';
@@ -238,13 +239,13 @@ const MemberHealthProfileScreen: React.FC = () => {
         {activeTab === 'vaccinations' && (
           <>
             {canEdit && (
-              <button
-                onClick={() => navigate(`/medical/${memberId}/vaccinations`)}
-                className="flex items-center gap-2 w-full p-3 border-2 border-dashed border-black/10 rounded-ff text-gray-400 hover:border-primary hover:text-primary transition-colors"
-              >
-                <Plus className="w-4 h-4" />
-                <span className="font-body text-sm font-medium">Add / Update Vaccination</span>
-              </button>
+              <FFListCard>
+                <FFListRow
+                  title="Vaccination tracker"
+                  subtitle="Add or update vaccination records"
+                  onClick={() => navigate(`/medical/${memberId}/vaccinations`)}
+                />
+              </FFListCard>
             )}
             {profile.vaccinationStatus.length === 0 ? (
               <p className="font-body text-sm text-gray-400 text-center py-6">No vaccination records.</p>

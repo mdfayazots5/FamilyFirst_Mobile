@@ -145,7 +145,7 @@ const FamilyMapContent: React.FC = () => {
               <div key={zone.zoneId ?? zone.zoneName} className="flex items-center gap-3 px-4 py-3">
                 <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ backgroundColor: ZONE_COLORS[zone.zoneType] ?? ZONE_COLORS.Other }} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-body text-sm font-semibold text-primary">{zone.zoneName}</p>
+                  <p className="break-words font-body text-sm font-semibold text-primary">{zone.zoneName}</p>
                   <p className="font-body text-xs text-gray-500">{formatZoneType(zone.zoneType)} · {zone.radiusMetres} m radius</p>
                 </div>
               </div>
@@ -184,7 +184,7 @@ const FamilyMapContent: React.FC = () => {
                   </span>
                 )}
               </div>
-              <p className="font-body text-xs text-gray-500 truncate mt-0.5 flex items-center gap-1">
+              <p className="font-body text-xs text-gray-500 break-words mt-0.5 flex items-center gap-1">
                 {pin.isStale && <AlertTriangle className="w-3 h-3 text-accent inline flex-shrink-0" />}
                 {pin.isStale
                   ? 'Location outdated (>1 hr)'

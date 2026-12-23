@@ -352,7 +352,7 @@ const FamilyCalendarScreen: React.FC = () => {
                             className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-primary/10 bg-primary/5 px-3 py-2 text-left"
                           >
                             <span className="min-w-0">
-                              <span className="block truncate font-body text-sm font-semibold text-primary">{event.title}</span>
+                              <span className="block break-words font-body text-sm font-semibold text-primary">{event.title}</span>
                               <span className="block font-body text-xs text-slate-500">{formatEventDate(event.startDateTime, event.isAllDay)}</span>
                             </span>
                             <ChevronRight className="h-4 w-4 flex-shrink-0 text-primary/60" />

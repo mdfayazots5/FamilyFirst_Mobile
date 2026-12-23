@@ -102,7 +102,7 @@ const SafetyHomeContent: React.FC = () => {
                 }`} />
                 <div className="flex-1 min-w-0">
                   <p className="font-body text-sm font-semibold text-primary">{pin.memberName}</p>
-                  <p className="font-body text-xs text-gray-500 truncate flex items-center gap-1">
+                  <p className="font-body text-xs text-gray-500 break-words flex items-center gap-1">
                     {pin.isStale && <AlertTriangle className="w-3 h-3 text-accent inline" />}
                     {pin.isStale ? 'Location outdated' :
                      pin.currentLocationName ??
@@ -149,7 +149,7 @@ const SafetyHomeContent: React.FC = () => {
                       {config.label}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <p className="font-body text-sm text-primary truncate">{alert.memberName}</p>
+                      <p className="font-body text-sm text-primary break-words">{alert.memberName}</p>
                       {alert.zoneName && <p className="font-body text-xs text-gray-400">{alert.zoneName}</p>}
                     </div>
                     <span className="font-numbers text-xs text-gray-400 flex-shrink-0">

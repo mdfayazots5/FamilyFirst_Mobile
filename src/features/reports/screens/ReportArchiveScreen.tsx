@@ -73,7 +73,7 @@ const ReportArchiveScreen: React.FC = () => {
                   {index === 0 ? 'New' : `W${entries.length - index}`}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-body text-sm font-semibold text-primary truncate">
+                  <p className="font-body text-sm font-semibold text-primary break-words">
                     Week of {new Date(entry.weekStartDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </p>
                   <p className="font-body text-xs text-gray-400 mt-0.5">

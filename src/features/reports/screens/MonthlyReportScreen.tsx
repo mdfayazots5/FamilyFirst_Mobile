@@ -104,7 +104,7 @@ const MonthlyFamilyView: React.FC<{
             {expiringDocuments.map(doc => (
               <div key={doc.documentId} className="flex items-center justify-between gap-2">
                 <div className="flex-1 min-w-0">
-                  <p className="font-body text-xs font-medium text-primary truncate">{doc.documentName}</p>
+                  <p className="font-body text-xs font-medium text-primary break-words">{doc.documentName}</p>
                   <p className="font-body text-xs text-gray-400">{doc.category}</p>
                 </div>
                 <span className={`font-numbers text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${

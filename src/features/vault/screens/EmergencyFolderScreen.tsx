@@ -134,7 +134,7 @@ const EmergencyFolderScreen: React.FC = () => {
               {contacts.map((contact) => (
                 <a key={contact.phoneNumber} href={`tel:${contact.phoneNumber}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
                   <span className="min-w-0">
-                    <span className="block truncate font-body text-sm font-semibold text-primary">{contact.name}</span>
+                    <span className="block break-words font-body text-sm font-semibold text-primary">{contact.name}</span>
                     <span className="block font-body text-xs text-slate-500">{contact.relationship} · {contact.phoneNumber}</span>
                   </span>
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-alert text-white" aria-hidden="true"><Phone className="h-4 w-4" /></span>
