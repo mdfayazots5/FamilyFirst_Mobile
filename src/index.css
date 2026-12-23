@@ -150,11 +150,16 @@
     overflow-wrap: anywhere;
   }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
   }
-  .page-enter { animation: fadeUp 200ms ease-out; }
+  @keyframes pushIn {
+    from { opacity: 0.4; left: 28px; }
+    to   { opacity: 1; left: 0; }
+  }
+  .ff-screen-fade { animation: fadeIn 180ms ease-out; }
+  .ff-screen-push { position: relative; animation: pushIn 260ms cubic-bezier(0.32, 0.72, 0, 1); }
 
   @keyframes shimmer {
     from { background-position: -200% 0; }

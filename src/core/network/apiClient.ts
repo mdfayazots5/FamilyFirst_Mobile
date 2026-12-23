@@ -5,6 +5,7 @@ import { SecureStorageService } from '../storage/SecureStorageService';
 import { clearResourceCache } from '../cache/resourceCache';
 import type { ApiResponse } from './apiTypes';
 import { stripRoleSuffixDeep } from '../utils/names';
+import { haptics } from '../utils/haptics';
 
 type RefreshTokenPayload = {
   accessToken: string;
@@ -49,6 +50,8 @@ apiClient.defaults.adapter = (config) => {
     // on nearly every screen, so a revisit refetched everything (FF-158 retest: Weekly Digest 2.2 s on revisit).
     if (!READ_ONLY_POST.test(config.url ?? '')) {
       write.then(() => { readCache.clear(); clearResourceCache(); }, () => undefined);
+      // Saves are felt: one buzz for done, a different one for refused.
+      if (!config.url?.includes('/auth/refresh')) write.then(haptics.success, haptics.error);
     }
     return write;
   }

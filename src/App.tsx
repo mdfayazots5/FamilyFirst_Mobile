@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import { AuthProvider, useAuth } from './core/auth/AuthContext';
 import { NotificationProvider } from './features/notifications/providers/NotificationProvider';
 import { ReportsProvider } from './features/reports/providers/ReportsProvider';
@@ -61,20 +62,22 @@ function AppContent() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <NotificationProvider>
-          <ReportsProvider>
-            <ElderSettingsProvider>
-              <LocalNotificationProvider>
-                <CallProvider>
-                  <AppContent />
-                </CallProvider>
-              </LocalNotificationProvider>
-            </ElderSettingsProvider>
-          </ReportsProvider>
-        </NotificationProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <AuthProvider>
+          <NotificationProvider>
+            <ReportsProvider>
+              <ElderSettingsProvider>
+                <LocalNotificationProvider>
+                  <CallProvider>
+                    <AppContent />
+                  </CallProvider>
+                </LocalNotificationProvider>
+              </ElderSettingsProvider>
+            </ReportsProvider>
+          </NotificationProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }

@@ -7,6 +7,8 @@ import {
   NotificationRepository,
   NotificationTypeOption,
 } from '../repositories/NotificationRepository';
+import FFSwipeRow from '../../../shared/components/FFSwipeRow';
+import { useRefreshRequest } from '../../../core/utils/refreshBus';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
@@ -116,6 +118,7 @@ const NotificationHistoryScreen: React.FC = () => {
     error: null,
   });
   const [reloadToken, reload] = useReducer((value: number) => value + 1, 0);
+  useRefreshRequest(reload);
   const [readFilter, setReadFilter] = useState<'All' | 'Unread'>('All');
   const [typeFilter, setTypeFilter] = useState('All');
 
@@ -192,6 +195,16 @@ const NotificationHistoryScreen: React.FC = () => {
 
     // Server-supplied path: only same-app absolute paths are followed (no //host, no backslashes).
     handleDeepLink(notification.deepLinkPath);
+  };
+
+  const handleMarkRead = async (notification: AppNotification) => {
+    if (!user?.id) return;
+    dispatch({ type: 'MARK_READ', notificationId: notification.id });
+    try {
+      await NotificationRepository.markAsRead(user.id, notification.id);
+    } catch {
+      reload(); // show what the server really has
+    }
   };
 
   const handleMarkAllRead = async () => {
@@ -289,22 +302,29 @@ const NotificationHistoryScreen: React.FC = () => {
               <div className="space-y-3">
                 {groupByDay(filteredNotifications).map(({ label, items }) => (
                   <section key={label} className="space-y-1">
-                    <p className="px-1 font-body text-xs font-semibold uppercase tracking-wide text-label-2">{label}</p>
+                    <p className="px-1 font-body text-xs font-semibold text-label-2">{label}</p>
                     <FFCard className="divide-y divide-separator">
                       {items.map((notification) => (
-                        <button
+                        <FFSwipeRow
                           key={notification.id}
+                          actionLabel="Mark read"
+                          icon={<CheckCheck className="h-5 w-5" />}
+                          disabled={notification.isRead}
+                          onAction={() => void handleMarkRead(notification)}
+                        >
+                        <button
                           type="button"
                           onClick={() => void handleNotificationClick(notification)}
-                          className={`flex w-full flex-col gap-0.5 px-3 py-2.5 text-left ${notification.isRead ? '' : 'bg-accent/5'}`}
+                          className={`flex w-full flex-col gap-0.5 px-3 py-2.5 text-left ${notification.isRead ? '' : 'bg-tint-text/5'}`}
                         >
                           <span className="flex items-start justify-between gap-2">
                             <span className="break-words font-display text-sm font-semibold text-label">{notification.title}</span>
-                            {!notification.isRead ? <span className="mt-1 size-2 shrink-0 rounded-full bg-accent" aria-label="Unread" /> : null}
+                            {!notification.isRead ? <span className="mt-1 size-2 shrink-0 rounded-full bg-tint-text" aria-label="Unread" /> : null}
                           </span>
                           <span className="break-words font-body text-xs text-label-2">{notification.body}</span>
                           <span className="font-body text-xs text-label-2">{formatTypeLabel(notification.type)} · {formatTime(notification.createdAt)}</span>
                         </button>
+                        </FFSwipeRow>
                       ))}
                     </FFCard>
                   </section>

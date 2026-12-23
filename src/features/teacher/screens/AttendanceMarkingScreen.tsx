@@ -11,6 +11,7 @@ import {
   AttendanceStatusOption,
   CommentTemplate,
 } from '../repositories/AttendanceRepository';
+import FFSheet from '../../../shared/components/FFSheet';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
@@ -424,14 +425,7 @@ const AttendanceMarkingScreen: React.FC = () => {
       ) : null}
 
       {commentRecordId && selectedRecord ? (
-        <>
-          <button
-            type="button"
-            className="fixed inset-0 ff-overlay bg-black/40"
-            onClick={() => setCommentRecordId(null)}
-            aria-label="Close note editor"
-          />
-          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-surface px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
+        <FFSheet label="note editor" onClose={() => setCommentRecordId(null)}>
             <div className="mx-auto max-w-3xl space-y-4">
               <FFSectionHeader icon={<MessageSquare />} title={`Note for ${selectedRecord.childName}`} />
               <div className="space-y-2">
@@ -461,19 +455,11 @@ const AttendanceMarkingScreen: React.FC = () => {
                 </FFButton>
               </div>
             </div>
-          </div>
-        </>
+        </FFSheet>
       ) : null}
 
       {showConfirmSheet ? (
-        <>
-          <button
-            type="button"
-            className="fixed inset-0 ff-overlay bg-black/40"
-            onClick={() => setShowConfirmSheet(false)}
-            aria-label="Close attendance confirmation"
-          />
-          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-surface px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
+        <FFSheet label="attendance confirmation" onClose={() => setShowConfirmSheet(false)}>
             <div className="mx-auto max-w-3xl space-y-4">
               <FFSectionHeader icon={<AlertCircle />} title="Ready to submit" />
               <FFCard variant="warm" className="space-y-3 p-4">
@@ -499,8 +485,7 @@ const AttendanceMarkingScreen: React.FC = () => {
                 </FFButton>
               </div>
             </div>
-          </div>
-        </>
+        </FFSheet>
       ) : null}
     </div>
   );

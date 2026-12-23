@@ -6,6 +6,7 @@ import { useAuth } from '../../../core/auth/AuthContext';
 import { getMasters } from '../../../core/repositories/MasterDataRepository';
 import { TaskItem, TaskRepository, TimeBlock, isTaskOnWeekday } from '../repositories/TaskRepository';
 import { APP_LOCALE } from '../../../core/utils/format';
+import FFSheet from '../../../shared/components/FFSheet';
 import FFBadge from '../../../shared/components/FFBadge';
 import FFButton from '../../../shared/components/FFButton';
 import FFFab from '../../../shared/components/FFFab';
@@ -259,14 +260,7 @@ const RoutineBuilderScreen: React.FC = () => {
       <FFFab label={`Add task for ${weekdayTitles[selectedDay]}`} onClick={() => navigate(`/parent/routine/${childId}/add?day=${selectedDay}`)} />
 
       {showExamModeConfirm ? (
-        <>
-          <button
-            type="button"
-            className="fixed inset-0 ff-overlay bg-black/40"
-            onClick={() => setShowExamModeConfirm(false)}
-            aria-label="Close exam mode confirmation"
-          />
-          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-surface px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
+        <FFSheet label="exam mode confirmation" onClose={() => setShowExamModeConfirm(false)}>
             <div className="mx-auto max-w-3xl space-y-4">
               <FFSectionHeader icon={<Sparkles />} title="Exam mode" />
               <FFCard variant="warm" className="space-y-3 p-4">
@@ -283,8 +277,7 @@ const RoutineBuilderScreen: React.FC = () => {
                 </FFButton>
               </div>
             </div>
-          </div>
-        </>
+        </FFSheet>
       ) : null}
 
     </div>

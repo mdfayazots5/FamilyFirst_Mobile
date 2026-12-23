@@ -6,6 +6,7 @@ import { useNotifications } from '../../features/notifications/providers/Notific
 import OfflineBanner from '../../core/connectivity/OfflineBanner';
 import FFAvatar from '../components/FFAvatar';
 import FFErrorBoundary from '../components/FFErrorBoundary';
+import FFPullToRefresh from '../components/FFPullToRefresh';
 import { headerActionSlotClass } from '../components/FFPageHeader';
 import { PageHeaderContext, usePageHeaderHost } from './PageHeaderContext';
 import { APP_LOCALE } from '../../core/utils/format';
@@ -213,6 +214,7 @@ const AppNavShell: React.FC = () => {
 
         <main className="ff-shell-main min-w-0 flex-1 md:pb-0">
           <OfflineBanner />
+          <FFPullToRefresh />
           {/* The only page padding (FF-126): screens add none, so cards sit 16 px from the edge on a phone. */}
           <div className="mx-auto w-full max-w-6xl px-4 pt-3 pb-4 sm:px-6 md:px-8">
             {title ? (
@@ -224,9 +226,12 @@ const AppNavShell: React.FC = () => {
               </div>
             ) : null}
             {/* One failing screen must not blank the whole app: the boundary resets on every route change. */}
-            <FFErrorBoundary key={pathname}>
-              <Outlet />
-            </FFErrorBoundary>
+            {/* A new screen slides in from the right; going back or changing tab fades. */}
+            <div key={pathname} className={navigationType === 'PUSH' && !isTabRoot ? 'ff-screen-push' : 'ff-screen-fade'}>
+              <FFErrorBoundary key={pathname}>
+                <Outlet />
+              </FFErrorBoundary>
+            </div>
           </div>
         </main>
       </div>

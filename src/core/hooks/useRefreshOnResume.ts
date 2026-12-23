@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { App as NativeApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { useRefreshRequest } from '../utils/refreshBus';
 
 /** Minimum time between two automatic reloads, so switching apps quickly does not hammer the API. */
 export const RESUME_REFRESH_MIN_INTERVAL_MS = 30_000;
@@ -14,6 +15,8 @@ export function useRefreshOnResume(reload: () => unknown, minIntervalMs = RESUME
   const reloadRef = useRef(reload);
   reloadRef.current = reload;
   const lastRunRef = useRef(Date.now());
+  // Pull to refresh is a request by hand, so the minimum interval does not apply.
+  useRefreshRequest(reload);
 
   useEffect(() => {
     const run = () => {

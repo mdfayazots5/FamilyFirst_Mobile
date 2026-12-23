@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { DependencyList } from 'react';
 import { classifyApiError, type ApiErrorKind } from '../network/apiError';
+import { useRefreshRequest } from '../utils/refreshBus';
 import { cacheScope, getCached, hashText, setCached } from '../cache/resourceCache';
 
 /**
@@ -155,6 +156,8 @@ export function useApiResource<T>(
     return () => { requestIdRef.current += 1; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
+
+  useRefreshRequest(run);
 
   const setData = useCallback((data: T) => {
     if (keyRef.current) setCached(keyRef.current, data);

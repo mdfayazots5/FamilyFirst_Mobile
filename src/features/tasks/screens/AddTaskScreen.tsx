@@ -12,6 +12,7 @@ import {
   apiWeekdayOf,
   TimeBlock,
 } from '../repositories/TaskRepository';
+import FFSheet from '../../../shared/components/FFSheet';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
@@ -517,14 +518,7 @@ const AddTaskScreen: React.FC = () => {
       </main>
 
       {showTemplateSheet ? (
-        <>
-          <button
-            type="button"
-            className="fixed inset-0 ff-overlay bg-black/40"
-            onClick={() => setShowTemplateSheet(false)}
-            aria-label="Close template list"
-          />
-          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-surface px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
+        <FFSheet label="template list" onClose={() => setShowTemplateSheet(false)}>
             <div className="mx-auto max-w-4xl space-y-4">
               <FFSectionHeader icon={<Library />} title={`Task templates · Age ${bootstrapState.childAge}`} />
               {filteredTemplates.length > 0 ? (
@@ -559,8 +553,7 @@ const AddTaskScreen: React.FC = () => {
                 Close
               </FFButton>
             </div>
-          </div>
-        </>
+        </FFSheet>
       ) : null}
     </div>
   );
