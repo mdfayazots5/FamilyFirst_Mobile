@@ -26,7 +26,7 @@ const FFButton: React.FC<FFButtonProps> = ({
   const variants = {
     primary: 'bg-tint text-white',
     accent: 'bg-tint text-white',
-    outline: 'bg-fill text-tint-text',
+    outline: 'ff-liquid-clear bg-fill text-tint-text',
     ghost: 'bg-transparent text-tint-text',
     alert: 'bg-alert text-white',
   };
@@ -41,7 +41,7 @@ const FFButton: React.FC<FFButtonProps> = ({
     <motion.button
       whileTap={{ scale: 0.97, opacity: 0.85 }}
       className={`
-        inline-flex items-center justify-center gap-2.5 whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none
+        ${variant === 'ghost' ? '' : 'ff-liquid'} inline-flex items-center justify-center gap-2.5 whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none
         ${variants[variant]}
         ${sizes[size]}
         ${className}

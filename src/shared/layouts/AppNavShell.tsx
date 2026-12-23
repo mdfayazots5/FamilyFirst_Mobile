@@ -150,7 +150,7 @@ const AppNavShell: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/notifications')}
-              className="touch-target relative rounded-full p-2.5 text-tint-text transition-transform active:scale-95"
+              className="touch-target ff-island relative rounded-full p-2.5 text-tint-text transition-transform active:scale-95"
               title="Notifications"
               aria-label="Open notifications"
             >
@@ -166,7 +166,7 @@ const AppNavShell: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/profile')}
-            className="touch-target rounded-full p-2.5 transition-transform active:scale-95"
+            className="touch-target ff-island rounded-full p-1.5 transition-transform active:scale-95"
             title="My Account"
             aria-label="Open profile"
           >
@@ -239,8 +239,7 @@ const AppNavShell: React.FC = () => {
       {/* Bottom Navigation (Mobile) — labels are MANDATORY per UIStandertds §2.8 */}
       <nav
         aria-label="Main navigation"
-        className="ff-glass fixed bottom-0 left-0 right-0 z-50 flex items-stretch justify-around border-t border-separator md:hidden"
-        style={{ height: 'var(--ff-bottom-nav-height)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className="ff-tabbar ff-island fixed bottom-0 left-0 right-0 z-50 flex h-[4.25rem] items-stretch justify-around overflow-hidden px-1 md:hidden"
       >
         {navItems.slice(0, 5).map((item) => (
           <NavLink

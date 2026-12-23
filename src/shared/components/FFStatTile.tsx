@@ -2,11 +2,12 @@ import React from 'react';
 
 type Tone = 'default' | 'accent' | 'success' | 'alert';
 
+// The tone colours the icon on the black island tile.
 const toneClass: Record<Tone, string> = {
-  default: 'bg-surface',
-  accent: 'bg-tint-text/10',
-  success: 'bg-success/10',
-  alert: 'bg-alert/5',
+  default: 'text-tint-text',
+  accent: 'text-gold-text',
+  success: 'text-success-text',
+  alert: 'text-alert-text',
 };
 
 interface FFStatTileProps {
@@ -24,12 +25,12 @@ interface FFStatTileProps {
 export const FFStatTile: React.FC<FFStatTileProps> = ({ value, label, icon, tone = 'default', onClick }) => {
   const content = (
     <>
-      {icon ? <span className="mb-1 flex h-5 items-center text-tint-text [&_svg]:h-4 [&_svg]:w-4">{icon}</span> : null}
+      {icon ? <span className={`mb-1 flex h-5 items-center ${toneClass[tone]} [&_svg]:h-4 [&_svg]:w-4`}>{icon}</span> : null}
       <span className="ff-stat-value block text-label tabular-nums">{value}</span>
       <span className="mt-0.5 block font-body text-xs font-semibold leading-tight text-label-2">{label}</span>
     </>
   );
-  const className = `min-w-0 rounded-ff p-3 text-left shadow-card ${toneClass[tone]}`;
+  const className = 'ff-island min-w-0 rounded-[1.5rem]! p-3 text-left';
   return onClick ? (
     <button type="button" onClick={onClick} className={`${className} min-h-12 transition-transform active:scale-[0.97]`}>
       {content}
