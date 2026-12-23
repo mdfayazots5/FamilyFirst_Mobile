@@ -3,40 +3,91 @@
 @source "./";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Poppins", sans-serif;
-  --font-body: "Nunito", sans-serif;
-  --font-numbers: "Space Grotesk", sans-serif;
+  --ff-font: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+  --font-sans: var(--ff-font);
+  --font-display: var(--ff-font);
+  --font-body: var(--ff-font);
+  --font-numbers: var(--ff-font);
 
-  --color-primary: #1A2E4A;
-  --color-accent: #C8922A;
-  --color-success: #2D6A4F;
-  --color-alert: #C1121F;
-  --color-bg-cream: #F8F4EE;
-  
-  --radius-ff: 16px;
-  --radius-ff-sm: 8px;
-  --radius-ff-lg: 24px;
+  /* Surfaces, text and lines (UI standard v5 §1.1). The dark values are below. */
+  --color-canvas: #f2f2f7;
+  --color-surface: #ffffff;
+  --color-fill: #efeff4;
+  --color-fill-strong: #e5e5ea;
+  --color-label: #111114;
+  --color-label-2: #55555c;
+  --color-label-3: #6c6c72;
+  --color-separator: rgb(60 60 67 / 0.18);
 
-  /* Warm navy-tinted shadows — never cold gray */
-  --shadow-card:     0 2px 12px rgba(26, 46, 74, 0.08), 0 1px 4px rgba(26, 46, 74, 0.04);
-  --shadow-elevated: 0 8px 32px rgba(26, 46, 74, 0.12), 0 2px 8px rgba(26, 46, 74, 0.06);
-  --shadow-header:   0 1px 8px rgba(26, 46, 74, 0.10);
-  --shadow-pressed:  0 1px 4px rgba(26, 46, 74, 0.10);
+  /* Tint is split: fills carry white text, tint-text is readable on the surfaces. */
+  --color-tint: #1a2e4a;
+  --color-tint-text: #1a2e4a;
+  --color-primary: #1a2e4a;
+  --color-accent: #c8922a;
+  --color-gold-text: #84590f;
+  --color-success: #2d6a4f;
+  --color-success-text: #2d6a4f;
+  --color-alert: #c1121f;
+  --color-alert-text: #c1121f;
+
+  --radius-ff: 14px;
+  --radius-ff-sm: 10px;
+  --radius-ff-lg: 22px;
+
+  /* Depth comes from surface contrast; shadows stay faint. */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-elevated: 0 10px 30px rgb(0 0 0 / 0.16);
+  --shadow-header: none;
+  --shadow-pressed: 0 0 0 rgb(0 0 0 / 0);
+}
+
+/* Dark theme: core/theme sets data-theme on <html> from the Appearance setting. */
+:root { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #000000;
+  --color-surface: #1c1c1e;
+  --color-fill: #2c2c2e;
+  --color-fill-strong: #3a3a3c;
+  --color-label: #ffffff;
+  --color-label-2: #aeaeb4;
+  --color-label-3: #98989f;
+  --color-separator: rgb(120 120 128 / 0.45);
+  --color-tint: #3566cf;
+  --color-tint-text: #8ab4ff;
+  --color-accent: #d9a441;
+  --color-gold-text: #e5b75c;
+  --color-success: #2f7d5c;
+  --color-success-text: #63d49c;
+  --color-alert: #c9303a;
+  --color-alert-text: #ff7a72;
+
+  /* Status washes and their text, so tinted chips do not glare on black. */
+  --color-red-50: #35191b; --color-red-100: #442023; --color-red-200: #6b2d31;
+  --color-red-500: #ff6961; --color-red-600: #d0383f; --color-red-700: #ff8a84;
+  --color-amber-50: #33270f; --color-amber-100: #413113; --color-amber-200: #5c461c;
+  --color-amber-600: #e5b75c; --color-amber-700: #edc878; --color-amber-800: #f3d594;
+  --color-green-50: #132b1f; --color-green-100: #183627; --color-green-600: #63d49c; --color-green-700: #7fdeae;
+  --color-blue-50: #14233d; --color-blue-600: #8ab4ff;
+  --color-purple-50: #2a1c3b; --color-purple-600: #c9a3ff;
+  --color-orange-50: #3a220f; --color-orange-600: #ffa25c;
+  --color-indigo-50: #1d2140; --color-indigo-600: #a5adff;
+
+  --shadow-card: 0 0 0 rgb(0 0 0 / 0);
 }
 
 @layer base {
   body {
-    @apply bg-bg-cream text-primary font-body antialiased;
+    @apply bg-canvas text-label font-body antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  /* Mobile-first headings — Poppins Bold, never italic, never font-black */
   h1 { @apply text-xl font-display font-bold tracking-tight sm:text-2xl; }
   h2 { @apply text-lg font-display font-bold tracking-tight sm:text-xl; }
   h3 { @apply text-base font-display font-semibold tracking-tight; }
   h4 { @apply text-sm font-display font-semibold tracking-tight; }
 
-  .font-numbers { font-family: var(--font-numbers); }
+  .font-numbers { font-variant-numeric: tabular-nums; }
   .touch-target { @apply min-h-[48px] min-w-[48px] flex items-center justify-center; }
 }
 
@@ -76,20 +127,26 @@
     padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Standard card — warm navy shadow */
+  /* Grouped card */
   .ff-card {
-    @apply bg-white rounded-ff border border-black/5 p-4 transition-all duration-150;
+    @apply bg-surface rounded-ff p-4 transition-transform duration-150;
     box-shadow: var(--shadow-card);
   }
-  .ff-card-hover {
-    @apply hover:-translate-y-0.5 cursor-pointer;
+  .ff-card-hover { @apply cursor-pointer; }
+  .ff-card-tap:active { @apply scale-[0.98]; }
+
+  /* Translucent bar material: header and tab bar. */
+  .ff-glass {
+    background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
   }
-  .ff-card-hover:hover {
-    box-shadow: var(--shadow-elevated);
-  }
-  .ff-card-tap:active {
-    @apply scale-[0.98];
-    box-shadow: var(--shadow-pressed);
+  .ff-large-title {
+    font-size: 2.125rem;
+    line-height: 2.5625rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
   }
 
   @keyframes fadeUp {
@@ -103,7 +160,7 @@
     to   { background-position: 200% 0; }
   }
   .shimmer {
-    background: linear-gradient(90deg, #f0ebe4 25%, #e8e2d9 50%, #f0ebe4 75%);
+    background: linear-gradient(90deg, var(--color-fill) 25%, var(--color-fill-strong) 50%, var(--color-fill) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
   }
@@ -180,7 +237,7 @@ input[type="checkbox"][role="switch"] {
   width: 2.75rem;
   height: 1.5rem;
   border-radius: 9999px;
-  background: #cbd5e1;
+  background: var(--color-fill-strong);
   transition: background-color 0.15s;
   cursor: pointer;
 }
@@ -196,12 +253,29 @@ input[type="checkbox"][role="switch"]::after {
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
   transition: transform 0.15s;
 }
-input[type="checkbox"][role="switch"]:checked { background: var(--color-primary, #1a2e4a); }
+input[type="checkbox"][role="switch"]:checked { background: var(--color-tint); }
 input[type="checkbox"][role="switch"]:checked::after { transform: translateX(1.25rem); }
-input[type="checkbox"][role="switch"]:focus-visible { outline: 2px solid var(--color-accent, #c8922a); outline-offset: 2px; }
+input[type="checkbox"][role="switch"]:focus-visible { outline: 2px solid var(--color-tint-text); outline-offset: 2px; }
 
 /* A page with a floating add button keeps room under its last row, so the button never covers a badge or a Save
    (FF-176; QA 2026-12-23: Reward Catalog and Calendar at 130% text). */
 body:has([data-fab]) {
   padding-bottom: 5.5rem;
+}
+
+/* Fields follow the theme. */
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background-color: var(--color-fill);
+  color: var(--color-label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
