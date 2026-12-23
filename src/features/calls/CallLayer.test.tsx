@@ -42,6 +42,17 @@ it('lets the caller cancel while calling, and mute and end once connected', () =
   expect(actions.hangUp).toHaveBeenCalledTimes(2);
 });
 
+it('shrinks a call into the top pill and opens it again', () => {
+  state = { phase: 'connected', direction: 'out', peerName: 'Ravi', muted: false, connectedAt: Date.now() };
+  render(<CallLayer />);
+  fireEvent.click(screen.getByRole('button', { name: 'Minimise call' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'End call' }));
+  expect(actions.hangUp).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Open call' }));
+  expect(screen.getByRole('dialog', { name: 'Voice call' })).toBeInTheDocument();
+});
+
 it('offers Call by phone when the other person cannot be reached', () => {
   state = { phase: 'ended', endReason: 'unavailable', peerName: 'Ravi', peerPhone: '9000000002', muted: false };
   render(<CallLayer />);

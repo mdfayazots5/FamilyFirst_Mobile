@@ -6,6 +6,7 @@ import { clearResourceCache } from '../cache/resourceCache';
 import type { ApiResponse } from './apiTypes';
 import { stripRoleSuffixDeep } from '../utils/names';
 import { haptics } from '../utils/haptics';
+import { island } from '../island/islandStore';
 
 type RefreshTokenPayload = {
   accessToken: string;
@@ -36,6 +37,11 @@ const refreshClient = axios.create(clientOptions);
 const READ_CACHE_TTL_MS = 30_000;
 const READ_ONLY_POST = /\/(GetMasters|GetDataByCode|GetDataBySearch)\b/i;
 const readCache = new Map<string, { at: number; response: Promise<import('axios').AxiosResponse> }>();
+// Writes that are not a "save" to the person: sign-in, location pings and SOS (those screens speak for themselves),
+// notification read marks and upload preparation.
+const QUIET_WRITE = /\/(auth|safety|notifications)\b|upload/i;
+const announceSave = (ok: boolean) =>
+  island.show({ id: 'save', title: ok ? 'Saved' : 'Not saved', tone: ok ? 'success' : 'alert', duration: ok ? 1600 : 3000 });
 const baseAdapter = axios.getAdapter(apiClient.defaults.adapter ?? axios.defaults.adapter);
 
 export function clearReadCache(): void {
@@ -52,6 +58,7 @@ apiClient.defaults.adapter = (config) => {
       write.then(() => { readCache.clear(); clearResourceCache(); }, () => undefined);
       // Saves are felt: one buzz for done, a different one for refused.
       if (!config.url?.includes('/auth/refresh')) write.then(haptics.success, haptics.error);
+      if (!QUIET_WRITE.test(config.url ?? '')) write.then(() => announceSave(true), () => announceSave(false));
     }
     return write;
   }
