@@ -22,13 +22,13 @@ const FFBadge: React.FC<FFBadgeProps> = ({
   };
 
   const sizes = {
-    sm: 'px-2 py-0.5 text-xs tracking-wide',
-    md: 'px-2.5 py-1 text-xs tracking-wide',
+    sm: 'px-2 py-0.5 text-xs',
+    md: 'px-2.5 py-1 text-xs',
   };
 
   return (
     <span className={`
-      inline-flex items-center justify-center font-bold uppercase rounded-lg
+      inline-flex items-center justify-center font-semibold rounded-full
       ${variants[variant]}
       ${sizes[size]}
       ${className}

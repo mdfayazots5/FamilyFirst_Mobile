@@ -24,25 +24,24 @@ const FFButton: React.FC<FFButtonProps> = ({
   ...props
 }) => {
   const variants = {
-    primary: 'bg-tint text-white hover:bg-tint/90 shadow-sm',
-    accent: 'bg-tint text-white hover:bg-tint/90',
-    outline: 'bg-transparent border-2 border-tint-text/10 text-label hover:bg-tint-text/5',
-    ghost: 'bg-transparent text-label hover:bg-tint-text/5',
-    alert: 'bg-alert text-white hover:bg-alert/90 shadow-sm',
+    primary: 'bg-tint text-white',
+    accent: 'bg-tint text-white',
+    outline: 'bg-fill text-tint-text',
+    ghost: 'bg-transparent text-tint-text',
+    alert: 'bg-alert text-white',
   };
 
   const sizes = {
-    sm: 'min-h-12 min-w-12 px-4 py-2.5 text-sm font-bold rounded-ff-sm',
-    md: 'min-h-12 min-w-12 px-5 py-3 text-sm font-bold rounded-ff',
-    lg: 'min-h-14 min-w-14 px-6 py-4 text-base font-bold rounded-ff',
+    sm: 'min-h-12 min-w-12 px-4 py-2.5 text-sm font-semibold rounded-ff-sm',
+    md: 'min-h-12 min-w-12 px-5 py-3 text-[15px] font-semibold rounded-ff',
+    lg: 'min-h-14 min-w-14 px-6 py-4 text-base font-semibold rounded-ff',
   };
 
   return (
     <motion.button
-      whileHover={{ scale: 1.01, translateY: -1 }}
-      whileTap={{ scale: 0.98 }}
+      whileTap={{ scale: 0.97, opacity: 0.85 }}
       className={`
-        inline-flex items-center justify-center gap-2.5 whitespace-nowrap transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none
+        inline-flex items-center justify-center gap-2.5 whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none
         ${variants[variant]}
         ${sizes[size]}
         ${className}

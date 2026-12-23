@@ -260,7 +260,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
                       selected ? 'border-tint-text bg-tint text-white' : 'border-separator bg-surface text-label hover:border-tint-text/20'
                     }`}
                   >
-                    <span className={`flex-shrink-0 [&_svg]:h-4 [&_svg]:w-4 ${selected ? 'text-gold-text' : 'text-gold-text'}`}>{item.icon}</span>
+                    <span className={`flex-shrink-0 [&_svg]:h-4 [&_svg]:w-4 ${selected ? 'text-tint-text' : 'text-tint-text'}`}>{item.icon}</span>
                     <span className="min-w-0">
                       <span className="block font-display text-sm font-semibold">{item.label}</span>
                       {disabled ? <span className="block text-xs text-alert-text">Fridays only</span> : null}

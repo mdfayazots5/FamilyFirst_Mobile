@@ -77,7 +77,7 @@ const eventBadgeClasses = (type: CalendarEvent['type']) => {
     case 'DoctorAppointment':
       return 'bg-alert/10 text-alert-text border border-alert/20';
     case 'Birthday':
-      return 'bg-accent/10 text-gold-text border border-accent/20';
+      return 'bg-tint-text/10 text-tint-text border border-accent/20';
     case 'Medicine':
       return 'bg-success/10 text-success-text border border-success/20';
     default:
@@ -222,7 +222,7 @@ const FamilyCalendarScreen: React.FC = () => {
           aria-label={`${new Date(year, month, day).toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}${count ? `, ${count} plan${count > 1 ? 's' : ''}` : ''}`}
           onClick={() => setSelectedDay(dateKey)}
           className={`flex h-11 flex-col items-center justify-center rounded-xl font-numbers text-sm font-semibold transition-colors ${
-            isSelected ? 'bg-tint text-white' : isToday ? 'bg-accent/15 text-label' : 'text-label hover:bg-tint-text/5'
+            isSelected ? 'bg-tint text-white' : isToday ? 'bg-tint-text/15 text-label' : 'text-label hover:bg-tint-text/5'
           }`}
         >
           {day}

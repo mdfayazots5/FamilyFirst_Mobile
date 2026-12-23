@@ -188,7 +188,7 @@ const FamilyMapContent: React.FC = () => {
                 )}
               </div>
               <p className="font-body text-xs text-label-2 break-words mt-0.5 flex items-center gap-1">
-                {pin.isStale && <AlertTriangle className="w-3 h-3 text-gold-text inline flex-shrink-0" />}
+                {pin.isStale && <AlertTriangle className="w-3 h-3 text-tint-text inline flex-shrink-0" />}
                 {pin.isStale
                   ? 'Location outdated (>1 hr)'
                   : pin.currentLocationName

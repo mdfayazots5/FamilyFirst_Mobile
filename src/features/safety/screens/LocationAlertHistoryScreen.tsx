@@ -16,9 +16,9 @@ import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 const ALERT_META: Record<string, { label: string; badge: string }> = {
   ZoneArrival:           { label: 'Arrived',        badge: 'text-success-text bg-success/10 border-success/20' },
   ZoneDeparture:         { label: 'Departed',       badge: 'text-label bg-tint-text/10 border-tint-text/20' },
-  LateAlert:             { label: 'Late Alert',     badge: 'text-gold-text bg-accent/10 border-accent/20' },
+  LateAlert:             { label: 'Late Alert',     badge: 'text-tint-text bg-tint-text/10 border-accent/20' },
   SOS:                   { label: 'SOS',            badge: 'text-alert-text bg-alert/10 border-alert/20' },
-  BatteryWarning:        { label: 'Low Battery',    badge: 'text-gold-text bg-accent/10 border-accent/20' },
+  BatteryWarning:        { label: 'Low Battery',    badge: 'text-tint-text bg-tint-text/10 border-accent/20' },
   LocationStale:         { label: 'Stale',          badge: 'text-label-2 bg-fill border-separator' },
   LocationSharingPaused: { label: 'Sharing Paused', badge: 'text-label-2 bg-fill border-separator' },
 };

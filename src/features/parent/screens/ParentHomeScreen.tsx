@@ -239,7 +239,7 @@ const ParentHomeScreen: React.FC = () => {
                           <p className="font-display text-base font-semibold text-label">{event.title}</p>
                           <p className="mt-1 font-body text-sm text-label-2">{formatEventTypeLabel(event.type)}</p>
                         </div>
-                        <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-label">
+                        <span className="rounded-full bg-tint-text/15 px-3 py-1 font-body text-xs text-label">
                           {event.time}
                         </span>
                       </div>

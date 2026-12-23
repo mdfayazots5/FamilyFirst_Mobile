@@ -83,7 +83,7 @@ const ReportArchiveScreen: React.FC = () => {
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <span className={`font-numbers text-xs font-bold px-2 py-0.5 rounded-full ${
                     entry.familyScore >= 80 ? 'text-success-text bg-success/10' :
-                    entry.familyScore >= 60 ? 'text-gold-text bg-accent/10' :
+                    entry.familyScore >= 60 ? 'text-tint-text bg-tint-text/10' :
                     'text-alert-text bg-alert/5'
                   }`}>
                     {entry.familyScore}

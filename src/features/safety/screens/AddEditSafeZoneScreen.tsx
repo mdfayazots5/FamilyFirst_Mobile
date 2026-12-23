@@ -272,7 +272,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
                 type="button"
                 onClick={useCurrentLocation}
                 disabled={isLoadingGps}
-                className="flex min-h-11 items-center gap-1.5 px-1 font-body text-xs font-semibold text-gold-text"
+                className="flex min-h-11 items-center gap-1.5 px-1 font-body text-xs font-semibold text-tint-text"
               >
                 <MapPin className="h-3.5 w-3.5" />
                 {isLoadingGps ? 'Locating…' : 'Use current'}

@@ -377,7 +377,7 @@ const AddTaskScreen: React.FC = () => {
               <label className={labelClass}>
                 <span className="flex items-center justify-between">
                   <span>Coin value</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-bold text-gold-text">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-tint-text/10 px-2.5 py-0.5 text-xs font-bold text-tint-text">
                     <Coins className="h-3 w-3" />
                     {coinValue} coins
                   </span>

@@ -89,7 +89,7 @@ const FALLBACK_STATUSES: AttendanceStatus[] = ['Present', 'Absent', 'Late', 'Lef
 const statusTone: Record<AttendanceStatus, string> = {
   Present: 'bg-success/10 text-success-text',
   Absent: 'bg-alert/10 text-alert-text',
-  Late: 'bg-accent/10 text-gold-text',
+  Late: 'bg-tint-text/10 text-tint-text',
   LeftEarly: 'bg-tint-text/10 text-label',
 };
 
@@ -293,7 +293,7 @@ const AttendanceMarkingScreen: React.FC = () => {
             {[
               { label: 'Present', value: stats.present, tone: 'bg-success/10 text-success-text' },
               { label: 'Absent', value: stats.absent, tone: 'bg-alert/10 text-alert-text' },
-              { label: 'Late', value: stats.late, tone: 'bg-accent/10 text-gold-text' },
+              { label: 'Late', value: stats.late, tone: 'bg-tint-text/10 text-tint-text' },
               { label: 'Left early', value: stats.leftEarly, tone: 'bg-tint-text/10 text-label' },
             ].map((item) => (
               <FFCard key={item.label} className="p-2 text-center">

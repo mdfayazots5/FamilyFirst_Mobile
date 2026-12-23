@@ -161,7 +161,7 @@ const FeedbackDetailScreen: React.FC = () => {
                   <span className="rounded-full bg-tint-text/5 px-3 py-1 font-body text-xs text-label">
                     {feedback.type}
                   </span>
-                  <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-label">
+                  <span className="rounded-full bg-tint-text/15 px-3 py-1 font-body text-xs text-label">
                     {feedback.severity}
                   </span>
                 </div>

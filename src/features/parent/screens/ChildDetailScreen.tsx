@@ -73,7 +73,7 @@ function reducer(state: ChildDetailState, action: ChildDetailAction): ChildDetai
 
 const statusTone: Record<TaskCompletion['status'], string> = {
   done: 'bg-success/10 text-success-text',
-  pending: 'bg-accent/15 text-label',
+  pending: 'bg-tint-text/15 text-label',
   missed: 'bg-alert/10 text-alert-text',
   flagged: 'bg-alert/10 text-alert-text',
 };
@@ -318,7 +318,7 @@ const ChildDetailScreen: React.FC = () => {
                         <FFListRow
                           title={item.teacherName}
                           subtitle={`${item.message} · ${new Date(item.date).toLocaleDateString(APP_LOCALE)}`}
-                          badge={!item.isRead ? <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs font-semibold text-label">New</span> : <CheckCircle2 size={16} className="text-success-text" aria-label="Acknowledged" />}
+                          badge={!item.isRead ? <span className="rounded-full bg-tint-text/15 px-3 py-1 font-body text-xs font-semibold text-label">New</span> : <CheckCircle2 size={16} className="text-success-text" aria-label="Acknowledged" />}
                         />
                         {!item.isRead ? (
                           <div className="px-3 pb-3">

@@ -23,11 +23,11 @@ const FFListRow: React.FC<{
   return (
   <Wrapper
     {...(onClick ? { type: 'button' as const, onClick } : {})}
-    className={`flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors ${onClick ? 'hover:bg-tint-text/5' : ''}`}
+    className={`flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors ${onClick ? 'active:bg-fill' : ''}`}
   >
     {leading ? <span className="flex shrink-0 items-center">{leading}</span> : null}
     <span className="min-w-0 flex-1">
-      <span className="block break-words font-display text-sm font-semibold leading-tight text-label">{title}</span>
+      <span className="block break-words font-display text-[15px] font-semibold leading-tight text-label">{title}</span>
       {subtitle ? <span className="block break-words font-body text-xs leading-tight text-label-2">{subtitle}</span> : null}
     </span>
     {badge ? <span className="shrink-0">{badge}</span> : null}

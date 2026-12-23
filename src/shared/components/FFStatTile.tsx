@@ -4,7 +4,7 @@ type Tone = 'default' | 'accent' | 'success' | 'alert';
 
 const toneClass: Record<Tone, string> = {
   default: 'bg-surface',
-  accent: 'bg-accent/10',
+  accent: 'bg-tint-text/10',
   success: 'bg-success/10',
   alert: 'bg-alert/5',
 };
@@ -24,14 +24,14 @@ interface FFStatTileProps {
 export const FFStatTile: React.FC<FFStatTileProps> = ({ value, label, icon, tone = 'default', onClick }) => {
   const content = (
     <>
-      {icon ? <span className="mb-1 flex h-5 items-center text-gold-text [&_svg]:h-4 [&_svg]:w-4">{icon}</span> : null}
+      {icon ? <span className="mb-1 flex h-5 items-center text-tint-text [&_svg]:h-4 [&_svg]:w-4">{icon}</span> : null}
       <span className="ff-stat-value block text-label tabular-nums">{value}</span>
       <span className="mt-0.5 block font-body text-xs font-semibold leading-tight text-label-2">{label}</span>
     </>
   );
-  const className = `min-w-0 rounded-ff border border-separator p-3 text-left shadow-card ${toneClass[tone]}`;
+  const className = `min-w-0 rounded-ff p-3 text-left shadow-card ${toneClass[tone]}`;
   return onClick ? (
-    <button type="button" onClick={onClick} className={`${className} min-h-12 transition-colors hover:border-tint-text/15`}>
+    <button type="button" onClick={onClick} className={`${className} min-h-12 transition-transform active:scale-[0.97]`}>
       {content}
     </button>
   ) : (

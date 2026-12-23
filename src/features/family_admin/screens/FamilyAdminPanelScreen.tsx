@@ -21,8 +21,8 @@ const familyModules = [
     desc: 'Set up family alert preferences',
     Icon: Bell,
     path: '/family-admin/notifications',
-    bg: 'bg-accent/10',
-    iconColor: 'text-gold-text',
+    bg: 'bg-tint-text/10',
+    iconColor: 'text-tint-text',
   },
   {
     id: 'members',

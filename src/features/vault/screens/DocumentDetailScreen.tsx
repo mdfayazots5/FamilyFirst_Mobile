@@ -83,7 +83,7 @@ const DocumentDetailScreen: React.FC = () => {
         showBack
         rightAction={
           doc.isEmergencyPriority ? (
-            <Star className="w-5 h-5 text-gold-text" fill="currentColor" />
+            <Star className="w-5 h-5 text-tint-text" fill="currentColor" />
           ) : undefined
         }
       />
@@ -177,7 +177,7 @@ const DocumentDetailScreen: React.FC = () => {
                     </span>
                     <button
                       onClick={() => window.open(v.fileUrl, '_blank')}
-                      className="text-gold-text font-semibold"
+                      className="text-tint-text font-semibold"
                     >
                       View
                     </button>

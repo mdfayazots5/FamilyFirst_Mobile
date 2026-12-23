@@ -222,7 +222,7 @@ const AttendanceSummaryScreen: React.FC = () => {
               <FFCard variant="primary" className="p-4 text-white">
                 <p className="font-body text-xs text-white/60 mb-2">Weekly Pattern</p>
                 <p className="font-body text-sm text-white/90 leading-relaxed">
-                  <span className="font-semibold text-gold-text">{activeChild.label}</span> has the best attendance on{' '}
+                  <span className="font-semibold text-tint-text">{activeChild.label}</span> has the best attendance on{' '}
                   {pattern.best}s and the lowest on {pattern.worst}s in the last {PERIOD_DAYS} days.
                 </p>
               </FFCard>

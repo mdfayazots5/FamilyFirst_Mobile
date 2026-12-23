@@ -160,7 +160,7 @@ const EmergencyFolderScreen: React.FC = () => {
               {user && !fromCache && (
                 <button
                   onClick={() => navigate('/vault')}
-                  className="mt-3 flex items-center gap-1 font-body text-xs text-gold-text font-semibold mx-auto"
+                  className="mt-3 flex items-center gap-1 font-body text-xs text-tint-text font-semibold mx-auto"
                 >
                   Tag documents <ExternalLink className="w-3 h-3" />
                 </button>

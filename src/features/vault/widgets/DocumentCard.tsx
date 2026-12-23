@@ -18,7 +18,7 @@ const DocumentCard: React.FC<DocumentCardProps> = ({ document, onClick }) => {
       title={
         <>
           {document.documentName}
-          {document.isEmergencyPriority ? <Star className="ml-1 inline h-3.5 w-3.5 text-gold-text" fill="currentColor" aria-label="Emergency priority" /> : null}
+          {document.isEmergencyPriority ? <Star className="ml-1 inline h-3.5 w-3.5 text-tint-text" fill="currentColor" aria-label="Emergency priority" /> : null}
         </>
       }
       subtitle={[document.memberName, uploadDate, document.versionNumber > 1 ? `v${document.versionNumber}` : ''].filter(Boolean).join(' · ')}

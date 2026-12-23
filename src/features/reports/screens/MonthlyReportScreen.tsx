@@ -62,7 +62,7 @@ const MonthlyFamilyView: React.FC<{
             <FFCard className="p-4">
               <div className="flex items-center justify-between mb-3">
                 <p className="font-body text-sm font-semibold text-label">{child.childName}</p>
-                <span className="font-body text-xs text-gold-text font-medium">View Details →</span>
+                <span className="font-body text-xs text-tint-text font-medium">View Details →</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {[
@@ -97,7 +97,7 @@ const MonthlyFamilyView: React.FC<{
       {expiringDocuments.length > 0 && (
         <FFCard className="p-4">
           <div className="flex items-center gap-2 mb-3">
-            <FileText className="w-4 h-4 text-gold-text" />
+            <FileText className="w-4 h-4 text-tint-text" />
             <FFSectionHeader title="Documents Expiring Soon" />
           </div>
           <div className="space-y-2">
@@ -108,7 +108,7 @@ const MonthlyFamilyView: React.FC<{
                   <p className="font-body text-xs text-label-3">{doc.category}</p>
                 </div>
                 <span className={`font-numbers text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${
-                  doc.daysUntilExpiry <= 14 ? 'text-alert-text bg-alert/5' : 'text-gold-text bg-accent/10'
+                  doc.daysUntilExpiry <= 14 ? 'text-alert-text bg-alert/5' : 'text-tint-text bg-tint-text/10'
                 }`}>
                   {doc.daysUntilExpiry}d
                 </span>
@@ -213,7 +213,7 @@ const ChildMonthlyView: React.FC<{ summary: ChildMonthlySummary }> = ({ summary 
       <FFCard className="p-4 flex items-center gap-3">
         <div>
           <p className="font-body text-xs text-label-3">Earned</p>
-          <p className="font-numbers text-xl font-bold text-gold-text">+{summary.coinsEarned}</p>
+          <p className="font-numbers text-xl font-bold text-tint-text">+{summary.coinsEarned}</p>
         </div>
         <div className="w-px h-10 bg-fill" />
         <div>

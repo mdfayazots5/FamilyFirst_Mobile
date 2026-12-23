@@ -46,14 +46,14 @@ const looks: Record<FFErrorStateType, Look> = {
   },
   unavailable: {
     icon: <Clock3 size={36} />,
-    tile: 'bg-accent/10 text-gold-text',
+    tile: 'bg-tint-text/10 text-tint-text',
     title: 'Coming soon',
     message: 'This part of FamilyFirst is not ready yet.',
     retry: false,
   },
   offline: {
     icon: <WifiOff size={36} />,
-    tile: 'bg-accent/10 text-gold-text',
+    tile: 'bg-tint-text/10 text-tint-text',
     title: 'You are offline',
     message: 'Check your connection and try again to see the latest updates.',
     retry: true,

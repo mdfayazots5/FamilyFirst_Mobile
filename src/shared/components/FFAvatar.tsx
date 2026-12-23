@@ -44,7 +44,7 @@ const FFAvatar: React.FC<FFAvatarProps> = ({
     <div className={`relative inline-flex shrink-0 ${className}`}>
       <div className={`
         ${sizes[size]}
-        rounded-2xl overflow-hidden ${tone === 'light' ? 'bg-surface' : 'bg-tint-text/10'} flex items-center justify-center font-bold text-label border-2 border-surface shadow-sm
+        rounded-full overflow-hidden ${tone === 'light' ? 'bg-surface' : 'bg-tint-text/10'} flex items-center justify-center font-bold text-tint-text
       `}>
         {src && !imageFailed ? (
           <img 

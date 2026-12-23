@@ -15,7 +15,7 @@ import { UserRole } from '../../../core/auth/AuthContext';
 
 const STATUS_CONFIG = {
   Given:         { color: 'text-success-text',  bg: 'bg-success/10',  dot: 'bg-success' },
-  Due:           { color: 'text-gold-text',   bg: 'bg-accent/10',   dot: 'bg-accent' },
+  Due:           { color: 'text-tint-text',   bg: 'bg-tint-text/10',   dot: 'bg-accent' },
   Overdue:       { color: 'text-alert-text',    bg: 'bg-alert/10',    dot: 'bg-alert' },
   NotApplicable: { color: 'text-label-3', bg: 'bg-fill',     dot: 'bg-fill-strong' },
 };
@@ -114,7 +114,7 @@ const MemberHealthProfileScreen: React.FC = () => {
           <div className="flex-1">
             {!profile.isProfileComplete ? (
               <div className="bg-accent/20 border border-accent/30 rounded-xl px-3 py-2">
-                <p className="font-body text-xs font-medium text-gold-text">
+                <p className="font-body text-xs font-medium text-tint-text">
                   Profile incomplete — add Blood Group and Allergies to enable emergency card sharing.
                 </p>
               </div>
@@ -144,7 +144,7 @@ const MemberHealthProfileScreen: React.FC = () => {
               </span>
             )}
             {tab === 'vaccinations' && dueVaccinations.length > 0 && (
-              <span className="ml-1 text-xs bg-accent/10 text-gold-text px-1.5 py-0.5 rounded-full">
+              <span className="ml-1 text-xs bg-tint-text/10 text-tint-text px-1.5 py-0.5 rounded-full">
                 {dueVaccinations.length}
               </span>
             )}

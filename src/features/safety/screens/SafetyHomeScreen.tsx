@@ -11,9 +11,9 @@ import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 const ALERT_TYPE_LABELS: Record<string, { label: string; color: string }> = {
   ZoneArrival:           { label: 'Arrived',         color: 'text-success-text bg-success/10' },
   ZoneDeparture:         { label: 'Departed',        color: 'text-label bg-tint-text/10' },
-  LateAlert:             { label: 'Late Alert',      color: 'text-gold-text bg-accent/10' },
+  LateAlert:             { label: 'Late Alert',      color: 'text-tint-text bg-tint-text/10' },
   SOS:                   { label: 'SOS',             color: 'text-alert-text bg-alert/10' },
-  BatteryWarning:        { label: 'Low Battery',     color: 'text-gold-text bg-accent/10' },
+  BatteryWarning:        { label: 'Low Battery',     color: 'text-tint-text bg-tint-text/10' },
   LocationStale:         { label: 'Location Stale',  color: 'text-label-2 bg-fill' },
   LocationSharingPaused: { label: 'Sharing Paused',  color: 'text-label-2 bg-fill' },
 };
@@ -103,14 +103,14 @@ const SafetyHomeContent: React.FC = () => {
                 <div className="flex-1 min-w-0">
                   <p className="font-body text-sm font-semibold text-label">{pin.memberName}</p>
                   <p className="font-body text-xs text-label-2 break-words flex items-center gap-1">
-                    {pin.isStale && <AlertTriangle className="w-3 h-3 text-gold-text inline" />}
+                    {pin.isStale && <AlertTriangle className="w-3 h-3 text-tint-text inline" />}
                     {pin.isStale ? 'Location outdated' :
                      pin.currentLocationName ??
                      (pin.lastKnownLat ? `${pin.lastKnownLat?.toFixed(4)}, ${pin.lastKnownLng?.toFixed(4)}` : 'Unknown')}
                   </p>
                 </div>
                 {pin.batteryLevel !== undefined && pin.batteryLevel < 20 && (
-                  <span className="flex items-center gap-0.5 font-body text-xs text-gold-text">
+                  <span className="flex items-center gap-0.5 font-body text-xs text-tint-text">
                     <Battery className="w-3 h-3" />{pin.batteryLevel}%
                   </span>
                 )}
@@ -128,7 +128,7 @@ const SafetyHomeContent: React.FC = () => {
         <div>
           <div className="flex items-center justify-between mb-2">
             <FFSectionHeader title="Recent Alerts" />
-            <button onClick={() => navigate('/safety/alerts')} className="font-body text-xs text-gold-text font-medium">
+            <button onClick={() => navigate('/safety/alerts')} className="font-body text-xs text-tint-text font-medium">
               See all
             </button>
           </div>

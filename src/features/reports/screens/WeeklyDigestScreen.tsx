@@ -142,7 +142,7 @@ const WeeklyDigestScreen: React.FC = () => {
                     <p className="font-numbers text-xl font-bold text-label">{child.attendanceRate}%</p>
                     <p className="font-body text-xs text-label-2">Attendance</p>
                   </div>
-                  <div className="rounded-ff-sm bg-accent/10 p-3">
+                  <div className="rounded-ff-sm bg-tint-text/10 p-3">
                     <p className="font-numbers text-xl font-bold text-label">{child.taskRate}%</p>
                     <p className="font-body text-xs text-label-2">Tasks done</p>
                   </div>

@@ -177,7 +177,7 @@ const ElderSendAppreciationScreen: React.FC = () => {
                       aria-pressed={selectedSticker === sticker.emoji}
                       className={`min-h-11 rounded-xl border text-xl transition-colors ${
                         selectedSticker === sticker.emoji
-                          ? 'border-accent bg-accent/10'
+                          ? 'border-accent bg-tint-text/10'
                           : 'border-separator bg-surface'
                       }`}
                       aria-label={sticker.label}

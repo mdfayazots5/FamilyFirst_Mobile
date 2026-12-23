@@ -145,7 +145,7 @@ const LocationSettingsScreen: React.FC = () => {
                           <span>
                             <span className="block font-body text-[13px] font-semibold leading-tight text-label">Share location</span>
                             {isAdult && !member.consentGiven && (
-                              <span className="block font-body text-xs text-gold-text">Requires member's consent</span>
+                              <span className="block font-body text-xs text-tint-text">Requires member's consent</span>
                             )}
                           </span>
                           <input

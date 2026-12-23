@@ -13,7 +13,7 @@ const EmergencyButtonScreen: React.FC = () => {
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto">
-          <Shield className="w-8 h-8 text-gold-text" />
+          <Shield className="w-8 h-8 text-tint-text" />
         </div>
         <h1 className="font-display font-bold text-xl text-white">Stay Safe</h1>
         <p className="font-body text-white/60 text-sm max-w-xs mx-auto leading-relaxed">

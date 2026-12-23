@@ -16,7 +16,7 @@ import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 // Hex used inside SVG attributes — CSS token classes don't apply to SVG fill/stroke
 const GAUGE_COLORS = { Green: 'var(--color-success-text)', Amber: 'var(--color-accent)', Red: 'var(--color-alert-text)' };
 const GAUGE_LABELS = { Green: 'Healthy', Amber: 'Watch Spend', Red: 'Overspending' };
-const GAUGE_TEXT   = { Green: 'text-success-text', Amber: 'text-gold-text', Red: 'text-alert-text' };
+const GAUGE_TEXT   = { Green: 'text-success-text', Amber: 'text-tint-text', Red: 'text-alert-text' };
 
 const HealthGauge: React.FC<{ status: 'Green' | 'Amber' | 'Red'; rate: number }> = ({ status, rate }) => {
   const color = GAUGE_COLORS[status];
@@ -122,7 +122,7 @@ const FinanceDashboardContent: React.FC = () => {
             </div>
             <div className="flex justify-between font-numbers text-xs">
               <span className="text-white/60">Savings</span>
-              <span className="text-gold-text font-bold">
+              <span className="text-tint-text font-bold">
                 {healthScore.savingsRatePct.toFixed(1)}%
                 {healthScore.netSavingsMtd >= 0
                   ? <TrendingUp className="inline w-3 h-3 ml-0.5 text-success-text" />
@@ -143,17 +143,17 @@ const FinanceDashboardContent: React.FC = () => {
                 key={i}
                 className={`flex items-start gap-3 rounded-ff px-4 py-3 border ${
                   a.severity === 'Critical' ? 'bg-alert/5 border-alert/20' :
-                  a.severity === 'Warning'  ? 'bg-accent/10 border-accent/20' :
+                  a.severity === 'Warning'  ? 'bg-tint-text/10 border-accent/20' :
                   'bg-tint-text/5 border-tint-text/20'
                 }`}
               >
                 <AlertTriangle className={`w-4 h-4 flex-shrink-0 mt-0.5 ${
                   a.severity === 'Critical' ? 'text-alert-text' :
-                  a.severity === 'Warning'  ? 'text-gold-text' : 'text-label'
+                  a.severity === 'Warning'  ? 'text-tint-text' : 'text-label'
                 }`} />
                 <p className={`font-body text-xs font-medium flex-1 ${
                   a.severity === 'Critical' ? 'text-alert-text' :
-                  a.severity === 'Warning'  ? 'text-gold-text' : 'text-label'
+                  a.severity === 'Warning'  ? 'text-tint-text' : 'text-label'
                 }`}>{a.message}</p>
               </div>
             ))}
@@ -191,7 +191,7 @@ const FinanceDashboardContent: React.FC = () => {
                   </div>
                   <p className="font-body text-xs font-semibold text-label break-words flex-1">{card.memberName}</p>
                   {card.isAboveThreshold && (
-                    <AlertTriangle className="w-3.5 h-3.5 text-gold-text flex-shrink-0" />
+                    <AlertTriangle className="w-3.5 h-3.5 text-tint-text flex-shrink-0" />
                   )}
                 </div>
                 {card.privacyTier === 3 ? (
@@ -222,7 +222,7 @@ const FinanceDashboardContent: React.FC = () => {
           <div className="flex items-center justify-between mb-2">
             <FFSectionHeader title="Today's Activity" />
             <button onClick={() => navigate('/finance/transactions')}
-              className="font-body text-xs text-gold-text font-medium flex items-center gap-0.5">
+              className="font-body text-xs text-tint-text font-medium flex items-center gap-0.5">
               All <ChevronRight className="w-3 h-3" />
             </button>
           </div>
@@ -241,7 +241,7 @@ const FinanceDashboardContent: React.FC = () => {
             <div className="flex items-center justify-between mb-2">
               <FFSectionHeader title="Upcoming Commitments" />
               <button onClick={() => navigate('/finance/commitments')}
-                className="font-body text-xs text-gold-text font-medium flex items-center gap-0.5">
+                className="font-body text-xs text-tint-text font-medium flex items-center gap-0.5">
                 All <ChevronRight className="w-3 h-3" />
               </button>
             </div>
@@ -265,7 +265,7 @@ const FinanceDashboardContent: React.FC = () => {
                       </p>
                       <p className={`font-body text-xs font-medium ${
                         c.status === 'Missed' ? 'text-alert-text' :
-                        daysLeft <= 3 ? 'text-gold-text' : 'text-label-3'
+                        daysLeft <= 3 ? 'text-tint-text' : 'text-label-3'
                       }`}>
                         {c.status === 'Missed' ? 'Missed' : `Due in ${daysLeft}d`}
                       </p>

@@ -181,7 +181,7 @@ const VerificationQueueScreen: React.FC = () => {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-display text-lg font-semibold text-label">{item.taskName}</p>
-                        <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-label">
+                        <span className="rounded-full bg-tint-text/15 px-3 py-1 font-body text-xs text-label">
                           {item.coinValue} coins
                         </span>
                         <span className="rounded-full bg-tint-text/5 px-3 py-1 font-body text-xs text-label">

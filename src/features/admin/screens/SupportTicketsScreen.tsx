@@ -120,7 +120,7 @@ const SupportTicketsScreen: React.FC = () => {
               icon={<MessageSquare className="w-[18px] h-[18px]" />}
               title="Tickets"
               rightAction={
-                <span className="font-body text-xs text-gold-text font-semibold">
+                <span className="font-body text-xs text-tint-text font-semibold">
                   {filteredTickets.length} found
                 </span>
               }

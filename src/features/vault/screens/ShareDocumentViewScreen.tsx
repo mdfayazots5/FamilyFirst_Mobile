@@ -74,7 +74,7 @@ const ShareDocumentViewScreen: React.FC = () => {
       {/* Header */}
       <div className="bg-tint px-4 pt-12 pb-5">
         <div className="flex items-center gap-2 mb-1">
-          <Shield className="w-4 h-4 text-gold-text" />
+          <Shield className="w-4 h-4 text-tint-text" />
           <span className="font-body text-xs text-white/60 font-semibold uppercase tracking-wide">Secure Shared Document</span>
         </div>
         <h1 className="font-display font-bold text-lg text-white break-words">{doc.documentName}</h1>
@@ -83,8 +83,8 @@ const ShareDocumentViewScreen: React.FC = () => {
 
       <main className="px-4 pt-4 pb-16 space-y-3">
         {/* Read-only notice */}
-        <div className="flex items-center gap-2 bg-accent/10 border border-accent/20 rounded-xl px-4 py-3">
-          <Lock className="w-4 h-4 text-gold-text flex-shrink-0" />
+        <div className="flex items-center gap-2 bg-tint-text/10 border border-accent/20 rounded-xl px-4 py-3">
+          <Lock className="w-4 h-4 text-tint-text flex-shrink-0" />
           <p className="font-body text-xs text-label min-w-0 flex-1 break-words">
             View-only access via secure link · No FamilyFirst account required
           </p>

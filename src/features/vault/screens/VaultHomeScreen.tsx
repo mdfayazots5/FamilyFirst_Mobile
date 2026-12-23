@@ -64,16 +64,16 @@ const VaultHomeContent: React.FC = () => {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="bg-accent/10 border border-accent/20 rounded-ff p-4"
+            className="bg-tint-text/10 border border-accent/20 rounded-ff p-4"
           >
             <div className="flex items-center gap-2 mb-2">
-              <AlertTriangle className="w-4 h-4 text-gold-text" />
+              <AlertTriangle className="w-4 h-4 text-tint-text" />
               <p className="font-body font-semibold text-sm text-label flex-1">
                 {expiringDocuments.length} document{expiringDocuments.length > 1 ? 's' : ''} expiring soon
               </p>
               <button
                 onClick={() => navigate('/vault/expiry')}
-                className="font-body text-xs font-semibold text-gold-text"
+                className="font-body text-xs font-semibold text-tint-text"
               >
                 See all
               </button>
@@ -85,7 +85,7 @@ const VaultHomeContent: React.FC = () => {
                   onClick={() => navigate(`/vault/${doc.documentId}`)}
                   className="flex items-center gap-2 w-full text-left"
                 >
-                  <AlertTriangle className={`w-3.5 h-3.5 flex-shrink-0 ${doc.expiryStatus === 'Red' ? 'text-alert-text' : 'text-gold-text'}`} />
+                  <AlertTriangle className={`w-3.5 h-3.5 flex-shrink-0 ${doc.expiryStatus === 'Red' ? 'text-alert-text' : 'text-tint-text'}`} />
                   <span className="font-body text-xs text-label break-words">{doc.documentName}</span>
                 </button>
               ))}
@@ -128,7 +128,7 @@ const VaultHomeContent: React.FC = () => {
             icon={<Shield className="w-[18px] h-[18px]" />}
             title="Recent Uploads"
             rightAction={
-              <button onClick={() => navigate('/vault/search')} className="font-body text-xs font-semibold text-gold-text py-1">
+              <button onClick={() => navigate('/vault/search')} className="font-body text-xs font-semibold text-tint-text py-1">
                 See all
               </button>
             }

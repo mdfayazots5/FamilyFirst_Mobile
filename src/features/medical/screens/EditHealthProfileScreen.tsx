@@ -200,7 +200,7 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
                 {allergies.map((a, i) => (
                   <div key={i} className="flex min-h-11 items-center gap-2 rounded-xl border border-separator bg-surface px-3">
                     <span className="flex-1 font-body text-[13px] text-label">{a.text}</span>
-                    <span className="rounded-full bg-accent/10 px-2 py-0.5 font-body text-xs text-gold-text">{a.category}</span>
+                    <span className="rounded-full bg-tint-text/10 px-2 py-0.5 font-body text-xs text-tint-text">{a.category}</span>
                     <button type="button" onClick={() => removeAllergy(i)} aria-label="Remove allergy" className="flex size-11 items-center justify-center">
                       <Trash2 className="h-4 w-4 text-alert-text" />
                     </button>

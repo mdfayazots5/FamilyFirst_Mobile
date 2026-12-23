@@ -229,7 +229,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
         )}
 
         {!card.isProfileComplete && showShareActions && (
-          <p className="font-body text-xs text-center text-gold-text">
+          <p className="font-body text-xs text-center text-tint-text">
             Add Blood Group and Allergies to enable sharing.
           </p>
         )}

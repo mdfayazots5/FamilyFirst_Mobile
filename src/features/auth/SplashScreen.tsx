@@ -21,7 +21,7 @@ const SplashScreen: React.FC = () => {
           <FFCard variant="primary" className="p-4 text-white">
             <div className="flex items-center gap-3">
               <div className="flex h-16 w-16 items-center justify-center rounded-ff bg-white/12">
-                <ShieldCheck className="h-8 w-8 text-gold-text" />
+                <ShieldCheck className="h-8 w-8 text-tint-text" />
               </div>
               <div className="min-w-0">
                 <p className="font-display text-xl font-bold text-white">FamilyFirst</p>

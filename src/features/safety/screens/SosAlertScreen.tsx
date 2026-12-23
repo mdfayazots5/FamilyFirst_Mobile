@@ -97,7 +97,7 @@ const SosAlertScreen: React.FC = () => {
       <div className="flex flex-col items-center justify-center gap-3 px-4">
         <AlertTriangle className="w-12 h-12 text-label-3" />
         <p className="font-body text-label-2 text-sm text-center">Alert not found or already resolved.</p>
-        <button onClick={() => navigate('/safety/alerts')} className="font-body text-gold-text text-sm font-medium">
+        <button onClick={() => navigate('/safety/alerts')} className="font-body text-tint-text text-sm font-medium">
           View all alerts
         </button>
       </div>
@@ -141,7 +141,7 @@ const SosAlertScreen: React.FC = () => {
                   href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-body text-xs font-semibold text-gold-text bg-accent/10 px-3 py-1.5 rounded-xl"
+                  className="font-body text-xs font-semibold text-tint-text bg-tint-text/10 px-3 py-1.5 rounded-xl"
                 >
                   Open Map
                 </a>

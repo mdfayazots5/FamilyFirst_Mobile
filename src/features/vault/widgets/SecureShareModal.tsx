@@ -120,7 +120,7 @@ const SecureShareModal: React.FC<SecureShareModalProps> = ({ documentId, documen
           ) : (
             <>
               <div className="flex items-center gap-2 p-3 bg-fill rounded-xl">
-                <Clock className="w-4 h-4 text-gold-text flex-shrink-0" />
+                <Clock className="w-4 h-4 text-tint-text flex-shrink-0" />
                 <p className="text-xs text-label-2 flex-1">
                   Expires {new Date(shareLink.expiresAt).toLocaleString('en-IN', {
                     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',

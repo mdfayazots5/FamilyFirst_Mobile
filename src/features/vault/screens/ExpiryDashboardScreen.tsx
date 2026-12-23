@@ -53,8 +53,8 @@ const ExpiryDashboardScreen: React.FC = () => {
               <p className="font-body text-xs text-label-3 mt-0.5">Expiring &lt;30 days</p>
             </FFCard>
             <FFCard className="p-4">
-              <Clock className="w-5 h-5 text-gold-text mb-2" />
-              <p className="font-numbers font-medium text-xl text-gold-text tabular-nums">{amberCount}</p>
+              <Clock className="w-5 h-5 text-tint-text mb-2" />
+              <p className="font-numbers font-medium text-xl text-tint-text tabular-nums">{amberCount}</p>
               <p className="font-body text-xs text-label-3 mt-0.5">Expiring 30–90 days</p>
             </FFCard>
           </div>

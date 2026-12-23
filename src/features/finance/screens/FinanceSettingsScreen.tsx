@@ -11,13 +11,13 @@ import FFErrorState from '../../../shared/components/FFErrorState';
 
 const TIER_LABELS: Record<number, { label: string; desc: string; color: string }> = {
   1: { label: 'Full Visibility',  desc: 'All transactions with merchant names', color: 'text-alert-text bg-alert/5' },
-  2: { label: 'Category Only',    desc: 'Amounts + categories, merchant private', color: 'text-gold-text bg-accent/10' },
+  2: { label: 'Category Only',    desc: 'Amounts + categories, merchant private', color: 'text-tint-text bg-tint-text/10' },
   3: { label: 'Aggregate Only',   desc: 'Monthly total only — most private', color: 'text-success-text bg-success/10' },
 };
 
 const CONSENT_LABELS: Record<string, { label: string; color: string }> = {
   NotInvited: { label: 'Not Invited', color: 'text-label-3' },
-  Invited:    { label: 'Invite Sent', color: 'text-gold-text' },
+  Invited:    { label: 'Invite Sent', color: 'text-tint-text' },
   Accepted:   { label: 'Active',      color: 'text-success-text' },
   Declined:   { label: 'Declined',    color: 'text-alert-text' },
   OptedOut:   { label: 'Opted Out',   color: 'text-label-3' },

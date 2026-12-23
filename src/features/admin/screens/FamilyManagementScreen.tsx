@@ -141,7 +141,7 @@ const FamilyResults: React.FC<{ query: string; filterStatus: AdminFamilyFilter }
         icon={<Users className="w-[18px] h-[18px]" />}
         title="Families"
         rightAction={
-          <span className="font-body text-xs text-gold-text font-semibold">
+          <span className="font-body text-xs text-tint-text font-semibold">
             {data.totalCount} total
           </span>
         }

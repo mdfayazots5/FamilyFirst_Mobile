@@ -115,8 +115,8 @@ const DocumentUploadScreen: React.FC = () => {
             </label>
 
             <label className="flex items-center gap-3 p-4 bg-surface border border-separator rounded-ff shadow-card cursor-pointer hover:shadow-card-hover transition-all">
-              <div className="p-3 bg-accent/10 rounded-xl flex-shrink-0">
-                <File className="w-5 h-5 text-gold-text" />
+              <div className="p-3 bg-tint-text/10 rounded-xl flex-shrink-0">
+                <File className="w-5 h-5 text-tint-text" />
               </div>
               <div>
                 <p className="font-display font-semibold text-sm text-label">Choose File</p>

@@ -97,7 +97,7 @@ const AdminDashboardScreen: React.FC = () => {
               onClick={() => navigate(path)}
               className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-tint-text/5"
             >
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-accent/10 text-gold-text">
+              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-tint-text/10 text-tint-text">
                 <Icon className="h-[18px] w-[18px]" />
               </span>
               <span className="min-w-0 flex-1">

@@ -102,7 +102,7 @@ const ContentManagerScreen: React.FC = () => {
             icon={getTabIcon(activeTab)}
             title={activeLabel}
             rightAction={
-              <span className="font-body text-xs text-gold-text font-semibold">{filteredItems.length} items</span>
+              <span className="font-body text-xs text-tint-text font-semibold">{filteredItems.length} items</span>
             }
           />
 
@@ -125,7 +125,7 @@ const ContentManagerScreen: React.FC = () => {
               {filteredItems.map(item => (
                 <FFListRow
                   key={item.id}
-                  leading={<span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-gold-text">{getTabIcon(item.type)}</span>}
+                  leading={<span className="flex size-9 items-center justify-center rounded-xl bg-tint-text/10 text-tint-text">{getTabIcon(item.type)}</span>}
                   title={item.title}
                   subtitle={item.content}
                   badge={<FFBadge variant={item.status === 'active' ? 'success' : 'gray'}>{item.status === 'active' ? 'Live' : 'Draft'}</FFBadge>}
@@ -153,7 +153,7 @@ const ContentManagerScreen: React.FC = () => {
             >
               {/* Modal header */}
               <div className="p-4 border-b border-separator flex items-center gap-3">
-                <div className="w-10 h-10 rounded-ff-sm bg-accent/10 flex items-center justify-center text-gold-text flex-shrink-0">
+                <div className="w-10 h-10 rounded-ff-sm bg-tint-text/10 flex items-center justify-center text-tint-text flex-shrink-0">
                   {getTabIcon(activeTab)}
                 </div>
                 <div className="flex-1 min-w-0">

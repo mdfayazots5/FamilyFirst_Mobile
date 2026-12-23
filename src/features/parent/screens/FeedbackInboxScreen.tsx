@@ -174,7 +174,7 @@ const FeedbackInboxScreen: React.FC = () => {
                         <span className="block text-label-2">{typeLabel(item.type)} · {new Date(item.date).toLocaleDateString(APP_LOCALE)}</span>
                       </>
                     }
-                    badge={!item.isRead ? <span className="rounded-full bg-accent/15 px-2.5 py-0.5 font-body text-xs font-semibold text-label">New</span> : undefined}
+                    badge={!item.isRead ? <span className="rounded-full bg-tint-text/15 px-2.5 py-0.5 font-body text-xs font-semibold text-label">New</span> : undefined}
                     onClick={() => navigate(`/parent/feedback/${item.id}`)}
                   />
                 ))}

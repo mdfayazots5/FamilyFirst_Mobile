@@ -119,37 +119,26 @@ const AppNavShell: React.FC = () => {
   const salutation = user?.role === UserRole.ELDER ? 'Namaste' : 'Hi';
   const today = new Date().toLocaleDateString(APP_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
   const title = isTabRoot ? (firstName ? `${salutation} ${firstName}` : salutation) : header?.title ?? '';
-  const homePath = navItems[0]?.path ?? '/';
+
+  // The compact title appears when the large one has scrolled under the bar.
+  const largeTitleRef = React.useRef<HTMLDivElement>(null);
+  const [collapsed, setCollapsed] = React.useState(false);
+  React.useEffect(() => {
+    const update = () => setCollapsed(window.scrollY > (largeTitleRef.current?.offsetHeight ?? 48) - 12);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [pathname]);
 
   return (
     <PageHeaderContext.Provider value={headerHost}>
-    <div className="flex min-h-dvh flex-col bg-canvas text-label [--app-header-height:3.5rem]">
-      {/* Top Header */}
+    <div className="flex min-h-dvh flex-col bg-canvas text-label [--app-header-height:3.25rem]">
+      {/* Translucent bar. It shows the compact title once the large one below has scrolled away (UI standard v5 §2.8). */}
       {/* UX-12: the header clears the status bar / notch on every phone (safe-area inset). */}
-      <header className="sticky top-0 z-50 flex min-h-[var(--app-header-height)] shrink-0 items-center justify-between gap-1 border-b border-separator bg-surface px-1.5 py-1 sm:px-6" style={{ paddingTop: 'max(0.25rem, env(safe-area-inset-top, 0px))' }}>
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          {/* 48 px target (DSN-011 / UX-18). Goes to the role's home screen. */}
-          <button
-            type="button"
-            onClick={() => navigate(homePath)}
-            aria-label="FamilyFirst home"
-            className="flex size-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-          >
-            <span className="flex size-9 items-center justify-center rounded-xl bg-tint text-accent">
-              <Home size={20} fill="currentColor" />
-            </span>
-          </button>
-          <div className="min-w-0 flex-1 leading-tight">
-            {/* A long title wraps to two balanced lines, never a single letter on line two (UX-07). */}
-            <h1 className="line-clamp-2 break-words text-balance font-display text-lg font-bold leading-tight text-label">
-              {title}
-            </h1>
-            {/* The date sits on its own line: beside the title it wrapped and left a stray "·" (FF-176 D7). */}
-            {isTabRoot ? <p className="font-body text-xs font-semibold text-label-2">{today}</p> : null}
-            {/* Subtitles only from tablet width: on a phone they were cut with "…" beside the actions (UX-07). */}
-            {!isTabRoot && header?.subtitle ? <p className="hidden truncate font-body text-xs text-label-2 sm:block">{header.subtitle}</p> : null}
-          </div>
-        </div>
+      <header className={`ff-glass sticky top-0 z-50 flex min-h-[var(--app-header-height)] shrink-0 items-center justify-between gap-1 border-b px-2 sm:px-6 ${collapsed ? 'border-separator' : 'border-transparent'}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+        <p aria-hidden="true" className={`min-w-0 flex-1 truncate pl-2 font-display text-[17px] font-semibold text-label transition-opacity duration-200 ${collapsed ? 'opacity-100' : 'opacity-0'}`}>
+          {title}
+        </p>
 
         {header?.rightAction ? <div className={headerActionSlotClass}>{header.rightAction}</div> : null}
 
@@ -160,13 +149,13 @@ const AppNavShell: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/notifications')}
-              className="touch-target relative rounded-ff-sm p-2.5 text-label-2 transition-all hover:bg-fill hover:text-label"
+              className="touch-target relative rounded-full p-2.5 text-tint-text transition-transform active:scale-95"
               title="Notifications"
               aria-label="Open notifications"
             >
-              <Bell size={20} />
+              <Bell size={22} />
               {unreadCount > 0 && (
-                <span className="absolute right-2 top-2 flex min-h-4 min-w-4 items-center justify-center rounded-full border-2 border-surface bg-accent px-1 text-xs font-black text-on-gold shadow-sm">
+                <span className="absolute right-2 top-2 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-alert px-1 text-xs font-bold text-white">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -176,7 +165,7 @@ const AppNavShell: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/profile')}
-            className="touch-target rounded-ff-sm p-2.5 text-label-2 transition-all hover:bg-fill hover:text-label"
+            className="touch-target rounded-full p-2.5 transition-transform active:scale-95"
             title="My Account"
             aria-label="Open profile"
           >
@@ -188,8 +177,8 @@ const AppNavShell: React.FC = () => {
 
           <div className="hidden md:flex items-center gap-3 pl-2">
             <div className="text-right">
-              <p className="max-w-48 truncate text-sm font-black leading-none text-label lg:max-w-64" title={user?.name}>{user?.name}</p>
-              <p className="text-xs text-gold-text font-black tracking-[0.1em] uppercase mt-1">Verified Account</p>
+              <p className="max-w-48 truncate text-sm font-semibold leading-none text-label lg:max-w-64" title={user?.name}>{user?.name}</p>
+              <p className="mt-1 text-xs text-label-2">Verified account</p>
             </div>
           </div>
 
@@ -198,7 +187,7 @@ const AppNavShell: React.FC = () => {
       </header>
 
       <div className="flex flex-1">
-        <nav aria-label="Main navigation" className="sticky top-[var(--app-header-height)] hidden h-[calc(100dvh-var(--app-header-height))] w-64 shrink-0 self-start overflow-y-auto border-r border-separator bg-surface p-4 md:block">
+        <nav aria-label="Main navigation" className="sticky top-[var(--app-header-height)] hidden h-[calc(100dvh-var(--app-header-height))] w-64 shrink-0 self-start overflow-y-auto border-r border-separator bg-surface p-3 md:block">
           <div className="space-y-1.5">
             {navItems.map((item) => (
               <NavLink
@@ -226,6 +215,14 @@ const AppNavShell: React.FC = () => {
           <OfflineBanner />
           {/* The only page padding (FF-126): screens add none, so cards sit 16 px from the edge on a phone. */}
           <div className="mx-auto w-full max-w-6xl px-4 pt-3 pb-4 sm:px-6 md:px-8">
+            {title ? (
+              <div ref={largeTitleRef} className="pb-3">
+                {/* The date sits on its own line above the greeting (FF-176 D7). */}
+                {isTabRoot ? <p className="font-body text-[13px] font-semibold text-label-2">{today}</p> : null}
+                <h1 className="ff-large-title text-balance text-label">{title}</h1>
+                {!isTabRoot && header?.subtitle ? <p className="font-body text-[15px] text-label-2">{header.subtitle}</p> : null}
+              </div>
+            ) : null}
             {/* One failing screen must not blank the whole app: the boundary resets on every route change. */}
             <FFErrorBoundary key={pathname}>
               <Outlet />
@@ -237,7 +234,7 @@ const AppNavShell: React.FC = () => {
       {/* Bottom Navigation (Mobile) — labels are MANDATORY per UIStandertds §2.8 */}
       <nav
         aria-label="Main navigation"
-        className="fixed bottom-0 left-0 right-0 z-50 flex items-stretch justify-around bg-tint md:hidden border-t border-white/10"
+        className="ff-glass fixed bottom-0 left-0 right-0 z-50 flex items-stretch justify-around border-t border-separator md:hidden"
         style={{ height: 'var(--ff-bottom-nav-height)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         {navItems.slice(0, 5).map((item) => (
@@ -246,24 +243,14 @@ const AppNavShell: React.FC = () => {
             to={item.path}
             end={item.path.split('/').length <= 2}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 min-w-[56px] px-2 py-2 transition-colors duration-150
-               ${isActive || isMatched(item) ? 'text-gold-text' : 'text-white/80'}`
+              `flex min-w-[56px] flex-col items-center justify-center gap-1 px-2 py-2 transition-transform active:scale-95
+               ${isActive || isMatched(item) ? 'text-tint-text' : 'text-label-2'}`
             }
             aria-label={item.label}
           >
-            {({ isActive: routeActive }) => {
-              const isActive = routeActive || isMatched(item);
-              return (
-              <>
-                {/* Active indicator bar */}
-                <div className={`h-0.5 w-6 rounded-full mb-0.5 transition-colors ${isActive ? 'bg-accent' : 'bg-transparent'}`} />
-                {React.cloneElement(item.icon as React.ReactElement<LucideProps>, { size: 22 })}
-                {/* DSN-001: 14 px labels so they stay at or above 12 px at the phone's 0.9 font scale (text-xs measured
-                    10.8 px in the retest); inactive white/80 on navy meets 4.5:1. */}
-                <span className="font-body font-semibold text-sm leading-none mt-1">{item.label}</span>
-              </>
-              );
-            }}
+            {React.cloneElement(item.icon as React.ReactElement<LucideProps>, { size: 24 })}
+            {/* DSN-001: 13 px labels stay at or above 12 px at the phone's smallest font scale. */}
+            <span className="font-body text-[13px] font-semibold leading-none">{item.label}</span>
           </NavLink>
         ))}
       </nav>

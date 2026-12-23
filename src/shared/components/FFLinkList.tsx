@@ -20,15 +20,15 @@ const FFLinkList: React.FC<{ items: FFLinkItem[] }> = ({ items }) => (
         key={item.label}
         type="button"
         onClick={item.onClick}
-        className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-tint-text/5"
+        className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors active:bg-fill"
       >
         {item.icon ? (
-          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-accent/10 text-gold-text [&_svg]:h-[18px] [&_svg]:w-[18px]">
+          <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-tint text-white [&_svg]:h-[18px] [&_svg]:w-[18px]">
             {item.icon}
           </span>
         ) : null}
         <span className="min-w-0 flex-1">
-          <span className="block font-display text-sm font-semibold text-label">{item.label}</span>
+          <span className="block font-display text-[15px] font-semibold text-label">{item.label}</span>
           {item.description ? <span className="block font-body text-xs text-label-2">{item.description}</span> : null}
         </span>
         <ChevronRight className="h-4 w-4 flex-shrink-0 text-label-3" />
