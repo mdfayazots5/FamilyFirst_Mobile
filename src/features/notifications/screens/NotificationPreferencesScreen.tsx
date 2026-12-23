@@ -301,19 +301,6 @@ const NotificationPreferencesScreen: React.FC = () => {
         title="Notifications"
         subtitle="Alerts, quiet hours, and digests"
         showBack
-        rightAction={
-          state.status === 'ready' ? (
-            <FFButton
-              variant="ghost"
-              size="sm"
-              icon={<Save className="h-4 w-4" />}
-              onClick={() => void handleSave()}
-              isLoading={state.isSaving}
-            >
-              Save
-            </FFButton>
-          ) : undefined
-        }
       />
 
       <main className="page-enter flex w-full flex-col gap-3">

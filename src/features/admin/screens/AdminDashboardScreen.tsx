@@ -7,7 +7,6 @@ import {
   ListTodo,
   ChevronRight,
   Bell,
-  Settings,
   Server,
   Activity,
 } from 'lucide-react';
@@ -19,12 +18,11 @@ import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFErrorState from '../../../shared/components/FFErrorState';
 
+// Families and Configuration are bottom tabs, so they are not repeated here (FF-176 N5).
 const adminModules = [
-  { id: 'families',  label: 'Families',      desc: 'Manage all families',        Icon: Users,     path: '/admin/families' },
   { id: 'tasks',     label: 'Templates',     desc: 'Task and routine templates',  Icon: ListTodo,  path: '/admin/task-templates' },
   { id: 'rewards',   label: 'Rewards',       desc: 'Global reward catalog',       Icon: ShoppingBag, path: '/admin/reward-catalog' },
   { id: 'campaigns', label: 'Broadcasts',    desc: 'Push campaigns',              Icon: Bell,      path: '/admin/campaigns' },
-  { id: 'config',    label: 'Configuration', desc: 'Platform settings and flags', Icon: Settings,  path: '/admin/config' },
 ];
 
 const AdminDashboardScreen: React.FC = () => {
@@ -90,7 +88,7 @@ const AdminDashboardScreen: React.FC = () => {
 
       {/* Platform modules: a compact list with full titles (the 2-column tiles truncated them). */}
       <div className="space-y-2">
-        <FFSectionHeader icon={<Server />} title="Platform" />
+        <FFSectionHeader icon={<Server />} title="Manage" />
         <FFCard className="divide-y divide-black/5">
           {adminModules.map(({ id, label, desc, Icon, path }) => (
             <button
@@ -116,7 +114,7 @@ const AdminDashboardScreen: React.FC = () => {
       <div className="space-y-3">
         <FFSectionHeader
           icon={<Activity />}
-          title="Activity Log"
+          title="Platform summary"
         />
         <FFCard className="p-4">
           {activityLogs.map((log, i) => (

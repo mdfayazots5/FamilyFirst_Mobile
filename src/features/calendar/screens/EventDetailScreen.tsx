@@ -1,12 +1,8 @@
 import React, { useEffect, useReducer, useState } from 'react';
 import {
-  Bell,
   Calendar as CalendarIcon,
-  Clock,
   Edit2,
-  MapPin,
   Trash2,
-  Users,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
@@ -16,9 +12,9 @@ import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
-import { APP_LOCALE } from '../../../core/utils/format';
+import { APP_LOCALE, describeRecurrence } from '../../../core/utils/format';
+import FFDetailRows from '../../../shared/components/FFDetailRows';
 
 type DetailState =
   | { status: 'loading'; event: CalendarEvent | null; error: null }
@@ -230,89 +226,16 @@ const EventDetailScreen: React.FC = () => {
           </FFCard>
         ) : null}
 
-        <section className="space-y-3">
-          <FFSectionHeader icon={<Clock />} title="Schedule" />
-          <FFCard className="space-y-3 p-4 shadow-card">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-ff-sm bg-primary/5 p-4">
-                <p className="text-sm font-body font-semibold text-primary">Starts</p>
-                <p className="mt-1 text-sm text-gray-600">
-                  {formatDateTime(event.startDateTime, event.isAllDay)}
-                </p>
-              </div>
-              <div className="rounded-ff-sm bg-primary/5 p-4">
-                <p className="text-sm font-body font-semibold text-primary">Ends</p>
-                <p className="mt-1 text-sm text-gray-600">
-                  {event.isAllDay ? 'All day' : formatDateTime(event.endDateTime, false)}
-                </p>
-              </div>
-            </div>
-
-            {event.isRecurring ? (
-              <div className="rounded-ff-sm bg-primary/5 p-4">
-                <p className="text-sm font-body font-semibold text-primary">Repeats</p>
-                <p className="mt-1 text-sm text-gray-600">
-                  {event.recurrenceRule || 'This event follows a saved repeat pattern.'}
-                </p>
-              </div>
-            ) : null}
-          </FFCard>
-        </section>
-
-        <section className="space-y-3">
-          <FFSectionHeader icon={<Users />} title="Visibility and Reminders" />
-          <FFCard className="space-y-3 p-4 shadow-card">
-            <div>
-              <p className="text-sm font-body font-semibold text-primary">Visible to</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {event.visibilityScope.map((role) => (
-                  <span
-                    key={role}
-                    className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-body font-bold tracking-wider text-primary"
-                  >
-                    {role}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <p className="text-sm font-body font-semibold text-primary">Reminders</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {event.reminders.length > 0 ? (
-                  event.reminders.map((reminder) => (
-                    <span
-                      key={reminder}
-                      className="rounded-full border border-accent/20 bg-accent/10 px-2.5 py-1 text-xs font-body font-bold tracking-wider text-accent"
-                    >
-                      {formatReminderLabel(reminder)}
-                    </span>
-                  ))
-                ) : (
-                  <p className="text-sm text-gray-500">No reminders are set for this event.</p>
-                )}
-              </div>
-            </div>
-          </FFCard>
-        </section>
-
-        {event.location ? (
-          <section className="space-y-3">
-            <FFSectionHeader icon={<MapPin />} title="Location" />
-            <FFCard className="p-4 shadow-card">
-              <p className="text-sm text-gray-600">{event.location}</p>
-            </FFCard>
-          </section>
-        ) : null}
-
-        {event.description ? (
-          <section className="space-y-3">
-            <FFSectionHeader icon={<Bell />} title="Notes" />
-            <FFCard className="p-4 shadow-card">
-              <p className="text-sm text-gray-600">{event.description}</p>
-            </FFCard>
-          </section>
-        ) : null}
+        {/* One flat list of details instead of boxes inside cards inside sections (FF-176 D2). */}
+        <FFDetailRows rows={[
+          { label: 'Starts', value: formatDateTime(event.startDateTime, event.isAllDay) },
+          { label: 'Ends', value: event.isAllDay ? 'All day' : formatDateTime(event.endDateTime, false) },
+          { label: 'Repeats', value: event.isRecurring ? describeRecurrence(event.recurrenceRule) || 'Repeats on a saved pattern' : '' },
+          { label: 'Visible to', value: event.visibilityScope.join(', ') },
+          { label: 'Reminders', value: event.reminders.length > 0 ? event.reminders.map(formatReminderLabel).join(', ') : 'None' },
+          { label: 'Location', value: event.location ?? '' },
+          { label: 'Notes', value: event.description ?? '' },
+        ]} />
 
         <div className="space-y-3">
           <FFButton

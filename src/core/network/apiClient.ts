@@ -4,6 +4,7 @@ import { AppConfig } from '../config/appConfig';
 import { SecureStorageService } from '../storage/SecureStorageService';
 import { clearResourceCache } from '../cache/resourceCache';
 import type { ApiResponse } from './apiTypes';
+import { stripRoleSuffixDeep } from '../utils/names';
 
 type RefreshTokenPayload = {
   accessToken: string;
@@ -145,7 +146,11 @@ apiClient.interceptors.request.use((config: SessionRequest) => {
 });
 
 apiClient.interceptors.response.use(
-  response => response,
+  response => {
+    // The seeded accounts keep the role inside their name; the role is shown on its own (FF-176).
+    stripRoleSuffixDeep(response.data);
+    return response;
+  },
   async (error: AxiosError<ApiResponse<unknown>>) => {
     const status = error.response?.status;
     const request: SessionRequest | undefined = error.config;

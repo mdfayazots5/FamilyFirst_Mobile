@@ -26,6 +26,10 @@ if (import.meta.env.PROD && !Capacitor.isNativePlatform() && 'serviceWorker' in 
   });
 }
 
+// Portrait only (FF-176). The Android activity is locked in the manifest; this covers browsers that allow it.
+void (screen.orientation as ScreenOrientation & { lock?: (orientation: string) => Promise<void> })
+  ?.lock?.('portrait')?.catch(() => undefined);
+
 if (Capacitor.isNativePlatform()) {
   // Android back button: previous screen, or leave the app from the first screen.
   void NativeApp.addListener('backButton', ({ canGoBack }) => {

@@ -1,11 +1,9 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { ClipboardList, Search } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 import type { ApiResponse } from '../../../core/network/apiTypes';
-import FFButton from '../../../shared/components/FFButton';
-import FFCard from '../../../shared/components/FFCard';
 import FFDetailRows from '../../../shared/components/FFDetailRows';
 import FFFab from '../../../shared/components/FFFab';
 import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
@@ -13,6 +11,7 @@ import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
+import FFStepForm from '../../../shared/components/FFStepForm';
 import { TaskRepository, type PillarTag } from '../../tasks/repositories/TaskRepository';
 import { AdminRepository, type TaskTemplate } from '../repositories/AdminRepository';
 import { toLocalIsoDate } from '../../../core/utils/format';
@@ -124,44 +123,39 @@ export function TaskTemplateAddScreen() {
   );
 }
 
+/** Two steps (FF-176 N4): the task itself, then when and how it repeats. Each step fits one phone screen. */
 function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated: (template: TaskTemplate) => void }) {
-  const [isRecurring, setIsRecurring] = useState(true);
   // Focus areas come from the live PillarTag lookup (FF-078).
   const pillars = useApiResource(TaskRepository.getPillarTags, [], 'Could not load focus areas.');
+  const [draft, setDraft] = useState({
+    taskName: '', category: '', ageGroup: '', timeBlock: 1 as number, duration: '15', coins: '10',
+    pillar: '', activeFrom: toLocalIsoDate(), instructions: '', photo: false, isRecurring: true,
+  });
   const [recurringDays, setRecurringDays] = useState(() => weekdays.map((_, index) => index + 1));
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
   const pending = useRef(false);
+  const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft((current) => ({ ...current, [key]: value }));
 
-  const save = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const save = async () => {
     if (pending.current) return;
-    const fields = new FormData(event.currentTarget);
-    const value = (name: string) => String(fields.get(name) ?? '').trim();
-    const taskName = value('taskName');
-    const category = value('category');
-    if (taskName.length < 2 || !category || (isRecurring && recurringDays.length === 0)) {
-      setError('Enter a name of at least two characters, a category, and at least one day for a repeating template.');
-      return;
-    }
-
     pending.current = true;
     setIsSaving(true);
     setError('');
     try {
       const created = await AdminRepository.createTaskTemplate({
-        taskName,
-        category,
-        ageGroup: value('ageGroup') || undefined,
-        instructions: value('instructions') || undefined,
-        timeBlock: timeBlocks.find(block => String(block.value) === value('timeBlock'))?.value ?? 1,
-        durationMinutes: Number(value('duration')),
-        coinValue: Number(value('coins')),
-        pillarTag: (value('pillar') || undefined) as PillarTag | undefined,
-        isPhotoRequired: fields.has('photo'),
-        isRecurring,
-        recurringDays: isRecurring ? [...recurringDays].sort((a, b) => a - b) : [],
-        activeFromDate: value('activeFrom'),
+        taskName: draft.taskName.trim(),
+        category: draft.category.trim(),
+        ageGroup: draft.ageGroup.trim() || undefined,
+        instructions: draft.instructions.trim() || undefined,
+        timeBlock: timeBlocks.find(block => block.value === draft.timeBlock)?.value ?? 1,
+        durationMinutes: Number(draft.duration),
+        coinValue: Number(draft.coins),
+        pillarTag: (draft.pillar || undefined) as PillarTag | undefined,
+        isPhotoRequired: draft.photo,
+        isRecurring: draft.isRecurring,
+        recurringDays: draft.isRecurring ? [...recurringDays].sort((a, b) => a - b) : [],
+        activeFromDate: draft.activeFrom,
       });
       onCreated(created);
     } catch (caught) {
@@ -174,81 +168,107 @@ function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated
   };
 
   return (
-    <FFCard className="p-3">
-      <form aria-label="New task template" onSubmit={save} className="space-y-3">
-        <h2 className="font-display text-base font-semibold text-primary">New task template</h2>
-        <fieldset disabled={isSaving} className="grid grid-cols-2 gap-x-3 gap-y-2">
-          <label className="col-span-2 text-[13px] font-semibold text-primary">
-            Task name
-            <input name="taskName" className={inputClass} required minLength={2} maxLength={200} autoFocus />
-          </label>
-          <label className="text-[13px] font-semibold text-primary">
-            Category
-            <input name="category" className={inputClass} required maxLength={50} />
-          </label>
-          <label className="text-[13px] font-semibold text-primary">
-            Age group
-            <input name="ageGroup" className={inputClass} placeholder="Optional, e.g. 10 or 8–12" maxLength={50} />
-          </label>
-          <label className="text-[13px] font-semibold text-primary">
-            Time block
-            <select name="timeBlock" className={inputClass}>
-              {timeBlocks.map(block => <option key={block.value} value={block.value}>{block.label}</option>)}
-            </select>
-          </label>
-          <label className="text-[13px] font-semibold text-primary">
-            Duration (minutes)
-            <input name="duration" type="number" className={inputClass} required min={5} max={120} defaultValue={15} />
-          </label>
-          <label className="text-[13px] font-semibold text-primary">
-            Coins
-            <input name="coins" type="number" className={inputClass} required min={5} max={200} defaultValue={10} />
-          </label>
-          <label className="text-[13px] font-semibold text-primary">
-            Pillar
-            <select name="pillar" className={inputClass}>
-              <option value="">None</option>
-              {(pillars.data ?? []).map(tag => <option key={tag.code} value={tag.code}>{tag.label}</option>)}
-            </select>
-          </label>
-          <label className="text-[13px] font-semibold text-primary">
-            Active from
-            <input name="activeFrom" type="date" className={inputClass} required defaultValue={toLocalIsoDate()} />
-          </label>
-          <label className="text-sm font-semibold text-primary col-span-2">
-            Instructions
-            <textarea name="instructions" rows={3} maxLength={1000} className={`${inputClass} py-2`} placeholder="Optional" />
-          </label>
-          <label className="flex min-h-11 items-center gap-2 text-[13px] font-semibold text-primary">
-            <input name="photo" type="checkbox" className="accent-primary" /> Require photo evidence
-          </label>
-          <label className="flex min-h-11 items-center gap-2 text-[13px] font-semibold text-primary">
-            <input type="checkbox" className="accent-primary" checked={isRecurring} onChange={event => setIsRecurring(event.target.checked)} /> Repeat weekly
-          </label>
-          {isRecurring && (
-            <fieldset className="col-span-2">
-              <legend className="mb-2 text-sm font-semibold text-primary">Repeat on</legend>
-              <div className="flex flex-wrap gap-2">
-                {weekdays.map((day, index) => {
-                  const id = index + 1;
-                  return (
-                    <label key={day} className="flex items-center gap-2 rounded-xl border border-primary/15 px-3 py-2 text-sm text-primary">
-                      <input type="checkbox" className="accent-primary" checked={recurringDays.includes(id)}
-                        onChange={event => setRecurringDays(event.target.checked ? [...recurringDays, id] : recurringDays.filter(item => item !== id))} />
-                      {day}
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
-        </fieldset>
-        {error && <p role="alert" className="text-sm text-alert">{error}</p>}
-        <div className="flex flex-wrap gap-2">
-          <FFButton type="submit" isLoading={isSaving} aria-label="Save template">Save template</FFButton>
-          <FFButton type="button" variant="outline" disabled={isSaving} onClick={onCancel}>Cancel</FFButton>
-        </div>
-      </form>
-    </FFCard>
+    <FFStepForm
+      ariaLabel="New task template"
+      submitLabel="Save template"
+      isSubmitting={isSaving}
+      error={error}
+      onCancel={onCancel}
+      onSubmit={() => void save()}
+      steps={[
+        {
+          title: 'The task',
+          validate: () => {
+            if (draft.taskName.trim().length < 2) return 'Enter a task name of at least two characters.';
+            if (!draft.category.trim()) return 'Enter a category, for example Study or Home.';
+            const duration = Number(draft.duration);
+            const coins = Number(draft.coins);
+            if (!(duration >= 5 && duration <= 120)) return 'Duration must be between 5 and 120 minutes.';
+            if (!(coins >= 5 && coins <= 200)) return 'Coins must be between 5 and 200.';
+            return null;
+          },
+          content: (
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+              <label className="col-span-2 text-[13px] font-semibold text-primary">
+                Task name
+                <input value={draft.taskName} onChange={(e) => set('taskName', e.target.value)} className={inputClass} maxLength={200} autoFocus />
+              </label>
+              <label className="text-[13px] font-semibold text-primary">
+                Category
+                <input value={draft.category} onChange={(e) => set('category', e.target.value)} className={inputClass} maxLength={50} placeholder="e.g. Study" />
+              </label>
+              <label className="text-[13px] font-semibold text-primary">
+                Age group
+                <input value={draft.ageGroup} onChange={(e) => set('ageGroup', e.target.value)} className={inputClass} placeholder="e.g. 8–12 (optional)" maxLength={50} />
+              </label>
+              <label className="text-[13px] font-semibold text-primary">
+                Time of day
+                <select value={draft.timeBlock} onChange={(e) => set('timeBlock', Number(e.target.value))} className={inputClass}>
+                  {timeBlocks.map(block => <option key={block.value} value={block.value}>{block.label}</option>)}
+                </select>
+              </label>
+              <label className="text-[13px] font-semibold text-primary">
+                Minutes
+                <input type="number" inputMode="numeric" value={draft.duration} onChange={(e) => set('duration', e.target.value)} className={inputClass} min={5} max={120} />
+              </label>
+              <label className="text-[13px] font-semibold text-primary">
+                Coins
+                <input type="number" inputMode="numeric" value={draft.coins} onChange={(e) => set('coins', e.target.value)} className={inputClass} min={5} max={200} />
+              </label>
+              <label className="text-[13px] font-semibold text-primary">
+                Focus area
+                <select value={draft.pillar} onChange={(e) => set('pillar', e.target.value)} className={inputClass}>
+                  <option value="">None</option>
+                  {(pillars.data ?? []).map(tag => <option key={tag.code} value={tag.code}>{tag.label}</option>)}
+                </select>
+              </label>
+            </div>
+          ),
+        },
+        {
+          title: 'When and how',
+          validate: () => {
+            if (!draft.activeFrom) return 'Choose the date this template starts.';
+            if (draft.isRecurring && recurringDays.length === 0) return 'Choose at least one day, or turn off repeating.';
+            return null;
+          },
+          content: (
+            <div className="space-y-3">
+              <label className="block text-[13px] font-semibold text-primary">
+                Active from
+                <input type="date" value={draft.activeFrom} onChange={(e) => set('activeFrom', e.target.value)} className={inputClass} />
+              </label>
+              <label className="flex min-h-11 items-center gap-2 text-[13px] font-semibold text-primary">
+                <input type="checkbox" className="accent-primary" checked={draft.isRecurring} onChange={event => set('isRecurring', event.target.checked)} /> Repeat weekly
+              </label>
+              {draft.isRecurring && (
+                <fieldset>
+                  <legend className="mb-2 text-sm font-semibold text-primary">Repeat on</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {weekdays.map((day, index) => {
+                      const id = index + 1;
+                      return (
+                        <label key={day} className="flex items-center gap-2 rounded-xl border border-primary/15 px-3 py-2 text-sm text-primary">
+                          <input type="checkbox" className="accent-primary" checked={recurringDays.includes(id)}
+                            onChange={event => setRecurringDays(event.target.checked ? [...recurringDays, id] : recurringDays.filter(item => item !== id))} />
+                          {day}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              )}
+              <label className="flex min-h-11 items-center gap-2 text-[13px] font-semibold text-primary">
+                <input type="checkbox" className="accent-primary" checked={draft.photo} onChange={(e) => set('photo', e.target.checked)} /> Require photo evidence
+              </label>
+              <label className="block text-[13px] font-semibold text-primary">
+                Instructions
+                <textarea value={draft.instructions} onChange={(e) => set('instructions', e.target.value)} rows={3} maxLength={1000} className={`${inputClass} py-2`} placeholder="Optional" />
+              </label>
+            </div>
+          ),
+        },
+      ]}
+    />
   );
 }

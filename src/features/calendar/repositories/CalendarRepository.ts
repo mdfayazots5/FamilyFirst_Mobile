@@ -10,7 +10,8 @@ export type EventType =
   | 'Birthday' 
   | 'Medicine' 
   | 'Exam' 
-  | 'FamilyTravel';
+  | 'FamilyTravel'
+  | 'Other';
 
 
 export interface CalendarEvent {
@@ -82,6 +83,7 @@ const EVENT_TYPE_TO_ENUM: Record<EventType, number> = {
   Medicine: 5,
   Exam: 6,
   FamilyTravel: 7,
+  Other: 8,
 };
 
 const EVENT_TYPE_FROM_ENUM: Record<number, EventType> = {
@@ -92,7 +94,7 @@ const EVENT_TYPE_FROM_ENUM: Record<number, EventType> = {
   5: 'Medicine',
   6: 'Exam',
   7: 'FamilyTravel',
-  8: 'FamilyTravel',
+  8: 'Other',
 };
 
 const REMINDER_MINUTES_TO_LABEL: Record<number, string> = {
@@ -136,8 +138,9 @@ export const mapEventType = (value: number | string | undefined): EventType => {
     case 'examdate':
       return 'Exam';
     case 'familytravel':
-    case 'other':
       return 'FamilyTravel';
+    case 'other':
+      return 'Other';
     default:
       return 'FamilyTravel';
   }

@@ -61,3 +61,38 @@ export const formatGoalAmount = (value: number, unit: string | null | undefined)
   if (RUPEE_UNITS.has(trimmed.toLowerCase())) return `₹${amount}`;
   return trimmed ? `${amount} ${trimmed}` : amount;
 };
+
+/** "1 student", "2 students" (FF-176 UX-32). */
+export const plural = (count: number, singular: string, pluralForm = `${singular}s`): string =>
+  `${count} ${count === 1 ? singular : pluralForm}`;
+
+/** "00:16:00" or "18:05" -> "12:16 am" / "6:05 pm". Anything else is returned unchanged. */
+export const formatClock = (value: string | null | undefined): string => {
+  const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(value ?? '');
+  if (!match) return value ?? '';
+  const hours = Number(match[1]);
+  if (hours > 23) return value ?? '';
+  const suffix = hours >= 12 ? 'pm' : 'am';
+  return `${hours % 12 === 0 ? 12 : hours % 12}:${match[2]} ${suffix}`;
+};
+
+const DAY_NAMES: Record<string, string> = { MO: 'Mon', TU: 'Tue', WE: 'Wed', TH: 'Thu', FR: 'Fri', SA: 'Sat', SU: 'Sun' };
+
+/** "FREQ=WEEKLY;BYDAY=MO,WE,FR" -> "Weekly on Mon, Wed, Fri" (FF-176 UX-26). Unknown rules are shown as "Repeats". */
+export const describeRecurrence = (rule: string | null | undefined): string => {
+  if (!rule) return '';
+  const parts = Object.fromEntries(rule.split(';').map((piece) => piece.split('=') as [string, string]));
+  const interval = Number(parts.INTERVAL ?? 1);
+  const every = interval > 1;
+  const days = (parts.BYDAY ?? '').split(',').map((day) => DAY_NAMES[day.replace(/^[-+\d]+/, '')]).filter(Boolean);
+  switch (parts.FREQ) {
+    case 'DAILY': return every ? `Every ${interval} days` : 'Daily';
+    case 'WEEKLY': return `${every ? `Every ${interval} weeks` : 'Weekly'}${days.length ? ` on ${days.join(', ')}` : ''}`;
+    case 'MONTHLY': return every ? `Every ${interval} months` : 'Monthly';
+    case 'YEARLY': return 'Yearly';
+    default: return 'Repeats';
+  }
+};
+
+/** +5 / -40 / 0 (never "-0"). */
+export const formatSignedCoins = (amount: number): string => (amount > 0 ? `+${amount}` : amount < 0 ? `-${Math.abs(amount)}` : '0');

@@ -1,20 +1,14 @@
 import React from 'react';
-import { Bell, LogOut, ShieldCheck } from 'lucide-react';
+import { Bell, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
-import FFButton from '../../../shared/components/FFButton';
 import FFLinkList, { type FFLinkItem } from '../../../shared/components/FFLinkList';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 
-/** Parent settings (FF-173): a short list of links and Log out (one tap). */
+/** Parent settings (FF-173, FF-176): a short list of links. Log out is in Profile only. */
 const ParentSettingsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
+  const { user } = useAuth();
 
   const items: FFLinkItem[] = [
     ...(user?.role === UserRole.FAMILY_ADMIN
@@ -28,9 +22,6 @@ const ParentSettingsScreen: React.FC = () => {
       <FFPageHeader title="Parent settings" subtitle="Household controls and preferences" />
       <main className="flex w-full flex-col gap-3">
         <FFLinkList items={items} />
-        <FFButton variant="outline" className="w-full" icon={<LogOut size={18} />} onClick={() => void handleLogout()}>
-          Log out
-        </FFButton>
       </main>
     </div>
   );

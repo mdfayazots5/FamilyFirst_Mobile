@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useReducer } from 'react';
-import { BookOpen, Calendar, CheckCircle2, Clock, Home, List, Settings, Star, Users } from 'lucide-react';
+import { BookOpen, Calendar, CheckCircle2, Clock, Home, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { AttendanceRepository, AttendanceSession } from '../repositories/AttendanceRepository';
 import FFBadge from '../../../shared/components/FFBadge';
 import FFButton from '../../../shared/components/FFButton';
 import FFFab from '../../../shared/components/FFFab';
-import FFLinkList from '../../../shared/components/FFLinkList';
 import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
@@ -16,7 +15,7 @@ import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
-import { APP_LOCALE } from '../../../core/utils/format';
+import { APP_LOCALE, formatClock, plural } from '../../../core/utils/format';
 
 type SessionState =
   | { status: 'loading'; data: AttendanceSession[]; error: null }
@@ -97,20 +96,10 @@ const TeacherHomeScreen: React.FC = () => {
   const studentCount = sessionState.data.reduce((total, session) => total + session.studentCount, 0);
 
   return (
-    <div className="pb-20">
+    <div className="pb-24">
       <FFPageHeader
         variant="home"
         roleLabel="Teacher"
-        rightAction={
-          <button
-            type="button"
-            onClick={() => navigate('/teacher/settings')}
-            className="touch-target rounded-xl text-white/80 transition-colors hover:text-white"
-            aria-label="Open settings"
-          >
-            <Settings className="h-5 w-5" />
-          </button>
-        }
       />
 
       <main className="page-enter flex w-full flex-col gap-3">
@@ -167,7 +156,7 @@ const TeacherHomeScreen: React.FC = () => {
                 <FFListRow
                   key={session.id}
                   title={session.subject}
-                  subtitle={`${session.sessionName} · ${session.startTime} · ${session.studentCount} students · ${formatSessionDate(session.scheduledDate)}`}
+                  subtitle={`${session.sessionName} · ${formatClock(session.startTime)} · ${plural(session.studentCount, 'student')} · ${formatSessionDate(session.scheduledDate)}`}
                   badge={<FFBadge variant={session.isSubmitted ? 'success' : 'primary'}>{session.isSubmitted ? 'Submitted' : 'Ready'}</FFBadge>}
                   onClick={() =>
                     session.isSubmitted
@@ -178,14 +167,6 @@ const TeacherHomeScreen: React.FC = () => {
               ))}
             </FFListCard>
           ) : null}
-        </section>
-
-        <section className="space-y-1">
-          <FFSectionHeader icon={<Star />} title="Feedback" />
-          <FFLinkList items={[
-            { label: 'Share a note', description: 'Appreciation, homework, or a weekly summary', icon: <Star />, onClick: () => navigate('/teacher/feedback/new') },
-            { label: 'Review history', description: 'What families have received and acknowledged', icon: <List />, onClick: () => navigate('/teacher/feedback/history') },
-          ]} />
         </section>
 
         <section className="space-y-3">
@@ -212,7 +193,7 @@ const TeacherHomeScreen: React.FC = () => {
         </section>
       </main>
 
-      <FFFab label="Create session" onClick={() => navigate('/teacher/create-session')} />
+      <FFFab label="Create session" extended onClick={() => navigate('/teacher/create-session')} />
     </div>
   );
 };

@@ -1,19 +1,18 @@
 import React, { useEffect, useMemo, useReducer, useState } from 'react';
-import { Calendar as CalendarIcon, ChevronRight } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import { CalendarEvent, CalendarRepository } from '../repositories/CalendarRepository';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
-import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFFab from '../../../shared/components/FFFab';
 import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
 import { APP_LOCALE, toLocalIsoDate } from '../../../core/utils/format';
+import { eventDateKey, expandOccurrences } from '../recurrence';
 
 type CalendarState =
   | { status: 'loading'; events: CalendarEvent[]; error: null }
@@ -150,37 +149,47 @@ const FamilyCalendarScreen: React.FC = () => {
     user?.role === UserRole.TEACHER ||
     user?.role === UserRole.FAMILY_ADMIN;
 
-  const monthEvents = useMemo(() => {
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
-
-    return state.events.filter((event) => {
-      const eventDate = new Date(event.startDateTime);
-      return eventDate.getFullYear() === year && eventDate.getMonth() === month;
-    });
+  // FF-176 B1/B2: a repeating event appears on every day it happens, and every event sits on its own local day
+  // (an all-day event saved at local midnight used to land on the day before, and its dot was missing).
+  const occurrences = useMemo(() => {
+    const rangeStart = new Date(Math.min(
+      new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getTime(),
+      Date.now() - 31 * 86_400_000,
+    ));
+    const rangeEnd = new Date(Math.max(
+      new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0, 23, 59, 59).getTime(),
+      Date.now() + 120 * 86_400_000,
+    ));
+    return state.events.flatMap((event) => expandOccurrences(event, rangeStart, rangeEnd));
   }, [currentDate, state.events]);
+
+  const monthEvents = useMemo(() => {
+    const monthKey = toLocalIsoDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)).slice(0, 7);
+    return occurrences
+      .filter((event) => eventDateKey(event).startsWith(monthKey))
+      .sort((left, right) => left.startDateTime.localeCompare(right.startDateTime));
+  }, [currentDate, occurrences]);
 
   const groupedEvents = useMemo(() => {
     const groups = new Map<string, CalendarEvent[]>();
 
-    state.events.forEach((event) => {
-      const dateKey = event.startDateTime.split('T')[0] ?? event.startDateTime;
+    monthEvents.forEach((event) => {
+      const dateKey = eventDateKey(event);
       const existing = groups.get(dateKey) ?? [];
       existing.push(event);
       groups.set(dateKey, existing);
     });
 
     return Array.from(groups.entries()).sort(([left], [right]) => left.localeCompare(right));
-  }, [state.events]);
+  }, [monthEvents]);
 
-  const upcomingEvents = useMemo(
-    () =>
-      state.events
-        .slice()
-        .sort((left, right) => left.startDateTime.localeCompare(right.startDateTime))
-        .slice(0, 4),
-    [state.events],
-  );
+  const upcomingEvents = useMemo(() => {
+    const today = toLocalIsoDate();
+    return occurrences
+      .filter((event) => eventDateKey(event) >= today)
+      .sort((left, right) => left.startDateTime.localeCompare(right.startDateTime))
+      .slice(0, 3);
+  }, [occurrences]);
 
   // UX-21 (MOBILE_ISSUE_CATALOG): a compact month — 40 px day buttons with event dots — and the chosen day's plans
   // listed below it. Each day used to be a 112 px card holding event buttons, so one month filled several screens.
@@ -198,7 +207,7 @@ const FamilyCalendarScreen: React.FC = () => {
 
     for (let day = 1; day <= daysInMonth; day += 1) {
       const dateKey = toLocalIsoDate(new Date(year, month, day));
-      const count = monthEvents.filter((event) => event.startDateTime.startsWith(dateKey)).length;
+      const count = monthEvents.filter((event) => eventDateKey(event) === dateKey).length;
       const isToday = dateKey === todayKey;
       const isSelected = dateKey === selectedDay;
 
@@ -233,7 +242,7 @@ const FamilyCalendarScreen: React.FC = () => {
   }, [currentDate]);
 
   const selectedDayEvents = useMemo(
-    () => monthEvents.filter((event) => event.startDateTime.startsWith(selectedDay)),
+    () => monthEvents.filter((event) => eventDateKey(event) === selectedDay),
     [monthEvents, selectedDay],
   );
 
@@ -286,43 +295,27 @@ const FamilyCalendarScreen: React.FC = () => {
         {state.events.length > 0 ? (
           <>
             <section className="space-y-3">
-              <FFSectionHeader
-                icon={<CalendarIcon />}
-                title="This Month"
-                rightAction={
-                  <div className="flex items-center gap-2">
-                    <FFButton
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setCurrentDate(
-                          new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1),
-                        )
-                      }
-                    >
-                      Previous
-                    </FFButton>
-                    <FFButton
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setCurrentDate(
-                          new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1),
-                        )
-                      }
-                    >
-                      Next
-                    </FFButton>
-                  </div>
-                }
-              />
-
               <FFCard className="space-y-3 p-3 shadow-card">
-                <p className="px-1 text-base font-display font-semibold text-primary">
-                  {formatMonthLabel(currentDate)}
-                </p>
+                {/* Month name with chevrons beside it (FF-176 D8), instead of a label plus two big buttons. */}
+                <div className="flex items-center justify-between">
+                  <button
+                    type="button"
+                    aria-label="Previous month"
+                    onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1))}
+                    className="flex size-11 items-center justify-center rounded-xl text-primary hover:bg-primary/5"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <p className="text-base font-display font-semibold text-primary">{formatMonthLabel(currentDate)}</p>
+                  <button
+                    type="button"
+                    aria-label="Next month"
+                    onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1))}
+                    className="flex size-11 items-center justify-center rounded-xl text-primary hover:bg-primary/5"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </div>
 
                 {viewMode === 'month' ? (
                   <>
@@ -366,7 +359,7 @@ const FamilyCalendarScreen: React.FC = () => {
                     {groupedEvents.map(([date, events]) => (
                       <div key={date} className="space-y-1">
                         <p className="px-1 font-body text-xs font-semibold uppercase tracking-wide text-slate-600">
-                          {new Date(date).toLocaleDateString(APP_LOCALE, { weekday: 'long', month: 'long', day: 'numeric' })}
+                          {new Date(`${date}T00:00:00`).toLocaleDateString(APP_LOCALE, { weekday: 'long', month: 'long', day: 'numeric' })}
                         </p>
                         <FFListCard>
                           {events.map((event) => (
@@ -386,6 +379,7 @@ const FamilyCalendarScreen: React.FC = () => {
               </FFCard>
             </section>
 
+            {viewMode === 'month' ? (
             <section className="space-y-1">
               <p className="px-1 font-body text-xs font-semibold uppercase tracking-wide text-slate-600">Coming up</p>
               <FFListCard>
@@ -403,6 +397,7 @@ const FamilyCalendarScreen: React.FC = () => {
                 Children and elders only see events shared with them; parents and family admins see the full calendar.
               </p>
             </section>
+            ) : null}
           </>
         ) : null}
       </main>

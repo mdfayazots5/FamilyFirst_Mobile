@@ -282,13 +282,13 @@ const AddEditSafeZoneScreen: React.FC = () => {
             <FFFieldGrid>
               <div>
                 <label className={labelClass}>Latitude
-                  <input type="number" value={form.latitude} onChange={e => set('latitude', e.target.value)} placeholder="28.6139" className={stackedFieldClass} />
+                  <input type="number" inputMode="decimal" value={form.latitude} onChange={e => set('latitude', e.target.value)} placeholder="28.6139" className={stackedFieldClass} />
                 </label>
                 {errors.latitude && <p className="mt-1 font-body text-xs text-alert">{errors.latitude}</p>}
               </div>
               <div>
                 <label className={labelClass}>Longitude
-                  <input type="number" value={form.longitude} onChange={e => set('longitude', e.target.value)} placeholder="77.2090" className={stackedFieldClass} />
+                  <input type="number" inputMode="decimal" value={form.longitude} onChange={e => set('longitude', e.target.value)} placeholder="77.2090" className={stackedFieldClass} />
                 </label>
                 {errors.longitude && <p className="mt-1 font-body text-xs text-alert">{errors.longitude}</p>}
               </div>

@@ -83,7 +83,6 @@ const AppNavShell: React.FC = () => {
         return [
           { icon: <Home size={20} />, label: 'Home', path: '/elder' },
           { icon: <Calendar size={20} />, label: 'Calendar', path: '/calendar' },
-          { icon: <Settings size={20} />, label: 'Settings', path: '/elder/settings' },
         ];
       case UserRole.SUPER_ADMIN:
         return [
@@ -144,8 +143,9 @@ const AppNavShell: React.FC = () => {
             {/* A long title wraps to two balanced lines, never a single letter on line two (UX-07). */}
             <h1 className="line-clamp-2 break-words text-balance font-display text-lg font-bold leading-tight text-primary">
               {title}
-              {isTabRoot ? <span className="font-body text-sm font-semibold text-slate-600"> · {today}</span> : null}
             </h1>
+            {/* The date sits on its own line: beside the title it wrapped and left a stray "·" (FF-176 D7). */}
+            {isTabRoot ? <p className="font-body text-xs font-semibold text-slate-600">{today}</p> : null}
             {/* Subtitles only from tablet width: on a phone they were cut with "…" beside the actions (UX-07). */}
             {!isTabRoot && header?.subtitle ? <p className="hidden truncate font-body text-xs text-slate-600 sm:block">{header.subtitle}</p> : null}
           </div>

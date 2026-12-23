@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useReducer, useState } from 'react';
-import { Bell, CheckCheck, Settings } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Bell, CheckCheck } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { useDeepLinkHandler } from '../../../core/router/DeepLinkHandler';
 import {
@@ -95,7 +94,6 @@ const formatTypeLabel = (value: string) => value.replace(/([A-Z])/g, ' $1').trim
 
 const NotificationHistoryScreen: React.FC = () => {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const { handleDeepLink } = useDeepLinkHandler();
   const [state, dispatch] = useReducer(historyReducer, {
     status: 'loading',
@@ -202,16 +200,6 @@ const NotificationHistoryScreen: React.FC = () => {
         title="Notifications"
         subtitle={`${unreadCount} unread update${unreadCount === 1 ? '' : 's'}`}
         showBack
-        rightAction={
-          <FFButton
-            variant="ghost"
-            size="sm"
-            icon={<Settings className="h-4 w-4" />}
-            onClick={() => navigate('/notifications/preferences')}
-          >
-            Settings
-          </FFButton>
-        }
       />
 
       <main className="page-enter flex w-full flex-col gap-3">
@@ -332,8 +320,6 @@ const NotificationHistoryScreen: React.FC = () => {
           <FFEmptyState
             title="No notifications yet"
             message="Recent alerts, reminders, and family updates will appear here."
-            actionLabel="Open settings"
-            onAction={() => navigate('/notifications/preferences')}
             icon={<Bell className="h-8 w-8" />}
           />
         ) : null}

@@ -106,24 +106,7 @@ const ModuleVisibilityScreen: React.FC = () => {
   return (
     <div className="space-y-3 pb-4">
       <div className="overflow-hidden rounded-ff">
-        <FFPageHeader
-          title="Module Access"
-          showBack
-          rightAction={
-            <FFButton
-              size="sm"
-              variant="accent"
-              className="gap-1.5! px-2.5! disabled:bg-white/10 disabled:text-white/60 disabled:opacity-100! sm:px-4!"
-              icon={<Save size={16} aria-hidden="true" />}
-              aria-label="Save module visibility"
-              onClick={() => void handleSave()}
-              disabled={!changes.length}
-              isLoading={isSaving}
-            >
-              Save
-            </FFButton>
-          }
-        />
+        <FFPageHeader title="Module Access" showBack />
       </div>
 
       {loadError ? (
@@ -135,8 +118,8 @@ const ModuleVisibilityScreen: React.FC = () => {
       ) : (
         <section className="space-y-3" aria-label="Module visibility settings">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs sm:text-sm">
-            <p role="status" className={changes.length || saveStatus === 'saved' ? 'font-semibold text-primary' : 'text-slate-600'}>
-              {isSaving ? 'Saving changes…' : saveStatus === 'saved' ? 'Changes saved.' : changes.length ? 'Unsaved changes' : 'Select a setting, then save your changes.'}
+            <p role="status" className={`w-full ${changes.length || saveStatus === 'saved' ? 'font-semibold text-primary' : 'text-slate-600'}`}>
+              {isSaving ? 'Saving changes…' : saveStatus === 'saved' ? 'Changes saved.' : changes.length ? 'Unsaved changes' : 'Tap a setting to change who can see a module.'}
             </p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 sm:gap-x-4">
               <span className="inline-flex items-center gap-1.5"><Eye size={16} className="text-success" aria-hidden="true" />Visible</span>
@@ -204,6 +187,17 @@ const ModuleVisibilityScreen: React.FC = () => {
               </tbody>
             </table>
           </div>
+
+          {/* One Save, at the bottom (FF-176 N3/B4): the header copy was invisible while disabled. */}
+          <FFButton
+            className="w-full"
+            icon={<Save size={16} aria-hidden="true" />}
+            onClick={() => void handleSave()}
+            disabled={!changes.length}
+            isLoading={isSaving}
+          >
+            Save changes
+          </FFButton>
         </section>
       )}
     </div>

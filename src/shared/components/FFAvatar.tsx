@@ -7,6 +7,8 @@ interface FFAvatarProps {
   /** Used for the initials when the name has no usable letters (for example the role). */
   fallback?: string | null;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  /** "light" = white tile with dark initials, for use on a navy card (the default tile is dark-on-dark there). */
+  tone?: 'default' | 'light';
   status?: 'online' | 'offline' | 'busy' | 'away';
   className?: string;
 }
@@ -16,6 +18,7 @@ const FFAvatar: React.FC<FFAvatarProps> = ({
   name,
   fallback,
   size = 'md',
+  tone = 'default',
   status,
   className = '',
 }) => {
@@ -41,7 +44,7 @@ const FFAvatar: React.FC<FFAvatarProps> = ({
     <div className={`relative inline-flex shrink-0 ${className}`}>
       <div className={`
         ${sizes[size]}
-        rounded-2xl overflow-hidden bg-primary/10 flex items-center justify-center font-bold text-primary border-2 border-white shadow-sm
+        rounded-2xl overflow-hidden ${tone === 'light' ? 'bg-white' : 'bg-primary/10'} flex items-center justify-center font-bold text-primary border-2 border-white shadow-sm
       `}>
         {src && !imageFailed ? (
           <img 

@@ -365,6 +365,7 @@ const AddTaskScreen: React.FC = () => {
               <FFInlineField label="Duration" hint="(minutes)">
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={5}
                   max={120}
                   value={duration}

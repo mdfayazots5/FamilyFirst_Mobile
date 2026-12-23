@@ -1,7 +1,7 @@
 import React, { useEffect, useReducer, useState } from 'react';
 import { isAxiosError } from 'axios';
 import type { ApiResponse } from '../../../core/network/apiTypes';
-import { Calendar as CalendarIcon, CheckCircle2 } from 'lucide-react';
+import { Calendar as CalendarIcon } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import {
@@ -9,15 +9,28 @@ import {
   CalendarRepository,
   EventTypeOption,
 } from '../repositories/CalendarRepository';
-import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import { FFFormCard, FFFormSection, FFPill, FFPillGrid, FFSwitchField, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
+import { FFFormSection, FFPill, FFPillGrid, FFSwitchField, labelClass, stackedFieldClass } from '../../../shared/components/FFFormParts';
+import FFStepForm from '../../../shared/components/FFStepForm';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
 import { useApiResource } from '../../../core/hooks/useApiResource';
-import { localInputToUtcIso } from '../../../core/utils/format';
+import { describeRecurrence, localInputToUtcIso } from '../../../core/utils/format';
+
+const RECURRENCE_CHOICES = [
+  { value: 'FREQ=DAILY', label: 'Every day' },
+  { value: 'FREQ=WEEKLY', label: 'Every week' },
+  { value: 'FREQ=MONTHLY', label: 'Every month' },
+  { value: 'FREQ=YEARLY', label: 'Every year' },
+];
+
+/** The four simple choices, plus the saved rule when it is something else (so editing never loses it). */
+const recurrenceOptions = (current: string | undefined) =>
+  !current || RECURRENCE_CHOICES.some((choice) => choice.value === current)
+    ? RECURRENCE_CHOICES
+    : [...RECURRENCE_CHOICES, { value: current, label: describeRecurrence(current) || 'Saved pattern' }];
 
 type BootstrapState =
   | { status: 'loading'; eventTypes: EventTypeOption[]; existingEvent: CalendarEvent | null; error: null }
@@ -159,9 +172,7 @@ const CreateEventScreen: React.FC = () => {
     updateFormField('reminders', nextReminders);
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+  const handleSubmit = async () => {
     if (!user?.familyId) {
       setSubmitError('A family account is required before this plan can be saved.');
       return;
@@ -266,134 +277,143 @@ const CreateEventScreen: React.FC = () => {
         ) : null}
 
         {bootstrapState.status === 'ready' && eventTypes.length > 0 && readyToEdit ? (
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <FFFormCard>
-              <label className={labelClass}>
-                Title
-                <input
-                  type="text"
-                  required
-                  value={formData.title ?? ''}
-                  onChange={(event) => updateFormField('title', event.target.value)}
-                  className={stackedFieldClass}
-                  placeholder="School annual day"
-                />
-              </label>
+          <FFStepForm
+            ariaLabel={isEditing ? 'Edit event' : 'Create event'}
+            submitLabel={isEditing ? 'Save event' : 'Create event'}
+            isSubmitting={isSubmitting}
+            error={submitError}
+            onCancel={() => { if (isEditing) navigate(-1); else navigate('/calendar'); }}
+            onSubmit={() => void handleSubmit()}
+            steps={[
+              {
+                title: 'What and when',
+                validate: () => {
+                  if (!formData.title?.trim()) return 'Add a short title so everyone can recognize this plan quickly.';
+                  if (!formData.startDateTime) return 'Choose a start time for this event.';
+                  if (!formData.isAllDay && formData.endDateTime && formData.endDateTime < formData.startDateTime) return 'The end must be after the start.';
+                  return null;
+                },
+                content: (
+                  <>
+                    <label className={labelClass}>
+                      Title
+                      <input
+                        type="text"
+                        required
+                        value={formData.title ?? ''}
+                        onChange={(event) => updateFormField('title', event.target.value)}
+                        className={stackedFieldClass}
+                        placeholder="School annual day"
+                      />
+                    </label>
 
-              <FFFormSection title="Type">
-                <FFPillGrid>
-                  {eventTypes.map((type) => (
-                    <FFPill key={type.id} selected={formData.type === type.value} onClick={() => updateFormField('type', type.value)}>
-                      {type.label}
-                    </FFPill>
-                  ))}
-                </FFPillGrid>
-              </FFFormSection>
+                    <FFFormSection title="Type">
+                      <FFPillGrid>
+                        {eventTypes.map((type) => (
+                          <FFPill key={type.id} selected={formData.type === type.value} onClick={() => updateFormField('type', type.value)}>
+                            {type.label}
+                          </FFPill>
+                        ))}
+                      </FFPillGrid>
+                    </FFFormSection>
 
-              <FFSwitchField label="All-day event" hint="(date only, no end time)" checked={!!formData.isAllDay}
-                onChange={(checked) => updateFormField('isAllDay', checked)} ariaLabel="All-day event" />
+                    <FFSwitchField label="All-day event" hint="(date only, no end time)" checked={!!formData.isAllDay}
+                      onChange={(checked) => updateFormField('isAllDay', checked)} ariaLabel="All-day event" />
 
-              <label className={labelClass}>
-                Start
-                <input
-                  type="datetime-local"
-                  required
-                  value={formData.startDateTime ?? ''}
-                  onChange={(event) => updateFormField('startDateTime', event.target.value)}
-                  className={stackedFieldClass}
-                />
-              </label>
+                    <label className={labelClass}>
+                      Start
+                      <input
+                        type="datetime-local"
+                        required
+                        value={formData.startDateTime ?? ''}
+                        onChange={(event) => updateFormField('startDateTime', event.target.value)}
+                        className={stackedFieldClass}
+                      />
+                    </label>
 
-              {!formData.isAllDay ? (
-                <label className={labelClass}>
-                  End
-                  <input
-                    type="datetime-local"
-                    required
-                    value={formData.endDateTime ?? ''}
-                    onChange={(event) => updateFormField('endDateTime', event.target.value)}
-                    className={stackedFieldClass}
-                  />
-                </label>
-              ) : null}
+                    {!formData.isAllDay ? (
+                      <label className={labelClass}>
+                        End
+                        <input
+                          type="datetime-local"
+                          required
+                          value={formData.endDateTime ?? ''}
+                          onChange={(event) => updateFormField('endDateTime', event.target.value)}
+                          className={stackedFieldClass}
+                        />
+                      </label>
+                    ) : null}
+                  </>
+                ),
+              },
+              {
+                title: 'Who and reminders',
+                content: (
+                  <>
+                    <FFSwitchField label="Repeats" hint="(on a pattern)" checked={!!formData.isRecurring}
+                      onChange={(checked) => updateFormField('isRecurring', checked)} ariaLabel="Recurring plan" />
 
-              <FFSwitchField label="Recurring plan" hint="(repeats on a pattern)" checked={!!formData.isRecurring}
-                onChange={(checked) => updateFormField('isRecurring', checked)} ariaLabel="Recurring plan" />
+                    {formData.isRecurring ? (
+                      <label className={labelClass}>
+                        How often
+                        <select
+                          value={formData.recurrenceRule || 'FREQ=WEEKLY'}
+                          onChange={(event) => updateFormField('recurrenceRule', event.target.value)}
+                          className={stackedFieldClass}
+                        >
+                          {recurrenceOptions(formData.recurrenceRule).map((option) => (
+                            <option key={option.value} value={option.value}>{option.label}</option>
+                          ))}
+                        </select>
+                      </label>
+                    ) : null}
 
-              {formData.isRecurring ? (
-                <label className={labelClass}>
-                  Repeat rule
-                  <input
-                    type="text"
-                    value={formData.recurrenceRule ?? ''}
-                    onChange={(event) => updateFormField('recurrenceRule', event.target.value)}
-                    className={stackedFieldClass}
-                    placeholder="FREQ=WEEKLY"
-                  />
-                </label>
-              ) : null}
+                    <FFFormSection title="Visible to" hint="(one audience per event)">
+                      <FFPillGrid columns={2}>
+                        {visibilityOptions.map(({ code, label }) => (
+                          <FFPill key={code} tone="accent" selected={selectedVisibility === code} onClick={() => updateFormField('visibilityScope', [code])}>
+                            {label}
+                          </FFPill>
+                        ))}
+                      </FFPillGrid>
+                    </FFFormSection>
 
-              <FFFormSection title="Visible to" hint="(one audience per event)">
-                <FFPillGrid columns={2}>
-                  {visibilityOptions.map(({ code, label }) => (
-                    <FFPill key={code} tone="accent" selected={selectedVisibility === code} onClick={() => updateFormField('visibilityScope', [code])}>
-                      {label}
-                    </FFPill>
-                  ))}
-                </FFPillGrid>
-              </FFFormSection>
+                    <FFFormSection title="Reminders" hint={`(${formData.reminders?.length ?? 0} of 5)`}>
+                      <FFPillGrid>
+                        {reminderOptions.map(({ value, label }) => (
+                          <FFPill key={value} selected={formData.reminders?.includes(value) ?? false} onClick={() => handleReminderToggle(value)}>
+                            {label}
+                          </FFPill>
+                        ))}
+                      </FFPillGrid>
+                    </FFFormSection>
 
-              <FFFormSection title="Reminders" hint="(up to five)">
-                <FFPillGrid>
-                  {reminderOptions.map(({ value, label }) => (
-                    <FFPill key={value} selected={formData.reminders?.includes(value) ?? false} onClick={() => handleReminderToggle(value)}>
-                      {label}
-                    </FFPill>
-                  ))}
-                </FFPillGrid>
-              </FFFormSection>
+                    <label className={labelClass}>
+                      Location
+                      <input
+                        type="text"
+                        value={formData.location ?? ''}
+                        onChange={(event) => updateFormField('location', event.target.value)}
+                        className={stackedFieldClass}
+                        placeholder="School auditorium"
+                      />
+                    </label>
 
-              <label className={labelClass}>
-                Location
-                <input
-                  type="text"
-                  value={formData.location ?? ''}
-                  onChange={(event) => updateFormField('location', event.target.value)}
-                  className={stackedFieldClass}
-                  placeholder="School auditorium"
-                />
-              </label>
-
-              <label className={labelClass}>
-                Notes
-                <textarea
-                  rows={2}
-                  value={formData.description ?? ''}
-                  onChange={(event) => updateFormField('description', event.target.value)}
-                  className={stackedFieldClass}
-                  placeholder="Details everyone should know"
-                />
-              </label>
-            </FFFormCard>
-
-            <div className="grid grid-cols-2 gap-2">
-              <FFButton
-                type="button"
-                variant="outline"
-                icon={<CalendarIcon className="h-4 w-4" />}
-                onClick={() => navigate('/calendar')}
-              >
-                Back
-              </FFButton>
-              <FFButton
-                type="submit"
-                icon={<CheckCircle2 className="h-4 w-4" />}
-                isLoading={isSubmitting}
-              >
-                {isEditing ? 'Save event' : 'Create event'}
-              </FFButton>
-            </div>
-          </form>
+                    <label className={labelClass}>
+                      Notes
+                      <textarea
+                        rows={2}
+                        value={formData.description ?? ''}
+                        onChange={(event) => updateFormField('description', event.target.value)}
+                        className={stackedFieldClass}
+                        placeholder="Details everyone should know"
+                      />
+                    </label>
+                  </>
+                ),
+              },
+            ]}
+          />
         ) : null}
       </main>
     </div>

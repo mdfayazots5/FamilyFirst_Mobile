@@ -117,7 +117,7 @@ function RewardForm({ reward }: { reward?: RewardCatalogItem }) {
           </label>
           <FFFieldGrid>
             <label className={labelClass}>Coin cost
-              <input name="cost" type="number" className={stackedFieldClass} defaultValue={reward?.cost} required min={10} max={9999} />
+              <input name="cost" type="number" inputMode="numeric" className={stackedFieldClass} defaultValue={reward?.cost} required min={10} max={9999} />
             </label>
             {reward ? null : (
               <label className={labelClass}>Category

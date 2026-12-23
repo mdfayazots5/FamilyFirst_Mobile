@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, KeyRound, LogOut, Settings, Star } from 'lucide-react';
+import { KeyRound, LogOut, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { UserRole } from '../../../core/auth/UserRole';
@@ -34,7 +34,6 @@ const settingsPathFor = (role?: UserRole): string => {
 const ProfileScreen: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const isParentSide = user?.role === UserRole.PARENT || user?.role === UserRole.FAMILY_ADMIN;
 
   const handleLogout = async () => {
     await logout();
@@ -42,11 +41,11 @@ const ProfileScreen: React.FC = () => {
   };
 
   const shortcuts: FFLinkItem[] = [
-    ...(isParentSide
-      ? [{ label: 'Teacher feedback', description: 'Messages and summaries from teachers', icon: <Star />, onClick: () => navigate('/parent/feedback') }]
-      : []),
-    { label: 'Settings', description: user?.role === UserRole.SUPER_ADMIN ? 'Platform configuration and feature flags' : 'Your account settings', icon: <Settings />, onClick: () => navigate(settingsPathFor(user?.role)) },
-    { label: 'Notifications', description: 'Alerts, quiet hours and digest timing', icon: <Bell />, onClick: () => navigate('/notifications/preferences') },
+    // One place per module (FF-176 N5): Settings only here, Notifications only through the bell. The SuperAdmin's
+    // Settings is the Config tab, so no row for it.
+    ...(user?.role === UserRole.SUPER_ADMIN
+      ? []
+      : [{ label: 'Settings', description: 'Notifications and your account settings', icon: <Settings />, onClick: () => navigate(settingsPathFor(user?.role)) }]),
     { label: 'Change PIN', description: 'The 6-digit PIN you sign in with (once in 24 hours)', icon: <KeyRound />, onClick: () => navigate('/profile/pin') },
   ];
 
@@ -57,9 +56,10 @@ const ProfileScreen: React.FC = () => {
       <main className="page-enter flex w-full flex-col gap-3">
         <FFCard variant="primary" className="p-4">
           <div className="flex items-center gap-3">
-            <FFAvatar name={user?.name} fallback={user?.role} size="lg" />
+            <FFAvatar name={user?.name} fallback={user?.role} size="lg" tone="light" />
             <div className="min-w-0 flex-1">
               <h1 className="break-words font-display text-lg font-bold leading-tight text-white">{user?.name || 'Family member'}</h1>
+              {user?.phoneNumber ? <p className="font-body text-sm text-white/80">{user.phoneNumber}</p> : null}
               <FFBadge variant="accent" size="sm">{formatRole(user?.role)}</FFBadge>
             </div>
           </div>
