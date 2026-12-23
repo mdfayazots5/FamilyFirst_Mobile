@@ -82,11 +82,12 @@ const RewardShopScreen: React.FC = () => {
 
       <main className="space-y-3">
         <RewardsSectionTabs />
-        <div role="group" aria-label="Reward shop views" className="grid grid-cols-2 gap-1 rounded-ff border border-primary/10 bg-white p-1">
-          <FFButton size="sm" variant={tab === 'active' ? 'primary' : 'ghost'} className="min-w-0! whitespace-normal! px-2!" aria-pressed={tab === 'active'} onClick={() => setTab('active')}>
+        {/* A small second level (chips), not a second full-width tab bar under the Rewards sections (FF-176 D4). */}
+        <div role="group" aria-label="Reward shop views" className="flex gap-2">
+          <FFButton size="sm" variant={tab === 'active' ? 'primary' : 'outline'} className="shrink-0" aria-pressed={tab === 'active'} onClick={() => setTab('active')}>
             Catalogue
           </FFButton>
-          <FFButton size="sm" variant={tab === 'pending' ? 'primary' : 'ghost'} className="min-w-0! whitespace-normal! px-2!" aria-pressed={tab === 'pending'} onClick={() => setTab('pending')}>
+          <FFButton size="sm" variant={tab === 'pending' ? 'primary' : 'outline'} className="shrink-0" aria-pressed={tab === 'pending'} onClick={() => setTab('pending')}>
             Approvals{pending.length > 0 ? ` (${pending.length})` : ''}
           </FFButton>
         </div>

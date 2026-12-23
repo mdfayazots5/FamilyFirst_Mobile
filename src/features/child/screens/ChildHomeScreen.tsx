@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useReducer } from 'react';
 import {
   Coins,
-  Heart,
   Sparkles,
   Star,
   Trophy,
@@ -9,6 +8,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFCard from '../../../shared/components/FFCard';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFGreeting from '../../../shared/components/FFGreeting';
@@ -163,21 +163,13 @@ const ChildHomeScreen: React.FC = () => {
                     items.length > 0 ? (
                       <div key={block} className="space-y-3">
                         <p className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500">{block}</p>
-                        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                        <FFListCard>
                           {items.map((item) => (
-                            <FFCard
+                            <FFListRow
                               key={item.id}
-                              hoverable
-                              onClick={() => navigate(`/child/tasks/${item.id}`)}
-                              className="shadow-card p-4"
-                            >
-                              <div className="flex items-start justify-between gap-3">
-                                <div>
-                                  <p className="font-display text-base font-semibold text-primary">{item.taskName}</p>
-                                  <p className="mt-1 font-body text-sm text-slate-500">
-                                    {item.timeBlock} • {item.coinValue} coins
-                                  </p>
-                                </div>
+                              title={item.taskName}
+                              subtitle={`${item.coinValue} coins`}
+                              badge={
                                 <span
                                   className={`shrink-0 rounded-full px-3 py-1 font-body text-xs font-semibold ${
                                     item.status === 'approved'
@@ -191,10 +183,11 @@ const ChildHomeScreen: React.FC = () => {
                                 >
                                   {COMPLETION_STATUS_LABEL[item.status]}
                                 </span>
-                              </div>
-                            </FFCard>
+                              }
+                              onClick={() => navigate(`/child/tasks/${item.id}`)}
+                            />
                           ))}
-                        </div>
+                        </FFListCard>
                       </div>
                     ) : null,
                   )}
@@ -203,12 +196,6 @@ const ChildHomeScreen: React.FC = () => {
             </section>
 
 
-            <FFCard className="shadow-card bg-[#FDF9F4] p-4">
-              <FFSectionHeader icon={<Heart />} title="A kind reminder" />
-              <p className="mt-4 font-body text-sm leading-6 text-slate-600">
-                Every finished task counts. Small wins still matter, especially when you keep showing up.
-              </p>
-            </FFCard>
           </>
         ) : null}
       </main>

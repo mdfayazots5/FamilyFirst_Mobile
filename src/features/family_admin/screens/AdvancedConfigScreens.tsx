@@ -138,8 +138,15 @@ export const SafeZoneRulesScreen: React.FC = () => {
             </FFFieldGrid>
           </FFFormSection>
           <FFInlineField label="Late-arrival alert time" hint="(optional)">
-            <input type="time" className={`${inlineFieldClass} w-36`} value={draft.defaultLateAlertTime ?? ''}
-              onChange={(event) => set({ ...draft, defaultLateAlertTime: event.target.value || null })} />
+            <span className="flex items-center gap-2">
+              <input type="time" className={`${inlineFieldClass} w-32`} value={draft.defaultLateAlertTime ?? ''}
+                onChange={(event) => set({ ...draft, defaultLateAlertTime: event.target.value || null })} />
+              {/* The time is optional, so it can be switched off (FF-176 F10). */}
+              {draft.defaultLateAlertTime ? (
+                <button type="button" className="min-h-11 px-2 font-body text-sm font-semibold text-primary underline underline-offset-4"
+                  onClick={() => set({ ...draft, defaultLateAlertTime: null })}>Off</button>
+              ) : null}
+            </span>
           </FFInlineField>
           <MemberChecklist legend={<>Tracked by default <span className="font-normal">(none ticked = everyone)</span></>}
             selected={draft.defaultTrackedMemberIds} onChange={(ids) => set({ ...draft, defaultTrackedMemberIds: ids })} />

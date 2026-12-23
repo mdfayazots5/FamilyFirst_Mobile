@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useReducer, useState } from 'react';
+import React, { useCallback, useEffect, useReducer } from 'react';
 import {
   CalendarDays,
   Phone,
@@ -14,17 +14,14 @@ import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFGreeting from '../../../shared/components/FFGreeting';
-import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import CallFamilyCard from '../../calls/CallFamilyCard';
 import FFShimmer from '../../../shared/components/FFShimmer';
-import { CalendarEvent, CalendarRepository, EventType } from '../../calendar/repositories/CalendarRepository';
+import { CalendarEvent, CalendarRepository } from '../../calendar/repositories/CalendarRepository';
 import { ElderEventTypeOption, ElderRepository, GrandchildStatus } from '../repositories/ElderRepository';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 import { APP_LOCALE, formatEventTypeLabel } from '../../../core/utils/format';
-
-type ElderTimelineFilter = 'All' | EventType;
 
 interface ElderHomeData {
   grandchildren: GrandchildStatus[];
@@ -65,7 +62,6 @@ const ElderHomeScreen: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [state, dispatch] = useReducer(reducer, initialState);
-  const [selectedEventType, setSelectedEventType] = useState<ElderTimelineFilter>('All');
 
   const familyId = user?.familyId;
   const loadScreen = useCallback(async () => {
@@ -116,9 +112,11 @@ const ElderHomeScreen: React.FC = () => {
   }, [loadScreen]);
 
   const screenData = state.data;
-  const filteredEvents = (screenData?.events ?? []).filter(
-    (item) => selectedEventType === 'All' || item.type === selectedEventType,
-  );
+  // The next three events (FF-176): the old filter chips were seven big buttons for a three-row list. The Calendar tab has the rest.
+  const upcomingEvents = (screenData?.events ?? [])
+    .filter((item) => new Date(item.startDateTime).getTime() >= Date.now() - 86_400_000)
+    .sort((left, right) => left.startDateTime.localeCompare(right.startDateTime))
+    .slice(0, 3);
 
   return (
     <div>
@@ -150,15 +148,12 @@ const ElderHomeScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
-            {/* FF-126: compact numbers; the emergency call stays one tap away. */}
-            <FFStatRow>
-              <FFStatTile icon={<Users />} value={screenData.grandchildren.length} label="Grandchildren" />
-              <FFStatTile icon={<CalendarDays />} value={screenData.events.length} label="Upcoming events" onClick={() => navigate('/calendar')} />
-            </FFStatRow>
+            {/* FF-176 F1: the emergency call is the most important button for an elder: first, large, red. */}
             <FFButton
-              variant="outline"
+              variant="alert"
+              size="lg"
               className="w-full"
-              icon={<Phone size={16} />}
+              icon={<Phone size={20} />}
               onClick={() => {
                 window.location.href = 'tel:112';
               }}
@@ -181,8 +176,8 @@ const ElderHomeScreen: React.FC = () => {
                     <FFListRow
                       key={child.id}
                       title={child.name}
-                      subtitle={`${child.tasksCompleted} of ${child.totalTasks} tasks completed · tap to send appreciation`}
-                      badge={<FFBadge variant={child.status === 'Needs Help' ? 'alert' : child.status === 'Doing Great' ? 'success' : 'gray'}>{child.status}</FFBadge>}
+                      subtitle={`${child.tasksCompleted} of ${child.totalTasks} tasks done · tap to say well done`}
+                      badge={<FFBadge variant={child.status === 'Needs Help' ? 'accent' : child.status === 'Doing Great' ? 'success' : 'gray'}>{child.status === 'Needs Help' ? 'Could use a cheer' : child.status}</FFBadge>}
                       onClick={() => navigate(`/elder/appreciate/${child.id}`)}
                     />
                   ))}
@@ -190,36 +185,16 @@ const ElderHomeScreen: React.FC = () => {
               )}
             </section>
 
-            <section className="space-y-4">
-              <FFSectionHeader icon={<CalendarDays />} title="Family timeline" />
-              {screenData.eventTypes.length > 0 ? (
-                <div className="flex flex-wrap gap-3">
-                  <FFButton
-                    variant={selectedEventType === 'All' ? 'primary' : 'outline'}
-                    onClick={() => setSelectedEventType('All')}
-                  >
-                    All events
-                  </FFButton>
-                  {screenData.eventTypes.map((eventType) => (
-                    <FFButton
-                      key={eventType.id}
-                      variant={selectedEventType === eventType.code ? 'accent' : 'outline'}
-                      onClick={() => setSelectedEventType(eventType.code)}
-                    >
-                      {eventType.label}
-                    </FFButton>
-                  ))}
-                </div>
-              ) : null}
-
-              {filteredEvents.length === 0 ? (
+            <section className="space-y-2">
+              <FFSectionHeader icon={<CalendarDays />} title="Coming up" />
+              {upcomingEvents.length === 0 ? (
                 <FFEmptyState
-                  title="No events for this filter"
-                  message="Try another filter or check back later for more family plans."
+                  title="Nothing planned"
+                  message="Check back later for family plans."
                 />
               ) : (
                 <FFListCard>
-                  {filteredEvents.slice(0, 3).map((event) => (
+                  {upcomingEvents.map((event) => (
                     <FFListRow
                       key={event.id}
                       title={event.title}

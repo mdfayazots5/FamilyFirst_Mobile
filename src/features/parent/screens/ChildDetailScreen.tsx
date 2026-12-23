@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
-import { BookOpen, CheckCircle2, Filter, MessageSquare, Sparkles, Target } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { CheckCircle2 } from 'lucide-react';
+import { useParams } from 'react-router-dom';
 import { useAuth, UserRole } from '../../../core/auth/AuthContext';
 import FFAvatar from '../../../shared/components/FFAvatar';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
+import FFProgressList from '../../../shared/components/FFProgressList';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import {
   ChildDetail,
@@ -19,7 +20,7 @@ import {
 import type { Feedback } from '../../teacher/repositories/FeedbackRepository';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
-import { APP_LOCALE } from '../../../core/utils/format';
+import { APP_LOCALE, plural } from '../../../core/utils/format';
 
 type TabKey = 'tasks' | 'feedback';
 
@@ -77,8 +78,14 @@ const statusTone: Record<TaskCompletion['status'], string> = {
   flagged: 'bg-alert/10 text-alert',
 };
 
+const taskStatusLabel: Record<TaskCompletion['status'], string> = {
+  done: 'Approved',
+  pending: 'To review',
+  missed: 'Missed',
+  flagged: 'Flagged',
+};
+
 const ChildDetailScreen: React.FC = () => {
-  const navigate = useNavigate();
   const { childId } = useParams<{ childId: string }>();
   const { user } = useAuth();
   const canReviewTasks = user?.role === UserRole.PARENT || user?.role === UserRole.FAMILY_ADMIN;
@@ -212,104 +219,59 @@ const ChildDetailScreen: React.FC = () => {
               </FFCard>
             ) : null}
 
-            <FFCard className="shadow-card p-4">
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div className="flex items-center gap-3">
-                  <FFAvatar name={payload.child.name} size="xl" />
-                  <div>
-                    <h1 className="font-display text-lg font-bold text-primary">{payload.child.name}</h1>
-                    <p className="mt-1 font-body text-sm text-slate-500">
-                      Daily score {payload.child.todayScore} with a {payload.child.streak}-day streak.
-                    </p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                  <div className="rounded-ff-sm bg-primary/5 px-4 py-3 text-center">
-                    <p className="font-display text-lg font-bold text-primary">{payload.tasks.length}</p>
-                    <p className="font-body text-xs text-slate-500">Tasks</p>
-                  </div>
-                  <div className="rounded-ff-sm bg-accent/15 px-4 py-3 text-center">
-                    <p className="font-display text-lg font-bold text-primary">{payload.feedback.length}</p>
-                    <p className="font-body text-xs text-slate-500">Feedback items</p>
-                  </div>
-                  <div className="rounded-ff-sm bg-success/10 px-4 py-3 text-center">
-                    <p className="font-display text-lg font-bold text-primary">{payload.child.radarData.length}</p>
-                    <p className="font-body text-xs text-slate-500">Focus areas</p>
-                  </div>
-                </div>
+            {/* FF-176 F8/D1/D2/D10: one header, one pillar list, Tasks / Feedback as a switch, rows instead of cards. */}
+            <FFCard className="flex items-center gap-3 p-3">
+              <FFAvatar name={payload.child.name} size="md" />
+              <div className="min-w-0">
+                <h1 className="break-words font-display text-base font-bold text-primary">{payload.child.name}</h1>
+                <p className="font-body text-xs text-slate-600">
+                  Today's score {payload.child.todayScore} · {plural(payload.child.streak, 'day')} streak
+                </p>
               </div>
             </FFCard>
 
-            <section className="grid gap-3 md:grid-cols-3">
-              {payload.child.radarData.map((item) => (
-                <FFCard key={item.subject} className="shadow-card p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-display text-base font-semibold text-primary">{item.subject}</p>
-                      <p className="mt-1 font-body text-sm text-slate-500">
-                        {item.score} out of {item.fullMark}
-                      </p>
-                    </div>
-                    <span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">
-                      {Math.round((item.score / item.fullMark) * 100)}%
-                    </span>
-                  </div>
-                </FFCard>
-              ))}
-            </section>
+            <FFProgressList items={payload.child.radarData.map((item) => ({ label: item.subject, value: item.score, max: item.fullMark }))} />
 
-            <div className="flex flex-wrap gap-3">
-              <FFButton
-                variant={activeTab === 'tasks' ? 'primary' : 'outline'}
-                onClick={() => setActiveTab('tasks')}
-              >
-                Tasks
-              </FFButton>
-              <FFButton
-                variant={activeTab === 'feedback' ? 'primary' : 'outline'}
-                onClick={() => setActiveTab('feedback')}
-              >
-                Feedback
-              </FFButton>
-              <FFButton variant="ghost" onClick={() => navigate('/parent/feedback')}>
-                Open full inbox
-              </FFButton>
+            <div role="group" aria-label="Show" className="grid grid-cols-2 gap-1 rounded-ff bg-white p-1 shadow-card">
+              {([['tasks', `Tasks (${payload.tasks.length})`], ['feedback', `Feedback (${payload.feedback.length})`]] as const).map(([tab, label]) => (
+                <button
+                  key={tab}
+                  type="button"
+                  aria-pressed={activeTab === tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${activeTab === tab ? 'bg-primary text-white' : 'text-slate-600 hover:bg-primary/5'}`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
 
             {activeTab === 'tasks' ? (
-              <section className="space-y-4">
-                <FFSectionHeader
-                  icon={<Filter />}
-                  title="Task progress"
-                  rightAction={
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <select
-                        value={selectedTaskType}
-                        onChange={(event) => setSelectedTaskType(event.target.value)}
-                        className="min-h-12 rounded-ff border border-black/10 bg-white px-4 font-body text-sm text-primary"
-                      >
-                        <option value="All">All categories</option>
-                        {payload.taskTypes.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.label}
-                          </option>
-                        ))}
-                      </select>
-                      <select
-                        value={selectedTaskStatus}
-                        onChange={(event) => setSelectedTaskStatus(event.target.value)}
-                        className="min-h-12 rounded-ff border border-black/10 bg-white px-4 font-body text-sm text-primary"
-                      >
-                        <option value="All">All statuses</option>
-                        {payload.taskStatuses.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  }
-                />
+              <section className="space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    aria-label="Category"
+                    value={selectedTaskType}
+                    onChange={(event) => setSelectedTaskType(event.target.value)}
+                    className="min-h-11 rounded-ff border border-black/10 bg-white px-3 font-body text-sm text-primary"
+                  >
+                    <option value="All">All categories</option>
+                    {payload.taskTypes.map((item) => (
+                      <option key={item.id} value={item.id}>{item.label}</option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Status"
+                    value={selectedTaskStatus}
+                    onChange={(event) => setSelectedTaskStatus(event.target.value)}
+                    className="min-h-11 rounded-ff border border-black/10 bg-white px-3 font-body text-sm text-primary"
+                  >
+                    <option value="All">All statuses</option>
+                    {payload.taskStatuses.map((item) => (
+                      <option key={item.id} value={item.id}>{item.label}</option>
+                    ))}
+                  </select>
+                </div>
 
                 {filteredTasks.length === 0 ? (
                   <FFEmptyState
@@ -317,114 +279,58 @@ const ChildDetailScreen: React.FC = () => {
                     message="Try another category or status to review your child's latest routine activity."
                   />
                 ) : (
-                  <div className="space-y-3">
+                  <FFListCard>
                     {filteredTasks.map((task) => (
-                      <FFCard key={task.id} className="shadow-card p-4">
-                        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <p className="font-display text-base font-semibold text-primary">{task.title}</p>
-                              <span className={`rounded-full px-3 py-1 font-body text-xs ${statusTone[task.status]}`}>
-                                {task.status}
-                              </span>
-                            </div>
-                            <p className="mt-2 font-body text-sm text-slate-500">
-                              {task.category} • {task.time}
-                            </p>
-                            {task.photoUrl ? (
-                              <a
-                                href={task.photoUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="mt-3 inline-flex text-sm text-primary underline underline-offset-4"
-                              >
-                                View proof photo
-                              </a>
-                            ) : null}
+                      <div key={task.id}>
+                        <FFListRow
+                          title={task.title}
+                          subtitle={`${task.category} · ${task.time}`}
+                          badge={<span className={`rounded-full px-3 py-1 font-body text-xs font-semibold ${statusTone[task.status]}`}>{taskStatusLabel[task.status]}</span>}
+                        />
+                        {task.photoUrl ? (
+                          <a href={task.photoUrl} target="_blank" rel="noreferrer" className="block px-3 pb-2 text-sm text-primary underline underline-offset-4">
+                            View proof photo
+                          </a>
+                        ) : null}
+                        {/* Only a task still waiting for review can be approved or flagged (FF-176 B7). */}
+                        {canReviewTasks && task.status === 'pending' ? (
+                          <div className="grid grid-cols-2 gap-2 px-3 pb-3">
+                            <FFButton size="sm" variant="outline" onClick={() => void handleTaskReview(task, 'flagged')}>Flag</FFButton>
+                            <FFButton size="sm" onClick={() => void handleTaskReview(task, 'done')}>Approve</FFButton>
                           </div>
-                          {canReviewTasks ? (
-                            <div className="flex flex-wrap gap-2">
-                              <FFButton variant="outline" onClick={() => void handleTaskReview(task, 'flagged')}>
-                                Flag
-                              </FFButton>
-                              <FFButton onClick={() => void handleTaskReview(task, 'done')}>
-                                Approve
-                              </FFButton>
-                            </div>
-                          ) : null}
-                        </div>
-                      </FFCard>
+                        ) : null}
+                      </div>
                     ))}
-                  </div>
+                  </FFListCard>
                 )}
               </section>
             ) : (
-              <section className="space-y-4">
-                <FFSectionHeader icon={<MessageSquare />} title="Teacher feedback" />
+              <section className="space-y-2">
                 {payload.feedback.length === 0 ? (
                   <FFEmptyState
                     title="No feedback yet"
                     message="Teacher messages and classroom observations will appear here."
                   />
                 ) : (
-                  <div className="space-y-3">
+                  <FFListCard>
                     {payload.feedback.map((item) => (
-                      <FFCard key={item.id} className="shadow-card p-4">
-                        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <p className="font-display text-base font-semibold text-primary">{item.teacherName}</p>
-                              <span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">
-                                {item.type}
-                              </span>
-                              {!item.isRead ? (
-                                <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-primary">
-                                  New
-                                </span>
-                              ) : null}
-                            </div>
-                            <p className="mt-2 font-body text-sm text-slate-500">{item.message}</p>
-                            <p className="mt-2 font-body text-xs text-slate-400">
-                              {new Date(item.date).toLocaleDateString(APP_LOCALE)}
-                            </p>
+                      <div key={item.id}>
+                        <FFListRow
+                          title={item.teacherName}
+                          subtitle={`${item.message} · ${new Date(item.date).toLocaleDateString(APP_LOCALE)}`}
+                          badge={!item.isRead ? <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs font-semibold text-primary">New</span> : <CheckCircle2 size={16} className="text-success" aria-label="Acknowledged" />}
+                        />
+                        {!item.isRead ? (
+                          <div className="px-3 pb-3">
+                            <FFButton size="sm" className="w-full" onClick={() => void handleAcknowledgeFeedback(item)}>Acknowledge</FFButton>
                           </div>
-                          {!item.isRead ? (
-                            <FFButton onClick={() => void handleAcknowledgeFeedback(item)}>
-                              Acknowledge
-                            </FFButton>
-                          ) : (
-                            <FFButton variant="ghost" disabled icon={<CheckCircle2 size={16} />}>
-                              Acknowledged
-                            </FFButton>
-                          )}
-                        </div>
-                      </FFCard>
+                        ) : null}
+                      </div>
                     ))}
-                  </div>
+                  </FFListCard>
                 )}
               </section>
             )}
-
-            <section className="grid gap-3 md:grid-cols-3">
-              <FFCard className="shadow-card p-4">
-                <FFSectionHeader icon={<Target />} title="Today focus" />
-                <p className="mt-4 font-body text-sm text-slate-500">
-                  Keep routines steady and clear any pending study or responsibility tasks by evening.
-                </p>
-              </FFCard>
-              <FFCard className="shadow-card p-4">
-                <FFSectionHeader icon={<BookOpen />} title="Study reminder" />
-                <p className="mt-4 font-body text-sm text-slate-500">
-                  Review homework proof submissions before rewards are approved for the day.
-                </p>
-              </FFCard>
-              <FFCard className="shadow-card p-4">
-                <FFSectionHeader icon={<Sparkles />} title="Parent note" />
-                <p className="mt-4 font-body text-sm text-slate-500">
-                  Use feedback acknowledgements to close the loop with teachers and children consistently.
-                </p>
-              </FFCard>
-            </section>
           </>
         ) : null}
       </main>

@@ -8,6 +8,7 @@ import {
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFCard from '../../../shared/components/FFCard';
 import FFErrorState from '../../../shared/components/FFErrorState';
+import FFProgressList from '../../../shared/components/FFProgressList';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
@@ -16,7 +17,7 @@ import { ChildDetail, ChildRepository } from '../../parent/repositories/ChildRep
 import { TaskCompletion, TaskCompletionRepository } from '../repositories/TaskCompletionRepository';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
-import { toLocalIsoDate } from '../../../core/utils/format';
+import { plural, toLocalIsoDate } from '../../../core/utils/format';
 
 interface ScoresData {
   child: ChildDetail;
@@ -128,34 +129,11 @@ const MyScoresScreen: React.FC = () => {
               <FFStatTile icon={<BarChart3 />} value={approved} label="Completed" />
               <FFStatTile icon={<Trophy />} value={screenData.child.streak} label={screenData.child.streak === 1 ? 'Day streak' : 'Days streak'} />
             </FFStatRow>
-            {pending > 0 ? <p className="font-body text-sm text-slate-600">{pending} more task{pending === 1 ? '' : 's'} can still raise your score today.</p> : null}
+            {pending > 0 ? <p className="font-body text-sm text-slate-600">{plural(pending, 'more task')} can still raise your score today.</p> : null}
 
-            <section className="space-y-4">
+            <section className="space-y-2">
               <FFSectionHeader icon={<Award />} title="Focus areas" />
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {screenData.child.radarData.map((item) => {
-                  const percent = Math.round((item.score / item.fullMark) * 100);
-
-                  return (
-                    <FFCard key={item.subject} className="shadow-card p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-display text-base font-semibold text-primary">{item.subject}</p>
-                          <p className="mt-2 font-body text-sm text-slate-500">
-                            {item.score} out of {item.fullMark}
-                          </p>
-                        </div>
-                        <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-primary">
-                          {percent}%
-                        </span>
-                      </div>
-                      <div className="mt-4 h-3 rounded-full bg-slate-100">
-                        <div className="h-3 rounded-full bg-accent" style={{ width: `${percent}%` }} />
-                      </div>
-                    </FFCard>
-                  );
-                })}
-              </div>
+              <FFProgressList items={screenData.child.radarData.map((item) => ({ label: item.subject, value: item.score, max: item.fullMark }))} />
             </section>
           </>
         ) : null}

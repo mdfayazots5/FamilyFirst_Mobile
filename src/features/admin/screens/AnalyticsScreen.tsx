@@ -1,4 +1,5 @@
 import { Baby, BarChart2, ClipboardList, GraduationCap, Users } from 'lucide-react';
+import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFCard from '../../../shared/components/FFCard';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFErrorState from '../../../shared/components/FFErrorState';
@@ -45,24 +46,16 @@ const AnalyticsScreen = () => {
         <p className="font-body text-sm text-slate-600">All-time totals</p>
       </div>
 
-      {/* KPI Grid */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpis.map(({ label, value, icon: Icon }) => (
-          resource.isLoading ? (
-            <FFShimmer key={label} className="h-28 rounded-ff" />
-          ) : (
-            <FFCard key={label} className="p-4">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-ff-sm bg-primary/10 text-primary">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <p className="font-numbers font-medium text-xl text-primary tabular-nums">
-                {(value ?? 0).toLocaleString('en-IN')}
-              </p>
-              <p className="mt-0.5 font-body text-sm text-slate-600">{label}</p>
-            </FFCard>
-          )
-        ))}
-      </div>
+      {/* One compact row of numbers (FF-176 D1): the 2×2 cards were about 140 px tall for one number each. */}
+      {resource.isLoading ? (
+        <FFShimmer className="h-20 rounded-ff" />
+      ) : (
+        <FFStatRow>
+          {kpis.map(({ label, value, icon: Icon }) => (
+            <FFStatTile key={label} icon={<Icon aria-hidden="true" />} value={(value ?? 0).toLocaleString('en-IN')} label={label} />
+          ))}
+        </FFStatRow>
+      )}
 
       {/* Feature Usage */}
       <div className="space-y-3">

@@ -12,7 +12,6 @@ import FFCard from '../../../shared/components/FFCard';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import { FFCardSkeleton } from '../../../shared/components/FFShimmer';
 import { APP_LOCALE } from '../../../core/utils/format';
 
@@ -91,6 +90,21 @@ const formatTime = (value: string) => {
 };
 
 const formatTypeLabel = (value: string) => value.replace(/([A-Z])/g, ' $1').trim();
+
+/** "Today", "Yesterday" or "Earlier" (FF-176 F11). */
+const groupByDay = (items: AppNotification[]) => {
+  const dayKey = (value: string) => new Date(value).toDateString();
+  const today = new Date();
+  const yesterday = new Date(today.getTime() - 86_400_000);
+  const labelOf = (value: string) => {
+    const key = dayKey(value);
+    return key === today.toDateString() ? 'Today' : key === yesterday.toDateString() ? 'Yesterday' : 'Earlier';
+  };
+  const order = ['Today', 'Yesterday', 'Earlier'];
+  return order
+    .map((label) => ({ label, items: items.filter((item) => labelOf(item.createdAt) === label) }))
+    .filter((group) => group.items.length > 0);
+};
 
 const NotificationHistoryScreen: React.FC = () => {
   const { user } = useAuth();
@@ -244,22 +258,21 @@ const NotificationHistoryScreen: React.FC = () => {
 
         {state.notifications.length > 0 ? (
           <>
-            <section className="space-y-3">
-              <FFSectionHeader icon={<Bell />} title="Type Filter" />
-              <div className="flex gap-2 overflow-x-auto pb-1">
-                {typeFilters.map((typeOption) => (
-                  <FFButton
-                    key={typeOption.id}
-                    type="button"
-                    variant={typeFilter === typeOption.id ? 'primary' : 'outline'}
-                    size="sm"
-                    onClick={() => setTypeFilter(typeOption.id)}
-                  >
-                    {typeOption.label}
-                  </FFButton>
-                ))}
-              </div>
-            </section>
+            {/* One scrollable row; each chip keeps its own width (FF-176 B6: they used to squeeze and clip). */}
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Notification type">
+              {typeFilters.map((typeOption) => (
+                <FFButton
+                  key={typeOption.id}
+                  type="button"
+                  variant={typeFilter === typeOption.id ? 'primary' : 'outline'}
+                  size="sm"
+                  className="shrink-0 whitespace-nowrap"
+                  onClick={() => setTypeFilter(typeOption.id)}
+                >
+                  {typeOption.label}
+                </FFButton>
+              ))}
+            </div>
 
             {filteredNotifications.length === 0 ? (
               <FFEmptyState
@@ -273,45 +286,30 @@ const NotificationHistoryScreen: React.FC = () => {
                 icon={<Bell className="h-8 w-8" />}
               />
             ) : (
-              <section className="space-y-3">
-                <FFSectionHeader icon={<Bell />} title="Recent Updates" />
-                <div className="space-y-3">
-                  {filteredNotifications.map((notification) => (
-                    <FFCard
-                      key={notification.id}
-                      hoverable
-                      onClick={() => void handleNotificationClick(notification)}
-                      className={`p-4 shadow-card ${
-                        notification.isRead ? 'bg-white' : 'border-accent/20 bg-accent/5'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-display font-semibold text-primary">
-                              {notification.title}
-                            </p>
-                            {!notification.isRead ? (
-                              <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-body font-bold tracking-wider text-accent">
-                                New
-                              </span>
-                            ) : null}
-                          </div>
-                          <p className="mt-1 text-sm text-gray-500">{notification.body}</p>
-                          <div className="mt-3 flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-body font-bold tracking-wider text-primary">
-                              {formatTypeLabel(notification.type)}
-                            </span>
-                            <span className="text-xs text-gray-400">
-                              {formatTime(notification.createdAt)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+              <div className="space-y-3">
+                {groupByDay(filteredNotifications).map(({ label, items }) => (
+                  <section key={label} className="space-y-1">
+                    <p className="px-1 font-body text-xs font-semibold uppercase tracking-wide text-slate-600">{label}</p>
+                    <FFCard className="divide-y divide-black/5">
+                      {items.map((notification) => (
+                        <button
+                          key={notification.id}
+                          type="button"
+                          onClick={() => void handleNotificationClick(notification)}
+                          className={`flex w-full flex-col gap-0.5 px-3 py-2.5 text-left ${notification.isRead ? '' : 'bg-accent/5'}`}
+                        >
+                          <span className="flex items-start justify-between gap-2">
+                            <span className="break-words font-display text-sm font-semibold text-primary">{notification.title}</span>
+                            {!notification.isRead ? <span className="mt-1 size-2 shrink-0 rounded-full bg-accent" aria-label="Unread" /> : null}
+                          </span>
+                          <span className="break-words font-body text-xs text-slate-600">{notification.body}</span>
+                          <span className="font-body text-xs text-slate-500">{formatTypeLabel(notification.type)} · {formatTime(notification.createdAt)}</span>
+                        </button>
+                      ))}
                     </FFCard>
-                  ))}
-                </div>
-              </section>
+                  </section>
+                ))}
+              </div>
             )}
           </>
         ) : null}

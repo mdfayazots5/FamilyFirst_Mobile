@@ -5,15 +5,14 @@ import {
   Target,
   Users,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFCard from '../../../shared/components/FFCard';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
-import FFButton from '../../../shared/components/FFButton';
 import CallFamilyCard from '../../calls/CallFamilyCard';
 import { CalendarEvent, CalendarRepository } from '../../calendar/repositories/CalendarRepository';
 import { FamilyGoal, FamilyGoalRepository } from '../../family/repositories/FamilyGoalRepository';
@@ -61,7 +60,6 @@ function reducer(state: ChildFamilyState, action: ChildFamilyAction): ChildFamil
 }
 
 const ChildFamilyScreen: React.FC = () => {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const [state, dispatch] = useReducer(reducer, initialState);
 
@@ -166,30 +164,29 @@ const ChildFamilyScreen: React.FC = () => {
                   message="A shared goal will show up here when your family sets one."
                 />
               ) : (
-                <div className="grid gap-3 md:grid-cols-2">
+                <FFCard className="divide-y divide-black/5">
                   {screenData.goals.map((goal) => {
                     const progress = goal.targetValue > 0
                       ? Math.min(100, Math.round((goal.currentValue / goal.targetValue) * 100))
                       : 0;
 
                     return (
-                      <FFCard key={goal.id} className="shadow-card p-4">
-                        <p className="font-display text-lg font-semibold text-primary">{goal.title}</p>
-                        <p className="mt-2 font-body text-sm text-slate-500">{goal.description}</p>
-                        <div className="mt-4 h-3 rounded-full bg-slate-100">
-                          <div className="h-3 rounded-full bg-accent" style={{ width: `${progress}%` }} />
+                      <div key={goal.id} className="px-3 py-2.5">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <p className="break-words font-display text-sm font-semibold text-primary">{goal.title}</p>
+                          <span className="shrink-0 font-numbers text-sm font-bold text-primary">{progress}%</span>
                         </div>
-                        <div className="mt-4 flex items-center justify-between font-body text-sm text-slate-500">
-                          <span>
-                            {formatGoalAmount(goal.currentValue, goal.unit)} of {formatGoalAmount(goal.targetValue, goal.unit)}
-                          </span>
-                          <span>{progress}%</span>
+                        <div className="mt-1.5 h-2 rounded-full bg-slate-100">
+                          <div className="h-2 rounded-full bg-accent" style={{ width: `${progress}%` }} />
                         </div>
-                        {goal.reward ? <p className="mt-3 font-body text-sm text-primary">Reward: {goal.reward}</p> : null}
-                      </FFCard>
+                        <p className="mt-1 break-words font-body text-xs text-slate-600">
+                          {formatGoalAmount(goal.currentValue, goal.unit)} of {formatGoalAmount(goal.targetValue, goal.unit)}
+                          {goal.reward ? ` · Reward: ${goal.reward}` : ''}
+                        </p>
+                      </div>
                     );
                   })}
-                </div>
+                </FFCard>
               )}
             </section>
 
@@ -202,45 +199,31 @@ const ChildFamilyScreen: React.FC = () => {
                     message="Encouraging messages from elders and family will appear here."
                   />
                 ) : (
-                  <div className="space-y-3">
+                  <FFListCard>
                     {screenData.appreciations.slice(0, 3).map((item) => (
-                      <FFCard key={item.id} className="shadow-card p-4">
-                        <p className="font-display text-base font-semibold text-primary">{item.authorName}</p>
-                        <p className="mt-2 font-body text-sm leading-6 text-slate-600">{item.message}</p>
-                        <p className="mt-3 font-body text-xs text-slate-400">
-                          {new Date(item.createdAt).toLocaleDateString(APP_LOCALE)}
-                        </p>
-                      </FFCard>
+                      <FFListRow
+                        key={item.id}
+                        title={item.authorName}
+                        subtitle={`${item.message} · ${new Date(item.createdAt).toLocaleDateString(APP_LOCALE)}`}
+                      />
                     ))}
-                  </div>
+                  </FFListCard>
                 )}
               </div>
 
               <div className="space-y-4">
                 <FFSectionHeader icon={<Users />} title="My family" />
-                {screenData.siblings.length === 0 ? (
-                  <FFEmptyState
-                    title="No sibling updates yet"
-                    message="Progress from your family members will show up here."
-                  />
-                ) : (
-                  <div className="space-y-3">
+                {screenData.siblings.length === 0 ? null : (
+                  <FFListCard>
                     {screenData.siblings.map((item) => (
-                      <FFCard key={item.id} className="shadow-card p-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="font-display text-base font-semibold text-primary">{item.name}</p>
-                            <p className="mt-2 font-body text-sm text-slate-500">
-                              {item.tasksCompleted} of {item.totalTasks} tasks completed
-                            </p>
-                          </div>
-                          <span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">
-                            {item.status}
-                          </span>
-                        </div>
-                      </FFCard>
+                      <FFListRow
+                        key={item.id}
+                        title={item.name}
+                        subtitle={`${item.tasksCompleted} of ${item.totalTasks} tasks done`}
+                        badge={<span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">{item.status}</span>}
+                      />
                     ))}
-                  </div>
+                  </FFListCard>
                 )}
               </div>
             </section>
@@ -253,23 +236,18 @@ const ChildFamilyScreen: React.FC = () => {
                   message="Upcoming plans and celebrations will show here."
                 />
               ) : (
-                <div className="grid gap-3 md:grid-cols-3">
+                <FFListCard>
                   {screenData.events.slice(0, 3).map((event) => (
-                    <FFCard key={event.id} className="shadow-card p-4">
-                      <p className="font-display text-base font-semibold text-primary">{event.title}</p>
-                      <p className="mt-2 font-body text-sm text-slate-500">{formatEventTypeLabel(event.type)}</p>
-                      <p className="mt-2 font-body text-xs text-slate-400">
-                        {new Date(event.startDateTime).toLocaleDateString(APP_LOCALE)}
-                      </p>
-                    </FFCard>
+                    <FFListRow
+                      key={event.id}
+                      title={event.title}
+                      subtitle={`${formatEventTypeLabel(event.type)} · ${new Date(event.startDateTime).toLocaleDateString(APP_LOCALE)}`}
+                    />
                   ))}
-                </div>
+                </FFListCard>
               )}
             </section>
 
-            <FFButton variant="outline" onClick={() => navigate('/child')}>
-              Back to my day
-            </FFButton>
           </>
         ) : null}
       </main>

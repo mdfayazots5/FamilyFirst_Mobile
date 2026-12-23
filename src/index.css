@@ -164,3 +164,38 @@ textarea:not(.ff-field-free) {
 }
 /* A wrapper that draws the border around a prefixed input (for example +91 | number) follows the same height. */
 .ff-field-wrap { min-height: 2.75rem; }
+
+/* Charts: the browser focus ring drew an orange box around the radar chart after a tap (FF-176 B5). */
+.recharts-wrapper,
+.recharts-wrapper *:focus,
+.recharts-surface:focus {
+  outline: none !important;
+}
+
+/* A real on/off switch for checkboxes marked role="switch" (FF-176 D6: they were heavy square boxes). */
+input[type="checkbox"][role="switch"] {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: #cbd5e1;
+  transition: background-color 0.15s;
+  cursor: pointer;
+}
+input[type="checkbox"][role="switch"]::after {
+  content: "";
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform 0.15s;
+}
+input[type="checkbox"][role="switch"]:checked { background: var(--color-primary, #1a2e4a); }
+input[type="checkbox"][role="switch"]:checked::after { transform: translateX(1.25rem); }
+input[type="checkbox"][role="switch"]:focus-visible { outline: 2px solid var(--color-accent, #c8922a); outline-offset: 2px; }

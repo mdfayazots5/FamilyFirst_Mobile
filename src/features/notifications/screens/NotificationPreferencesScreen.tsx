@@ -278,7 +278,7 @@ const NotificationPreferencesScreen: React.FC = () => {
     const isEnabled = Boolean(state.prefs[key]);
 
     return (
-      <label key={title} className="flex min-h-11 items-center justify-between gap-3 py-1 font-body text-primary">
+      <label key={title} className="flex min-h-12 items-center justify-between gap-3 border-b border-black/5 py-2 font-body text-primary last:border-b-0">
         <span className="min-w-0">
           <span className="block text-[13px] font-semibold leading-tight">{title}</span>
           <span className="block text-xs leading-tight text-slate-600">{description}</span>
@@ -286,7 +286,6 @@ const NotificationPreferencesScreen: React.FC = () => {
         <input
           type="checkbox"
           role="switch"
-          className="size-5 shrink-0 accent-primary"
           checked={isEnabled}
           aria-label={title}
           onChange={(event) => dispatch({ type: 'UPDATE_PREF', key, value: event.target.checked })}

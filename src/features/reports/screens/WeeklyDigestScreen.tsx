@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 import { classifyApiError } from '../../../core/network/apiError';
-import { ReportsRepository, ReportLookupOption, WeeklyDigest } from '../repositories/ReportsRepository';
+import { ReportsRepository, WeeklyDigest } from '../repositories/ReportsRepository';
 import FFCard from '../../../shared/components/FFCard';
 import FFButton from '../../../shared/components/FFButton';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
@@ -16,9 +16,9 @@ import { logger } from '../../../core/services/logger';
 import { APP_LOCALE, startOfWeekMonday } from '../../../core/utils/format';
 
 const trendLook = {
-  Up: { label: 'Up on last week', className: 'bg-success/20 text-success', Icon: TrendingUp },
-  Down: { label: 'Down on last week', className: 'bg-alert/20 text-alert', Icon: TrendingDown },
-  Flat: { label: 'Steady', className: 'bg-white/10 text-white', Icon: Minus },
+  Up: { label: 'Up on last week', className: 'bg-success text-white', Icon: TrendingUp },
+  Down: { label: 'Down on last week', className: 'bg-alert text-white', Icon: TrendingDown },
+  Flat: { label: 'Steady', className: 'bg-white/15 text-white', Icon: Minus },
 } as const;
 
 const formatEventDate = (value: string) => {
@@ -36,7 +36,6 @@ const WeeklyDigestScreen: React.FC = () => {
   const [remarks, setRemarks] = useState<Record<string, string>>({});
   const [savingRemarkFor, setSavingRemarkFor] = useState<string | null>(null);
   const [remarkStatus, setRemarkStatus] = useState<{ childId: string; ok: boolean; message: string } | null>(null);
-  const [selectedEventType, setSelectedEventType] = useState<string>('All');
   // The API accepts only a Monday (MOB-006). An archive link may name a week: normalise it to its Monday.
   const [searchParams] = useSearchParams();
   const [weekStartDate] = useState(() => {
@@ -52,13 +51,7 @@ const WeeklyDigestScreen: React.FC = () => {
     [familyId, weekStartDate],
     'Unable to load this week\'s digest.',
   );
-  const lookups = useApiResource<ReportLookupOption[]>(
-    () => ReportsRepository.getCalendarEventTypes(),
-    [],
-    'Unable to load event filters right now.',
-  );
   const weeklyDigest = digest.data;
-  const eventTypes = lookups.data ?? [];
 
   const handleSaveRemark = async (childId: string) => {
     const note = (remarks[childId] ?? '').trim();
@@ -104,14 +97,7 @@ const WeeklyDigestScreen: React.FC = () => {
   }
 
   const trend = trendLook[weeklyDigest.familyScoreTrend];
-  const filteredUpcomingEvents =
-    selectedEventType === 'All'
-      ? weeklyDigest.upcomingEvents
-      : weeklyDigest.upcomingEvents.filter((event) => {
-          const selected = eventTypes.find((opt) => opt.id === selectedEventType);
-          return selected ? event.eventType.toLowerCase() === selected.code.toLowerCase() : true;
-        });
-  const selectedEventLabel = eventTypes.find((opt) => opt.id === selectedEventType)?.label;
+  const filteredUpcomingEvents = weeklyDigest.upcomingEvents;
 
   return (
     <div>
@@ -127,10 +113,13 @@ const WeeklyDigestScreen: React.FC = () => {
           <p className="mb-1 font-body text-sm text-white/70">Family score this week</p>
           <div className="flex items-end justify-between gap-3">
             <p className="font-numbers text-xl font-bold leading-none text-white">{weeklyDigest.familyScore}</p>
-            <div className={`flex items-center gap-2 rounded-ff px-3 py-1.5 ${trend.className}`}>
-              <trend.Icon className="h-4 w-4" />
-              <span className="font-body text-sm font-semibold">{trend.label}</span>
-            </div>
+            {/* No trend chip while the score is 0: "Up" next to 0 contradicted itself (FF-176 B10). */}
+            {weeklyDigest.familyScore > 0 ? (
+              <div className={`flex items-center gap-2 rounded-ff px-3 py-1.5 ${trend.className}`}>
+                <trend.Icon className="h-4 w-4" />
+                <span className="font-body text-sm font-semibold">{trend.label}</span>
+              </div>
+            ) : null}
           </div>
           <p className="mt-3 font-body text-sm text-white/80">
             {weeklyDigest.totalFeedbackCount === 1
@@ -203,28 +192,11 @@ const WeeklyDigestScreen: React.FC = () => {
         {/* Upcoming events */}
         <div className="space-y-3">
           <FFSectionHeader title="Coming up" />
-          {eventTypes.length > 0 && weeklyDigest.upcomingEvents.length > 0 && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by event type">
-              {[{ id: 'All', label: 'All events' }, ...eventTypes].map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setSelectedEventType(option.id)}
-                  aria-pressed={selectedEventType === option.id}
-                  className={`min-h-10 rounded-full px-4 py-2 font-body text-sm font-semibold transition-colors ${
-                    selectedEventType === option.id ? 'bg-primary text-white' : 'border border-black/10 bg-white text-slate-600'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          )}
           {filteredUpcomingEvents.length === 0 ? (
             <FFEmptyState
               icon={<Calendar className="h-8 w-8 text-slate-400" />}
               title="No upcoming events"
-              message={selectedEventType === 'All' ? 'Nothing is scheduled for next week.' : `No ${selectedEventLabel ?? ''} events next week.`}
+              message="Nothing is scheduled for next week."
             />
           ) : (
             <FFCard className="divide-y divide-black/5">

@@ -60,7 +60,7 @@ export const FFFormMessage: React.FC<{ ok: boolean; children: React.ReactNode }>
 /** A row with a label on the left and an on/off switch on the right. */
 export const FFSwitchField: React.FC<{ label: React.ReactNode; hint?: React.ReactNode; checked: boolean; onChange: (checked: boolean) => void; ariaLabel?: string }> = ({ label, hint, checked, onChange, ariaLabel }) => (
   <FFInlineField label={label} hint={hint}>
-    <input type="checkbox" role="switch" className="size-5 shrink-0 accent-primary" checked={checked} aria-label={ariaLabel}
+    <input type="checkbox" role="switch" checked={checked} aria-label={ariaLabel}
       onChange={(event) => onChange(event.target.checked)} />
   </FFInlineField>
 );

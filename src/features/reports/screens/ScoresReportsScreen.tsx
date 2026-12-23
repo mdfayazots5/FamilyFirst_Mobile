@@ -3,9 +3,7 @@ import {
   TrendingUp,
   TrendingDown,
   FileText,
-  Award,
   BarChart3,
-  ChevronRight,
   Map,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -15,7 +13,7 @@ import { useApiResource } from '../../../core/hooks/useApiResource';
 import ScoreRadarWidget, { PILLAR_LABELS, PILLAR_MAX } from '../widgets/ScoreRadarWidget';
 import ScoreTrendChart from '../widgets/ScoreTrendChart';
 import FFCard from '../../../shared/components/FFCard';
-import FFBadge from '../../../shared/components/FFBadge';
+import FFLinkList from '../../../shared/components/FFLinkList';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
@@ -113,16 +111,16 @@ const ScoresReportsScreen: React.FC = () => {
       <FFPageHeader
         title="Reports"
         showBack
-        rightAction={
-          <button
-            onClick={() => navigate('/reports/weekly')}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/15 rounded-xl"
-          >
-            <FileText className="w-3.5 h-3.5 text-white" />
-            <span className="font-body text-xs text-white font-medium">Weekly</span>
-          </button>
-        }
       />
+
+      {/* One place for the other reports (FF-176): the header "Weekly" button was white on white, and the
+          "Badges" and "Export PDF" tiles went nowhere. */}
+      <div className="mb-3">
+        <FFLinkList items={[
+          { label: 'Weekly digest', description: 'This week for every child', icon: <FileText />, onClick: () => navigate('/reports/weekly') },
+          { label: 'Attendance', description: 'Classes attended and missed', icon: <Map />, onClick: () => navigate('/reports/attendance') },
+        ]} />
+      </div>
 
       {/* Child selector: a compact segmented control (FF-126; was a navy band from the old header). */}
       {(children.data?.length ?? 0) > 1 ? (
@@ -162,6 +160,7 @@ const ScoresReportsScreen: React.FC = () => {
           <>
             {/* Score hero */}
             <FFCard className="p-4">
+              <p className="mb-2 font-display text-sm font-semibold text-primary">{activeChild.label}</p>
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <p className="font-body text-xs text-slate-600 mb-1">Pillar total</p>
@@ -211,15 +210,15 @@ const ScoresReportsScreen: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <FFSectionHeader title="Score Trend" />
-                <div className="flex gap-1.5">
-                  <FFBadge variant="primary" size="sm">Rolling</FFBadge>
-                  <FFBadge variant="accent" size="sm">All Pillars</FFBadge>
-                </div>
               </div>
               <FFCard className="p-4">
-                <div className="h-48">
-                  <ScoreTrendChart data={points} />
-                </div>
+                {points.length >= 2 ? (
+                  <div className="h-48">
+                    <ScoreTrendChart data={points} />
+                  </div>
+                ) : (
+                  <p className="font-body text-sm text-slate-600">The trend line appears after two days of scores.</p>
+                )}
               </FFCard>
             </div>
           </>
@@ -228,24 +227,6 @@ const ScoresReportsScreen: React.FC = () => {
         {/* Milestones removed: no milestone API exists, and fixed 80% / 40% tiles were shown as this child's
             progress (MOB-012, quality-gates §5b). Add them back only with a live milestone endpoint. */}
 
-        {/* Quick nav */}
-        <div className="grid grid-cols-3 gap-3">
-          {[
-            { icon: <Map className="w-5 h-5" />,       label: 'Attendance', path: '/reports/attendance' },
-            { icon: <Award className="w-5 h-5" />,     label: 'Badges',     path: '#' },
-            { icon: <FileText className="w-5 h-5" />,  label: 'Export PDF', path: '#' },
-          ].map(({ icon, label, path }) => (
-            <button
-              key={label}
-              onClick={() => navigate(path)}
-              className="flex flex-col items-center gap-2 bg-white border border-black/5 rounded-ff p-4 shadow-card text-center"
-            >
-              <div className="p-2 bg-primary/5 rounded-xl text-primary">{icon}</div>
-              <span className="font-body text-xs text-gray-500">{label}</span>
-              <ChevronRight className="w-3 h-3 text-gray-300" />
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );

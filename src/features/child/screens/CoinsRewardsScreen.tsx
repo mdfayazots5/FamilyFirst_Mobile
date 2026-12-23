@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
-import { Gift, History, ShoppingBag, Coins } from 'lucide-react';
+import { History, ShoppingBag, Coins } from 'lucide-react';
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFButton from '../../../shared/components/FFButton';
 import RewardIcon from '../../../shared/components/RewardIcon';
 import FFCard from '../../../shared/components/FFCard';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
@@ -14,7 +15,7 @@ import { CoinTransaction, Redemption, Reward, RewardRepository, rewardCategoryLa
 import { useRewardCategories } from '../../parent/hooks/useRewardCategories';
 import { logger } from '../../../core/services/logger';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
-import { APP_LOCALE, toLocalIsoDate } from '../../../core/utils/format';
+import { APP_LOCALE, formatSignedCoins, toLocalIsoDate } from '../../../core/utils/format';
 
 interface CoinsRewardsData {
   rewards: Reward[];
@@ -142,8 +143,8 @@ const CoinsRewardsScreen: React.FC = () => {
         {/* FF-126: wallet numbers in one compact row; shop/history as a segmented switch. */}
         <FFStatRow>
           <FFStatTile icon={<Coins />} value={currentCoins} label="My coins" tone="accent" />
-          <FFStatTile value={`+${earnedToday}`} label="Earned today" />
-          <FFStatTile value={`-${spendToday}`} label="Spent today" />
+          <FFStatTile value={formatSignedCoins(earnedToday)} label="Earned today" />
+          <FFStatTile value={formatSignedCoins(-spendToday)} label="Spent today" />
         </FFStatRow>
 
         <div className="grid grid-cols-2 gap-1 rounded-ff bg-white p-1 shadow-card" role="group" aria-label="Show">
@@ -193,55 +194,39 @@ const CoinsRewardsScreen: React.FC = () => {
                     message="Family-approved reward ideas will show here when they are available."
                   />
                 ) : (
-                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  <FFListCard>
                     {screenData.rewards.map((reward) => {
                       const isPending = screenData.redemptions.some(
                         (item) => item.rewardId === reward.id && item.status === 'Pending',
                       );
                       const coinsNeeded = Math.max(0, reward.coinCost - currentCoins);
-                      const statusLabel = isPending ? 'Pending' : coinsNeeded > 0 ? `${coinsNeeded} more coins` : 'Ready';
-                      const statusClass = isPending
-                        ? 'bg-accent/15 text-primary'
-                        : coinsNeeded > 0
-                          ? 'bg-slate-100 text-slate-600'
-                          : 'bg-success/10 text-success';
 
                       return (
-                        <FFCard key={reward.id} className="shadow-card p-4">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex min-w-0 items-center gap-3">
-                              {/* icon is a code (e.g. "movie_night") — render the mapped icon, never the raw text. */}
-                              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-ff-sm bg-accent/15 text-accent">
-                                <RewardIcon code={reward.icon} />
-                              </span>
-                              <div className="min-w-0">
-                                <p className="break-words font-display text-base font-semibold text-primary">{reward.name}</p>
-                                <p className="font-body text-sm text-slate-500">{rewardCategoryLabel(reward.category, rewardCategories)}</p>
-                              </div>
-                            </div>
-                            <span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">
-                              {reward.coinCost}
+                        <FFListRow
+                          key={reward.id}
+                          leading={
+                            /* icon is a code (e.g. "movie_night") — render the mapped icon, never the raw text. */
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-ff-sm bg-accent/15 text-accent">
+                              <RewardIcon code={reward.icon} />
                             </span>
-                          </div>
-                          <p className="mt-4 font-body text-sm text-slate-500">
-                            {reward.description ?? 'A fun family reward to work toward.'}
-                          </p>
-                          <div className="mt-4 flex items-center justify-between gap-3">
-                            <span className={`rounded-full px-3 py-1 font-body text-xs ${statusClass}`}>
-                              {statusLabel}
-                            </span>
-                            <FFButton
-                              onClick={() => void handleRedeem(reward)}
-                              disabled={isPending || currentCoins < reward.coinCost}
-                              isLoading={selectedRewardId === reward.id}
-                            >
-                              Redeem
-                            </FFButton>
-                          </div>
-                        </FFCard>
+                          }
+                          title={reward.name}
+                          subtitle={`${rewardCategoryLabel(reward.category, rewardCategories)} · ${reward.coinCost} coins`}
+                          badge={
+                            isPending ? (
+                              <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs font-semibold text-primary">Pending</span>
+                            ) : coinsNeeded > 0 ? (
+                              <span className="font-body text-xs font-semibold text-slate-600">{coinsNeeded} more</span>
+                            ) : (
+                              <FFButton size="sm" onClick={() => void handleRedeem(reward)} isLoading={selectedRewardId === reward.id}>
+                                Redeem
+                              </FFButton>
+                            )
+                          }
+                        />
                       );
                     })}
-                  </div>
+                  </FFListCard>
                 )}
               </section>
             ) : (
@@ -253,38 +238,24 @@ const CoinsRewardsScreen: React.FC = () => {
                     message="Your coin activity will appear here after tasks are approved or rewards are redeemed."
                   />
                 ) : (
-                  <div className="space-y-3">
+                  <FFListCard>
                     {history.map((item) => (
-                      <FFCard key={item.id} className="shadow-card p-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="font-display text-base font-semibold text-primary">{item.description}</p>
-                            <p className="mt-2 font-body text-sm text-slate-500">
-                              {new Date(item.date).toLocaleDateString(APP_LOCALE)}
-                            </p>
-                          </div>
-                          <span
-                            className={`rounded-full px-3 py-1 font-body text-xs ${
-                              item.type === 'Earned' ? 'bg-success/10 text-success' : 'bg-alert/10 text-alert'
-                            }`}
-                          >
-                            {item.type === 'Earned' ? '+' : '-'}
-                            {item.amount}
+                      <FFListRow
+                        key={item.id}
+                        title={item.description}
+                        subtitle={new Date(item.date).toLocaleDateString(APP_LOCALE)}
+                        badge={
+                          <span className={`font-numbers text-base font-bold ${item.type === 'Earned' ? 'text-success' : 'text-alert'}`}>
+                            {formatSignedCoins(item.type === 'Earned' ? item.amount : -item.amount)}
                           </span>
-                        </div>
-                      </FFCard>
+                        }
+                      />
                     ))}
-                  </div>
+                  </FFListCard>
                 )}
               </section>
             )}
 
-            <FFCard className="shadow-card bg-[#FDF9F4] p-4">
-              <FFSectionHeader icon={<Gift />} title="Smart spending tip" />
-              <p className="mt-4 font-body text-sm leading-6 text-slate-600">
-                Saving for one bigger reward can feel even more exciting than spending coins right away.
-              </p>
-            </FFCard>
           </>
         ) : null}
       </main>

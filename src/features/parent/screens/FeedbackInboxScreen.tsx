@@ -1,19 +1,14 @@
 import React, { useCallback, useEffect, useReducer, useState } from 'react';
-import {
-  Bell,
-  BookOpen,
-  MessageSquare,
-  Star,
-  TriangleAlert,
-} from 'lucide-react';
+import { Bell, BookOpen, MessageSquare, Star, TriangleAlert } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
+import FFListRow, { FFListCard } from '../../../shared/components/FFListRow';
+import { typeLabel } from '../../teacher/screens/feedbackLabels';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
-import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { Feedback, FeedbackRepository, FeedbackType } from '../../teacher/repositories/FeedbackRepository';
 import { logger } from '../../../core/services/logger';
@@ -50,15 +45,6 @@ function reducer(state: InboxState, action: InboxAction): InboxState {
       return state;
   }
 }
-
-const toneByType: Record<FeedbackType, string> = {
-  Appreciation: 'bg-success/10 text-success',
-  Complaint: 'bg-alert/10 text-alert',
-  Observation: 'bg-primary/5 text-primary',
-  Homework: 'bg-accent/15 text-primary',
-  Urgent: 'bg-alert/10 text-alert',
-  WeeklySummary: 'bg-primary/5 text-primary',
-};
 
 const iconByType: Record<FeedbackType, React.ReactNode> = {
   Appreciation: <Star size={18} />,
@@ -128,35 +114,20 @@ const FeedbackInboxScreen: React.FC = () => {
       />
 
       <main className="flex w-full flex-col gap-3">
-        <FFCard className="shadow-card p-4">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h1 className="font-display text-lg font-bold text-primary">Keep school communication clear</h1>
-              <p className="mt-2 font-body text-sm text-slate-500">
-                Review observations, homework notes, and urgent teacher messages in one stream.
-              </p>
-            </div>
-            <div className="rounded-ff bg-accent/15 px-4 py-3 text-center">
-              <p className="font-display text-lg font-bold text-primary">{unreadCount}</p>
-              <p className="font-body text-xs text-slate-500">Unread</p>
-            </div>
-          </div>
-        </FFCard>
-
-        <section className="space-y-4">
-          <FFSectionHeader icon={<MessageSquare />} title="Filters" />
-          <div className="flex flex-wrap gap-3">
-            {filters.map((item) => (
-              <FFButton
-                key={item}
-                variant={filter === item ? 'primary' : 'outline'}
-                onClick={() => setFilter(item)}
-              >
-                {item}
-              </FFButton>
-            ))}
-          </div>
-        </section>
+        {/* FF-176: no hero card or filter header; one scrollable chip row (the raw "WeeklySummary" code is now "Weekly summary"). */}
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter messages">
+          {filters.map((item) => (
+            <FFButton
+              key={item}
+              size="sm"
+              className="shrink-0 whitespace-nowrap"
+              variant={filter === item ? 'primary' : 'outline'}
+              onClick={() => setFilter(item)}
+            >
+              {item === 'Unread' ? `Unread (${unreadCount})` : item === 'All' ? 'All' : typeLabel(item)}
+            </FFButton>
+          ))}
+        </div>
 
         {state.status === 'loading' && inbox.length === 0 ? (
           <div className="space-y-3">
@@ -179,8 +150,7 @@ const FeedbackInboxScreen: React.FC = () => {
         ) : null}
 
         {inbox.length > 0 ? (
-          <section className="space-y-4">
-            <FFSectionHeader icon={<Bell />} title="Messages" />
+          <section className="space-y-2">
             {state.status === 'error' ? (
               <FFCard className="shadow-card border-alert/20 bg-alert/5 p-4">
                 <p className="font-body text-sm text-alert">{state.error}</p>
@@ -192,43 +162,23 @@ const FeedbackInboxScreen: React.FC = () => {
                 message="Try another filter to view the feedback items that matter right now."
               />
             ) : (
-              <div className="grid gap-3 lg:grid-cols-2">
+              <FFListCard>
                 {filteredInbox.map((item) => (
-                  <FFCard
+                  <FFListRow
                     key={item.id}
-                    hoverable
+                    leading={<span className="rounded-ff-sm bg-primary/5 p-2 text-primary">{iconByType[item.type]}</span>}
+                    title={`${item.teacherName} → ${item.childName}`}
+                    subtitle={
+                      <>
+                        <span className="block">{item.message}</span>
+                        <span className="block text-slate-500">{typeLabel(item.type)} · {new Date(item.date).toLocaleDateString(APP_LOCALE)}</span>
+                      </>
+                    }
+                    badge={!item.isRead ? <span className="rounded-full bg-accent/15 px-2.5 py-0.5 font-body text-xs font-semibold text-primary">New</span> : undefined}
                     onClick={() => navigate(`/parent/feedback/${item.id}`)}
-                    className="shadow-card p-4"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
-                          {iconByType[item.type]}
-                        </span>
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-display text-base font-semibold text-primary">{item.teacherName}</p>
-                            {!item.isRead ? (
-                              <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-primary">
-                                New
-                              </span>
-                            ) : null}
-                          </div>
-                          <p className="mt-1 font-body text-sm text-slate-500">{item.childName}</p>
-                        </div>
-                      </div>
-                      <span className={`rounded-full px-3 py-1 font-body text-xs ${toneByType[item.type]}`}>
-                        {item.type}
-                      </span>
-                    </div>
-                    <p className="mt-4 font-body text-sm leading-6 text-slate-600">{item.message}</p>
-                    <div className="mt-4 flex items-center justify-between font-body text-xs text-slate-400">
-                      <span>{new Date(item.date).toLocaleDateString(APP_LOCALE)}</span>
-                      <span>{item.severity}</span>
-                    </div>
-                  </FFCard>
+                  />
                 ))}
-              </div>
+              </FFListCard>
             )}
           </section>
         ) : null}
