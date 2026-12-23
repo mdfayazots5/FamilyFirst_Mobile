@@ -13,6 +13,7 @@ import { warmUpMasters } from './core/repositories/MasterDataRepository';
 import FFErrorBoundary from './shared/components/FFErrorBoundary';
 import { CallProvider } from './core/calls/CallProvider';
 import CallLayer from './features/calls/CallLayer';
+import WidgetSync from './core/widgets/WidgetSync';
 
 function AppContent() {
   const { user, isAuthReady } = useAuth();
@@ -51,6 +52,7 @@ function AppContent() {
         <AppRouter />
       </FFErrorBoundary>
       <CallLayer />
+      <WidgetSync />
       {permissionError && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-[100] mx-auto max-w-md rounded-xl bg-alert px-4 py-3 font-body text-sm text-white shadow-lg">
           {permissionError}

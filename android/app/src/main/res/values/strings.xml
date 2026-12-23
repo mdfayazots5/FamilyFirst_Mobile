@@ -4,4 +4,10 @@
     <string name="title_activity_main">FamilyFirst</string>
     <string name="package_name">app.familyfirst.mobile</string>
     <string name="custom_url_scheme">app.familyfirst.mobile</string>
+    <string name="widget_today_title">Today</string>
+    <string name="widget_today_description">Pending tasks and your next family events</string>
+    <string name="widget_signed_out">Open FamilyFirst to see today</string>
+    <string name="widget_no_events">No events this week</string>
+    <string name="widget_sos_label">SOS</string>
+    <string name="widget_sos_description">Opens the FamilyFirst SOS screen</string>
 </resources>

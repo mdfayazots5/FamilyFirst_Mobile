@@ -4,4 +4,8 @@
     <color name="colorPrimaryDark">#1A2E4A</color>
     <color name="colorAccent">#C8922A</color>
     <color name="appBackground">#F2F2F7</color>
+    <color name="widgetSurface">#FFFFFF</color>
+    <color name="widgetLabel">#111114</color>
+    <color name="widgetLabelSecondary">#55555C</color>
+    <color name="widgetTint">#1A2E4A</color>
 </resources>
