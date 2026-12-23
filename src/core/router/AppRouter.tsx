@@ -57,6 +57,7 @@ import NotificationHistoryScreen from '../../features/notifications/screens/Noti
 import NotificationPreferencesScreen from '../../features/notifications/screens/NotificationPreferencesScreen';
 import ProfileScreen from '../../features/profile/screens/ProfileScreen';
 import ChangePinScreen from '../../features/profile/screens/ChangePinScreen';
+import CallBackScreen from '../../features/calls/CallBackScreen';
 import ScoresReportsScreen from '../../features/reports/screens/ScoresReportsScreen';
 import WeeklyDigestScreen from '../../features/reports/screens/WeeklyDigestScreen';
 import AttendanceSummaryScreen from '../../features/reports/screens/AttendanceSummaryScreen';
@@ -303,6 +304,7 @@ const AppRouter: React.FC = () => {
         {/* Profile + notifications are per-user data: any signed-in role. */}
         <Route path="profile" element={<ProfileScreen />} />
         <Route path="profile/pin" element={<ChangePinScreen />} />
+        <Route path="call/:userId" element={<CallBackScreen />} />
         <Route path="notifications" element={<NotificationHistoryScreen />} />
         <Route path="notifications/preferences" element={<NotificationPreferencesScreen />} />
 

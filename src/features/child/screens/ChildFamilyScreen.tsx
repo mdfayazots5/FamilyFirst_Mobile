@@ -14,6 +14,7 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import FFButton from '../../../shared/components/FFButton';
+import CallFamilyCard from '../../calls/CallFamilyCard';
 import { CalendarEvent, CalendarRepository } from '../../calendar/repositories/CalendarRepository';
 import { FamilyGoal, FamilyGoalRepository } from '../../family/repositories/FamilyGoalRepository';
 import { Appreciation, ElderRepository, GrandchildStatus } from '../../elder/repositories/ElderRepository';
@@ -150,6 +151,8 @@ const ChildFamilyScreen: React.FC = () => {
                 <p className="font-body text-sm text-alert">{state.error}</p>
               </FFCard>
             ) : null}
+
+            <CallFamilyCard />
 
             <section className="space-y-4">
               <FFSectionHeader icon={<Target />} title="Family goals" />

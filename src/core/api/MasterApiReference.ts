@@ -17,6 +17,9 @@ export const MasterApiReference = {
     Me: '/auth/me',
     RevokeToken: '/auth/revoke-token',
   },
+  Calls: {
+    IceServers: '/calls/ice-servers',
+  },
   Admin: {
     Dashboard: '/admin/dashboard',
     Analytics: '/admin/analytics/overview',

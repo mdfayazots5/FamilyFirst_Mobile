@@ -16,6 +16,7 @@ import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFGreeting from '../../../shared/components/FFGreeting';
 import { FFStatRow, FFStatTile } from '../../../shared/components/FFStatTile';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
+import CallFamilyCard from '../../calls/CallFamilyCard';
 import FFShimmer from '../../../shared/components/FFShimmer';
 import { CalendarEvent, CalendarRepository, EventType } from '../../calendar/repositories/CalendarRepository';
 import { ElderEventTypeOption, ElderRepository, GrandchildStatus } from '../repositories/ElderRepository';
@@ -164,6 +165,8 @@ const ElderHomeScreen: React.FC = () => {
             >
               Emergency call
             </FFButton>
+
+            <CallFamilyCard />
 
             <section className="space-y-2">
               <FFSectionHeader icon={<Users />} title="Grandchildren" />

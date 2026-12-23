@@ -10,6 +10,8 @@ import AppRouter from './core/router/AppRouter';
 import { apiForbiddenEvent } from './core/network/apiClient';
 import { warmUpMasters } from './core/repositories/MasterDataRepository';
 import FFErrorBoundary from './shared/components/FFErrorBoundary';
+import { CallProvider } from './core/calls/CallProvider';
+import CallLayer from './features/calls/CallLayer';
 
 function AppContent() {
   const { user, isAuthReady } = useAuth();
@@ -47,6 +49,7 @@ function AppContent() {
       <FFErrorBoundary>
         <AppRouter />
       </FFErrorBoundary>
+      <CallLayer />
       {permissionError && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-[100] mx-auto max-w-md rounded-xl bg-alert px-4 py-3 font-body text-sm text-white shadow-lg">
           {permissionError}
@@ -64,7 +67,9 @@ export default function App() {
           <ReportsProvider>
             <ElderSettingsProvider>
               <LocalNotificationProvider>
-                <AppContent />
+                <CallProvider>
+                  <AppContent />
+                </CallProvider>
               </LocalNotificationProvider>
             </ElderSettingsProvider>
           </ReportsProvider>

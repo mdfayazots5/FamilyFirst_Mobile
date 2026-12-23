@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { isAxiosError } from 'axios';
-import { KeyRound, Pencil, Trash2 } from 'lucide-react';
+import { KeyRound, Pencil, Phone, Trash2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import FFAvatar from '../../../shared/components/FFAvatar';
 import FFButton from '../../../shared/components/FFButton';
@@ -18,6 +18,8 @@ import { FamilyRepository, type FamilyMember } from '../repositories/FamilyRepos
 import FamilyMemberEditor from './FamilyMemberEditor';
 import MemberPinEditor from './MemberPinEditor';
 import { roleLabel } from './memberLabels';
+import { useCall } from '../../../core/calls/CallProvider';
+import { canCall } from '../../calls/CallFamilyCard';
 
 /**
  * Member Details, Edit and PIN pages (FF-171). The list (/parent/members) only shows a name and one line; everything
@@ -74,6 +76,8 @@ export const MemberDetailScreen: React.FC = () => {
   const navigate = useNavigate();
   const state = useMember();
   const { familyId, memberId, isFamilyAdmin, canManagePins, canChangeAccess } = state;
+  const { user } = useAuth();
+  const { call, isSupported, state: callState } = useCall();
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState('');
@@ -124,6 +128,12 @@ export const MemberDetailScreen: React.FC = () => {
             </FFCard>
           ) : (
             <div className="space-y-2">
+              {isSupported && member.userId && member.userId !== user?.id && canCall(user?.role, member.role) ? (
+                <FFButton className="w-full" icon={<Phone className="h-4 w-4" />} disabled={callState.phase !== 'idle'}
+                  onClick={() => call(member.userId as string, member.displayName || member.name, member.phone)}>
+                  Call {(member.displayName || member.name).split(' ')[0]}
+                </FFButton>
+              ) : null}
               {isFamilyAdmin ? (
                 <FFButton className="w-full" icon={<Pencil className="h-4 w-4" />} onClick={() => navigate(`/parent/members/${memberId}/edit`)}>
                   Edit member
