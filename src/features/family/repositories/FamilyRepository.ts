@@ -14,7 +14,7 @@ import {
 export interface FamilyMember {
   id: string;
   memberId?: string;
-  /** User GUID — required by POST /auth/verify-pin for the Child/Elder device handover. */
+  /** User GUID. */
   userId?: string;
   displayName?: string;
   name: string;
@@ -141,16 +141,13 @@ export const FamilyRepository = {
   getLinkTypes: async (): Promise<Array<{ code: string; label: string }>> =>
     (await getMasters('FamilyLinkType')).map((item) => ({ code: item.code, label: item.name })),
 
-  createFamily: async (name: string, city: string): Promise<Family> => {
-    const response = await apiClient.post<ApiResponse<Family>>(MasterApiReference.Families.Root, { familyName: name, city });
-    return requireApiData(response.data, 'FamilyRepository.createFamily');
-  },
-
   addMember: async (familyId: string, member: {
     name: string;
     phone: string;
     role: AssignableFamilyRole;
     linkType: string;
+    /** The member's first 6-digit PIN; the FamilyAdmin shares it and the member changes it after signing in. */
+    pin: string;
   }): Promise<FamilyMember> => {
     const digits = toIndianMobileDigits(member.phone);
     if (!isValidIndianMobile(digits)) {
@@ -168,6 +165,7 @@ export const FamilyRepository = {
         FullName: member.name,
         Role: member.role,
         LinkType: member.linkType,
+        Pin: member.pin,
       },
     );
     return mapMemberDto(response.data.data as FamilyMemberDto);
@@ -204,7 +202,7 @@ export const FamilyRepository = {
     }
   },
 
-  /** PUT /families/{familyId}/members/{memberId}/pin — Parent/FamilyAdmin sets a Child/Elder 4-digit PIN. */
+  /** PUT /families/{familyId}/members/{memberId}/pin — the FamilyAdmin sets or resets a member's 6-digit PIN (FF-174). */
   setMemberPin: async (familyId: string, memberId: string, pin: string): Promise<void> => {
     const response = await apiClient.put<ApiResponse<boolean>>(
       resolvePath(MasterApiReference.Families.MemberPin, { familyId, memberId }),

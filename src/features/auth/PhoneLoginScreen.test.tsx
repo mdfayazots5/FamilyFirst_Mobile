@@ -1,24 +1,67 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AxiosError, AxiosHeaders } from 'axios';
-import { MemoryRouter } from 'react-router-dom';
-import { expect, it, vi } from 'vitest';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AuthRepository } from '../../core/repositories/AuthRepository';
 import PhoneLoginScreen from './PhoneLoginScreen';
 
+const handleAuthResponse = vi.fn();
 vi.mock('../../core/auth/AuthContext', () => ({
-  useAuth: () => ({ handleAuthResponse: vi.fn() }),
+  useAuth: () => ({ handleAuthResponse }),
 }));
 
-it('shows the wrong-password message below the sign-in button and lets the user retry', async () => {
+const renderScreen = () => render(
+  <MemoryRouter initialEntries={['/login']}>
+    <Routes>
+      <Route path="/login" element={<PhoneLoginScreen />} />
+      <Route path="/" element={<p>Signed-in home</p>} />
+    </Routes>
+  </MemoryRouter>,
+);
+const pressPin = (pin: string) => pin.split('').forEach((digit) => fireEvent.click(screen.getByRole('button', { name: digit })));
+const enterPhone = (value: string) => fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value } });
+
+beforeEach(() => { handleAuthResponse.mockReset(); vi.restoreAllMocks(); });
+afterEach(() => cleanup());
+
+it('signs every role in with mobile number and a 6-digit PIN, submitting on the sixth digit (FF-174)', async () => {
+  const login = vi.spyOn(AuthRepository, 'loginWithPin').mockResolvedValue({ accessToken: 'a', refreshToken: 'r', user: { id: 'u', role: 'PARENT' } } as never);
+  renderScreen();
+  enterPhone('9000000003');
+  pressPin('25801');
+  expect(login).not.toHaveBeenCalled();
+  pressPin('4');
+  await waitFor(() => expect(login).toHaveBeenCalledWith('9000000003', '+91', '258014'));
+  expect(await screen.findByText('Signed-in home')).toBeInTheDocument();
+  expect(handleAuthResponse).toHaveBeenCalledTimes(1);
+});
+
+it('has no OTP, password or child-switch option', () => {
+  renderScreen();
+  expect(screen.queryByText(/otp/i)).toBeNull();
+  expect(screen.queryByLabelText(/password/i)).toBeNull();
+  expect(screen.queryByText(/child or elder/i)).toBeNull();
+});
+
+it('asks for a valid mobile number before sending the PIN', async () => {
+  const login = vi.spyOn(AuthRepository, 'loginWithPin');
+  renderScreen();
+  enterPhone('12345');
+  pressPin('258014');
+  expect(await screen.findByRole('alert')).toHaveTextContent(/valid 10-digit/i);
+  expect(login).not.toHaveBeenCalled();
+});
+
+it("shows the API's own message and clears the PIN when sign-in is refused, then allows a retry", async () => {
   const message = 'Invalid user credentials.';
   const statusMessage = 'Request failed with status code 401';
-  const login = vi.spyOn(AuthRepository, 'loginWithPassword').mockRejectedValueOnce(new AxiosError(
+  const login = vi.spyOn(AuthRepository, 'loginWithPin').mockRejectedValueOnce(new AxiosError(
     statusMessage,
     'ERR_BAD_REQUEST',
     undefined,
     undefined,
     {
-      data: { succeeded: false, data: null, message, errors: [{ code: 'Invalid_Token', message }] },
+      data: { succeeded: false, data: null, message, errors: [{ code: 'Invalid_User', message }] },
       status: 401,
       statusText: 'Unauthorized',
       headers: {},
@@ -26,26 +69,15 @@ it('shows the wrong-password message below the sign-in button and lets the user 
     },
   )).mockRejectedValueOnce(new Error('Network unavailable'));
 
-  render(<MemoryRouter><PhoneLoginScreen /></MemoryRouter>);
-  fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '9000000003' } });
-  const password = screen.getByLabelText('Password', { exact: true });
-  const submit = screen.getByRole('button', { name: 'Sign in' });
-  expect(screen.queryByRole('alert')).toBeNull();
-  fireEvent.change(password, { target: { value: 'incorrect' } });
-  fireEvent.click(submit);
-
-  const alert = await screen.findByRole('alert');
-  expect(alert).toHaveTextContent(message);
-  expect(submit.nextElementSibling).toBe(alert);
+  renderScreen();
+  enterPhone('9000000003');
+  pressPin('135790');
+  expect(await screen.findByRole('alert')).toHaveTextContent(message);
   expect(screen.queryByText(statusMessage)).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Try Again' })).toBeNull();
+  expect(screen.getByRole('group', { name: /0 of 6 digits/ })).toBeInTheDocument();
+  expect(handleAuthResponse).not.toHaveBeenCalled();
 
-  expect(submit).toBeEnabled();
-  fireEvent.click(submit);
+  pressPin('135791');
+  await waitFor(() => expect(login).toHaveBeenCalledTimes(2));
   expect(await screen.findByRole('alert')).toHaveTextContent('Unable to sign in right now. Please try again.');
-  expect(login).toHaveBeenCalledTimes(2);
-  expect(login).toHaveBeenLastCalledWith('9000000003', '+91', 'incorrect');
-
-  fireEvent.change(password, { target: { value: 'another-password' } });
-  expect(screen.queryByRole('alert')).toBeNull();
 });

@@ -56,7 +56,9 @@ it('serializes the selected Elder role and a local phone number in the invite re
   fireEvent.change(select, { target: { value: 'elder' } });
   fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Test Member' } });
   const phone = screen.getByLabelText('Phone number');
-  const submit = screen.getByRole('button', { name: 'Send invite' });
+  const submit = screen.getByRole('button', { name: 'Add member' });
+  const pin = screen.getByLabelText(/First PIN/);
+  fireEvent.change(pin, { target: { value: '482913' } });
   fireEvent.change(phone, { target: { value: '+91 1234' } });
   fireEvent.click(submit);
   expect(await screen.findByText('Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.')).toBeInTheDocument();
@@ -64,6 +66,15 @@ it('serializes the selected Elder role and a local phone number in the invite re
 
   fireEvent.change(phone, { target: { value: '90000 00099' } });
   fireEvent.change(screen.getByLabelText('Relationship'), { target: { value: 'Grandmother' } });
+  // FF-174: the FamilyAdmin gives the member a 6-digit first PIN; a short or trivial PIN is refused on the phone.
+  fireEvent.change(pin, { target: { value: '1234' } });
+  fireEvent.click(submit);
+  expect(await screen.findByText(/exactly 6 digits/i)).toBeInTheDocument();
+  fireEvent.change(pin, { target: { value: '111111' } });
+  fireEvent.click(submit);
+  expect(await screen.findByText(/two different digits/i)).toBeInTheDocument();
+  expect(adapter.mock.calls.some(([config]) => config.url?.endsWith('/members'))).toBe(false);
+  fireEvent.change(pin, { target: { value: '482913' } });
   fireEvent.click(submit);
 
   await waitFor(() => {
@@ -73,6 +84,7 @@ it('serializes the selected Elder role and a local phone number in the invite re
       FullName: 'Test Member',
       Role: 6,
       LinkType: 'Grandmother',
+      Pin: '482913',
     }));
   });
   expect(await screen.findByText('Test Member has been added')).toBeInTheDocument();

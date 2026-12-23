@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, LogOut, Settings, Star } from 'lucide-react';
+import { Bell, KeyRound, LogOut, Settings, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { UserRole } from '../../../core/auth/UserRole';
@@ -47,6 +47,7 @@ const ProfileScreen: React.FC = () => {
       : []),
     { label: 'Settings', description: user?.role === UserRole.SUPER_ADMIN ? 'Platform configuration and feature flags' : 'Your account settings', icon: <Settings />, onClick: () => navigate(settingsPathFor(user?.role)) },
     { label: 'Notifications', description: 'Alerts, quiet hours and digest timing', icon: <Bell />, onClick: () => navigate('/notifications/preferences') },
+    { label: 'Change PIN', description: 'The 6-digit PIN you sign in with (once in 24 hours)', icon: <KeyRound />, onClick: () => navigate('/profile/pin') },
   ];
 
   return (

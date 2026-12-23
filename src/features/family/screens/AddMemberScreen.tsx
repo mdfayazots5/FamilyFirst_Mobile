@@ -14,10 +14,12 @@ import {
 } from '../repositories/FamilyRepository';
 import { useAuth } from '../../../core/auth/AuthContext';
 import { INDIA_COUNTRY_CODE, INDIAN_MOBILE_LENGTH, toIndianMobileDigits } from '../../../core/utils/indianPhone';
+import { PIN_LENGTH, pinProblem, toPinDigits } from '../../../core/utils/pin';
 
 type State = {
   name: string;
   phone: string;
+  pin: string;
   roleId: string;
   linkType: string;
   roleOptions: FamilyInviteRoleOption[];
@@ -28,7 +30,7 @@ type State = {
 };
 
 type Action =
-  | { type: 'SET_FIELD'; field: 'name' | 'phone' | 'roleId' | 'linkType'; value: string }
+  | { type: 'SET_FIELD'; field: 'name' | 'phone' | 'pin' | 'roleId' | 'linkType'; value: string }
   | { type: 'SET_ROLE_OPTIONS'; roleOptions: FamilyInviteRoleOption[] }
   | { type: 'SET_OPTIONS_LOADING'; isOptionsLoading: boolean }
   | { type: 'SET_SUBMITTING'; isSubmitting: boolean }
@@ -38,6 +40,7 @@ type Action =
 const initialState: State = {
   name: '',
   phone: '',
+  pin: '',
   roleId: '',
   linkType: 'Mother',
   roleOptions: [],
@@ -109,6 +112,12 @@ const AddMemberScreen: React.FC = () => {
       return;
     }
 
+    const pinIssue = pinProblem(state.pin);
+    if (pinIssue) {
+      dispatch({ type: 'SET_ERROR', error: pinIssue });
+      return;
+    }
+
     dispatch({ type: 'SET_SUBMITTING', isSubmitting: true });
     dispatch({ type: 'SET_ERROR', error: null });
 
@@ -118,6 +127,7 @@ const AddMemberScreen: React.FC = () => {
         phone: state.phone,
         role: role.value,
         linkType: state.linkType,
+        pin: state.pin,
       });
       dispatch({ type: 'SET_SUCCESS', isSuccess: true });
     } catch (caughtError: unknown) {
@@ -134,7 +144,7 @@ const AddMemberScreen: React.FC = () => {
   if (state.isSuccess) {
     return (
       <div className="page-enter">
-        <FFPageHeader title="Member added" subtitle="The invite is ready to continue" />
+        <FFPageHeader title="Member added" subtitle="Share their PIN with them" />
         <main>
           <FFCard className="space-y-3 p-4 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-ff bg-success/10 text-success">
@@ -143,7 +153,7 @@ const AddMemberScreen: React.FC = () => {
             <div>
               <p className="font-display text-lg font-bold text-primary">{state.name} has been added</p>
               <p className="mt-2 text-sm text-gray-500">
-                You can go back to the family list or add another person right away.
+                Share the {PIN_LENGTH}-digit PIN you set with {state.name}. They sign in with their mobile number and that PIN, and can change it in Profile.
               </p>
             </div>
             <div className="flex gap-3">
@@ -226,6 +236,26 @@ const AddMemberScreen: React.FC = () => {
                       10-digit Indian mobile number.
                     </p>
                   </div>
+                  <div>
+                    <label htmlFor="memberPin" className={labelClass}>
+                      First PIN ({PIN_LENGTH} digits)
+                    </label>
+                    <input
+                      id="memberPin"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={PIN_LENGTH}
+                      aria-describedby="memberPinHint"
+                      value={state.pin}
+                      onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'pin', value: toPinDigits(event.target.value) })}
+                      placeholder="e.g. 482913"
+                      className={stackedFieldClass}
+                    />
+                    <p id="memberPinHint" className="mt-0.5 text-xs text-gray-500">
+                      Share this PIN with them. They can change it after they sign in.
+                    </p>
+                  </div>
                 </div>
 
                 <FFFieldGrid>
@@ -270,7 +300,7 @@ const AddMemberScreen: React.FC = () => {
                 ) : null}
 
                 <FFButton type="submit" className="w-full" isLoading={state.isSubmitting} icon={<Users className="h-4 w-4" />}>
-                  Send invite
+                  Add member
                 </FFButton>
               </form>
             ) : null}

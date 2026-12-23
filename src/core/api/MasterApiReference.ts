@@ -12,9 +12,6 @@ export const resolvePath = (path: string, params: Record<string, string>) =>
 export const MasterApiReference = {
   Auth: {
     Login: '/auth/login',
-    SendOtp: '/auth/send-otp',
-    VerifyOtp: '/auth/verify-otp',
-    VerifyPin: '/auth/verify-pin',
     SetPin: '/auth/set-pin',
     RefreshToken: '/auth/refresh-token',
     Me: '/auth/me',
@@ -25,6 +22,7 @@ export const MasterApiReference = {
     Analytics: '/admin/analytics/overview',
     Families: '/admin/families',
     FamilyDetail: '/admin/families/:familyId',
+    FamilyAdminPin: '/admin/families/:familyId/admin-pin',
     RewardCatalog: '/admin/rewards/catalog',
     RewardCatalogItem: '/admin/rewards/catalog/:rewardId',
     TaskTemplates: '/admin/task-templates',

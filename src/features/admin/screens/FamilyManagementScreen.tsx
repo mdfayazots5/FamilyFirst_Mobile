@@ -12,10 +12,12 @@ import FFShimmer from '../../../shared/components/FFShimmer';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
+import FFFab from '../../../shared/components/FFFab';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 import { APP_LOCALE } from '../../../core/utils/format';
 
 const FamilyManagementScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = (searchParams.get('query') ?? '').slice(0, 100);
   // Statuses come from the live AdminFamilyStatus lookup (FF-083); 'All' is the screen's no-filter choice.
@@ -36,7 +38,10 @@ const FamilyManagementScreen: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 page-enter">
+    <div className="space-y-4 pb-20 page-enter">
+
+      {/* FF-174: only the SuperAdmin adds a family (with its FamilyAdmin and first PIN). */}
+      <FFFab label="Add family" onClick={() => navigate('/admin/families/new')} />
 
       {/* Search */}
       <div className="relative">

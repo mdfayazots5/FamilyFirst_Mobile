@@ -92,41 +92,25 @@ function mapApiAuthResponse(raw: ApiAuthResponseRaw): AuthResponse {
   };
 }
 
-interface SendOtpResponse {
-  otpToken: string;
-}
-
 // India-only (founder decision 2026-11-22): callers always pass INDIA_COUNTRY_CODE ('+91')
 // from core/utils/indianPhone.ts. There is no country picker.
 
 export const AuthRepository = {
-  loginWithPassword: async (phoneNumber: string, countryCode: string, password: string): Promise<AuthResponse> => {
+  /** POST /auth/login — the one sign-in for every role: mobile number + 6-digit PIN (FF-174). No OTP, no password. */
+  loginWithPin: async (phoneNumber: string, countryCode: string, pin: string): Promise<AuthResponse> => {
     const response = await apiClient.post<ApiResponse<ApiAuthResponseRaw>>(
       MasterApiReference.Auth.Login,
-      { phoneNumber, countryCode, password },
+      { phoneNumber, countryCode, pin },
     );
     return mapApiAuthResponse(requireApiData(response.data, 'AuthRepository.auth'));
   },
 
-  /** POST /auth/set-pin — change the signed-in user's own PIN; currentPin is required when a PIN exists (FF-054). */
+  /**
+   * POST /auth/set-pin — change the signed-in user's own PIN; currentPin is required when a PIN exists (FF-054).
+   * The API allows one own change per 24 hours and answers 400 with the time it opens again (FF-174).
+   */
   setPin: async (pin: string, currentPin: string): Promise<void> => {
     await apiClient.post<ApiResponse<boolean>>(MasterApiReference.Auth.SetPin, { pin, currentPin });
-  },
-
-  sendOtp: async (phoneNumber: string, countryCode: string) => {
-    const response = await apiClient.post<ApiResponse<SendOtpResponse>>(MasterApiReference.Auth.SendOtp, { phoneNumber, countryCode });
-    return requireApiData(response.data, 'AuthRepository.sendOtp');
-  },
-
-  verifyOtp: async (phoneNumber: string, otpToken: string, otpCode: string): Promise<AuthResponse> => {
-    const response = await apiClient.post<ApiResponse<ApiAuthResponseRaw>>(MasterApiReference.Auth.VerifyOtp, { phoneNumber, otpToken, otpCode });
-    return mapApiAuthResponse(requireApiData(response.data, 'AuthRepository.auth'));
-  },
-
-  /** POST /auth/verify-pin — child or elder signs in with their own mobile number and 4-digit PIN (FF-173). */
-  verifyPinByPhone: async (phoneNumber: string, countryCode: string, pin: string): Promise<AuthResponse> => {
-    const response = await apiClient.post<ApiResponse<ApiAuthResponseRaw>>(MasterApiReference.Auth.VerifyPin, { phoneNumber, countryCode, pin });
-    return mapApiAuthResponse(requireApiData(response.data, 'AuthRepository.auth'));
   },
 
   getMe: async (): Promise<AuthResponse['user']> => {

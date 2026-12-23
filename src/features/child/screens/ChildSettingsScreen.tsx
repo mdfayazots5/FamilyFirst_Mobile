@@ -64,7 +64,7 @@ const ChildSettingsScreen: React.FC = () => {
         </section>
 
         <FFLinkList items={[
-          { label: 'Change PIN', description: 'Change the 4-digit PIN you use to sign in', icon: <Lock />, onClick: () => navigate('/child/settings/pin') },
+          { label: 'Change PIN', description: 'Change the 6-digit PIN you use to sign in', icon: <Lock />, onClick: () => navigate('/profile/pin') },
         ]} />
 
         <FFButton variant="outline" onClick={() => navigate('/child')}>

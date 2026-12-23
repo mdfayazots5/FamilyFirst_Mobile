@@ -3,6 +3,7 @@ import { type FormEvent, useRef, useState } from 'react';
 import type { ApiResponse } from '../../../core/network/apiTypes';
 import FFButton from '../../../shared/components/FFButton';
 import FFErrorState from '../../../shared/components/FFErrorState';
+import { PIN_LENGTH, pinProblem, toPinDigits } from '../../../core/utils/pin';
 import { FamilyRepository, type FamilyMember } from '../repositories/FamilyRepository';
 
 interface Props {
@@ -16,18 +17,10 @@ interface Props {
 const fieldClass =
   'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 text-center font-numbers text-lg tracking-[0.5em] text-primary';
 
-const toPinDigits = (value: string) => value.replace(/\D/g, '').slice(0, 4);
-
-/** Same rule as the API (PinValidator): exactly 4 digits and not all the same digit. */
-const pinProblem = (pin: string): string | null => {
-  if (pin.length !== 4) return 'Enter exactly 4 digits.';
-  if (new Set(pin).size === 1) return 'Use at least two different digits (not 1111).';
-  return null;
-};
-
 /**
- * Parent / FamilyAdmin sets or resets a Child or Elder's 4-digit sign-in PIN
- * (PUT /families/{familyId}/members/{memberId}/pin). Saving also clears any PIN lockout.
+ * The FamilyAdmin sets or resets any member's 6-digit sign-in PIN (FF-174)
+ * (PUT /families/{familyId}/members/{memberId}/pin), then shares it. Saving also unlocks the account, and the member
+ * may change the PIN at once (the once-a-day limit starts with their own first change).
  */
 export default function MemberPinEditor({ familyId, member, memberId, onCancel, onSaved }: Props) {
   const [pin, setPin] = useState('');
@@ -65,8 +58,8 @@ export default function MemberPinEditor({ familyId, member, memberId, onCancel, 
   return (
     <form onSubmit={(event) => void save(event)} className="mt-3 space-y-3 border-t border-primary/10 pt-3" noValidate>
       <p className="text-sm text-slate-600">
-        Set a 4-digit PIN for <span className="font-semibold text-primary">{memberName}</span>. They use it on
-        &ldquo;Child or elder? Sign in with your PIN&rdquo; on the login page, with their mobile number. Saving also unlocks the account if it was locked.
+        Set a {PIN_LENGTH}-digit PIN for <span className="font-semibold text-primary">{memberName}</span> and share it with them.
+        They sign in with their mobile number and this PIN, and can change it in Profile. Saving also unlocks the account if it was locked.
       </p>
       <div className="grid grid-cols-2 gap-3">
         <label className="block font-body text-[13px] font-semibold text-primary">
@@ -75,7 +68,7 @@ export default function MemberPinEditor({ familyId, member, memberId, onCancel, 
             type="password"
             inputMode="numeric"
             autoComplete="new-password"
-            maxLength={4}
+            maxLength={PIN_LENGTH}
             value={pin}
             onChange={(event) => { setPin(toPinDigits(event.target.value)); setError(''); }}
             className={fieldClass}
@@ -88,7 +81,7 @@ export default function MemberPinEditor({ familyId, member, memberId, onCancel, 
             type="password"
             inputMode="numeric"
             autoComplete="new-password"
-            maxLength={4}
+            maxLength={PIN_LENGTH}
             value={confirmPin}
             onChange={(event) => { setConfirmPin(toPinDigits(event.target.value)); setError(''); }}
             className={fieldClass}

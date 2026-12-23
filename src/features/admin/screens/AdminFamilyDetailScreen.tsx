@@ -1,7 +1,8 @@
-import { Users } from 'lucide-react';
+import { KeyRound, Users } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 import FFBadge from '../../../shared/components/FFBadge';
+import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFErrorState from '../../../shared/components/FFErrorState';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
@@ -56,6 +57,10 @@ export default function AdminFamilyDetailScreen() {
               ))}
             </dl>
           </FFCard>
+
+          <FFButton className="w-full" variant="outline" icon={<KeyRound className="h-4 w-4" />} onClick={() => navigate(`/admin/families/${familyId}/admin-pin`)}>
+            Reset administrator PIN
+          </FFButton>
 
           <section className="space-y-3" aria-label="Family members">
             <FFSectionHeader icon={<Users className="h-[18px] w-[18px]" />} title="Family members" />

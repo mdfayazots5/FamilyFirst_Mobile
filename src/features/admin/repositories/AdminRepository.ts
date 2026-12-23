@@ -3,6 +3,7 @@ import apiClient from '../../../core/network/apiClient';
 import { MasterApiReference, resolvePath } from '../../../core/api/MasterApiReference';
 import type { ApiResponse } from '../../../core/network/apiTypes';
 import { requireApiData } from '../../../core/network/apiTypes';
+import { toIndianE164 } from '../../../core/utils/indianPhone';
 import type { PillarTag } from '../../tasks/repositories/TaskRepository';
 
 export interface AdminDashboardStats {
@@ -242,6 +243,32 @@ export const AdminRepository = {
     const response = await apiClient.get<ApiResponse<AdminFamilyPage>>(MasterApiReference.Admin.Families, { params, signal });
     const page = requireApiData(response.data, 'AdminRepository.getFamilies');
     return { ...page, items: page.items.map(mapFamilyDto) };
+  },
+
+  /** POST /admin/families — the SuperAdmin adds a family with its FamilyAdmin and first 6-digit PIN (FF-174). */
+  createFamily: async (input: { familyName: string; city: string; adminName: string; adminPhone: string; pin: string }) => {
+    const response = await apiClient.post<ApiResponse<{ familyId: string; familyName: string; adminName: string }>>(
+      MasterApiReference.Admin.Families,
+      {
+        familyName: input.familyName,
+        city: input.city || null,
+        adminName: input.adminName,
+        adminPhoneNumber: toIndianE164(input.adminPhone),
+        pin: input.pin,
+      },
+    );
+    return requireApiData(response.data, 'AdminRepository.createFamily');
+  },
+
+  /** PUT /admin/families/{familyId}/admin-pin — the SuperAdmin sets or resets the FamilyAdmin's PIN (FF-174). */
+  setFamilyAdminPin: async (familyId: string, pin: string): Promise<void> => {
+    const response = await apiClient.put<ApiResponse<boolean>>(
+      resolvePath(MasterApiReference.Admin.FamilyAdminPin, { familyId }),
+      { pin },
+    );
+    if (!requireApiData(response.data, 'AdminRepository.setFamilyAdminPin')) {
+      throw new Error('The PIN could not be saved.');
+    }
   },
 
   getFamilyDetail: async (familyId: string): Promise<AdminFamilyDetail> => {

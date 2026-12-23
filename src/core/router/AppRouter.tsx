@@ -6,18 +6,14 @@ import { AppConfig } from '../config/appConfig';
 import { RouteRoles } from './routeRoles';
 import SplashScreen from '../../features/auth/SplashScreen';
 import PhoneLoginScreen from '../../features/auth/PhoneLoginScreen';
-import OtpVerifyScreen from '../../features/auth/OtpVerifyScreen';
-import ChildLoginScreen from '../../features/auth/ChildLoginScreen';
 import AppNavShell from '../../shared/layouts/AppNavShell';
 
 import ParentHomeScreen from '../../features/parent/screens/ParentHomeScreen';
 import ChildDetailScreen from '../../features/parent/screens/ChildDetailScreen';
-import FamilySetupWizard from '../../features/family/screens/FamilySetupWizard';
 import FamilyMembersScreen from '../../features/family/screens/FamilyMembersScreen';
 import RoutineTaskDetailScreen from '../../features/tasks/screens/RoutineTaskDetailScreen';
 import { VaccinationAddScreen, VaccinationDetailScreen } from '../../features/medical/screens/VaccinationScreens';
 import SafeZoneDetailScreen from '../../features/safety/screens/SafeZoneDetailScreen';
-import ChildPinScreen from '../../features/child/screens/ChildPinScreen';
 import { FeedbackDetailScreen as TeacherFeedbackDetailScreen, FeedbackEditScreen } from '../../features/teacher/screens/FeedbackScreens';
 import { RewardAddScreen, RewardDetailScreen, RewardEditScreen } from '../../features/parent/screens/RewardScreens';
 import { GoalAddScreen, GoalDetailScreen, GoalEditScreen } from '../../features/family/screens/GoalScreens';
@@ -49,6 +45,7 @@ import ElderSendAppreciationScreen from '../../features/elder/screens/ElderSendA
 import ElderSettingsScreen from '../../features/elder/screens/ElderSettingsScreen';
 import AdminDashboardScreen from '../../features/admin/screens/AdminDashboardScreen';
 import FamilyManagementScreen from '../../features/admin/screens/FamilyManagementScreen';
+import { AdminAddFamilyScreen, AdminFamilyAdminPinScreen } from '../../features/admin/screens/AdminFamilyScreens';
 import AdminFamilyDetailScreen from '../../features/admin/screens/AdminFamilyDetailScreen';
 import TaskTemplatesScreen, { TaskTemplateAddScreen, TaskTemplateDetailScreen } from '../../features/admin/screens/TaskTemplatesScreen';
 import { RewardCatalogAddScreen, RewardCatalogDetailScreen, RewardCatalogEditScreen } from '../../features/admin/screens/RewardCatalogScreens';
@@ -59,6 +56,7 @@ import FamilyAdminPanelScreen from '../../features/family_admin/screens/FamilyAd
 import NotificationHistoryScreen from '../../features/notifications/screens/NotificationHistoryScreen';
 import NotificationPreferencesScreen from '../../features/notifications/screens/NotificationPreferencesScreen';
 import ProfileScreen from '../../features/profile/screens/ProfileScreen';
+import ChangePinScreen from '../../features/profile/screens/ChangePinScreen';
 import ScoresReportsScreen from '../../features/reports/screens/ScoresReportsScreen';
 import WeeklyDigestScreen from '../../features/reports/screens/WeeklyDigestScreen';
 import AttendanceSummaryScreen from '../../features/reports/screens/AttendanceSummaryScreen';
@@ -146,13 +144,6 @@ const RoleRedirect: React.FC = () => {
   }
 };
 
-/** Family setup is only for a signed-in user who has no family yet (MOB-011). */
-const FamilySetupRoute: React.FC = () => {
-  const { user } = useAuth();
-  if (user?.familyId) return <Navigate to="/" replace />;
-  return <FamilySetupWizard />;
-};
-
 const familyModuleRoles = RouteRoles.familyMember;
 const guardianRoles = RouteRoles.guardian;
 
@@ -165,10 +156,10 @@ const AppRouter: React.FC = () => {
     <Routes>
       <Route path="/splash" element={<SplashScreen />} />
       <Route path="/login" element={<PhoneLoginScreen />} />
-      <Route path="/otp-verify" element={<OtpVerifyScreen />} />
-      <Route path="/child-login" element={<ChildLoginScreen />} />
-
-      <Route path="/family-setup" element={<ProtectedRoute><FamilySetupRoute /></ProtectedRoute>} />
+      {/* FF-174: one sign-in (mobile + PIN). No OTP, no self sign-up: the SuperAdmin adds a family, the FamilyAdmin adds members. */}
+      <Route path="/otp-verify" element={<Navigate to="/login" replace />} />
+      <Route path="/child-login" element={<Navigate to="/login" replace />} />
+      <Route path="/family-setup" element={<Navigate to="/login" replace />} />
 
       <Route path="vault/share/:token" element={<ShareDocumentViewScreen />} />
       <Route path="medical/emergency-card/:token" element={<EmergencyCardPublicRoute />} />
@@ -249,7 +240,7 @@ const AppRouter: React.FC = () => {
           <Route path="child/scores" element={<MyScoresScreen />} />
           <Route path="child/family" element={<ChildFamilyScreen />} />
           <Route path="child/settings" element={<ChildSettingsScreen />} />
-          <Route path="child/settings/pin" element={<ChildPinScreen />} />
+          <Route path="child/settings/pin" element={<Navigate to="/profile/pin" replace />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={[UserRole.ELDER]}><Outlet /></ProtectedRoute>}>
@@ -261,7 +252,9 @@ const AppRouter: React.FC = () => {
         <Route element={<ProtectedRoute allowedRoles={[UserRole.SUPER_ADMIN]}><Outlet /></ProtectedRoute>}>
           <Route path="admin" element={<AdminDashboardScreen />} />
           <Route path="admin/families" element={<FamilyManagementScreen />} />
+          <Route path="admin/families/new" element={<AdminAddFamilyScreen />} />
           <Route path="admin/families/:familyId" element={<AdminFamilyDetailScreen />} />
+          <Route path="admin/families/:familyId/admin-pin" element={<AdminFamilyAdminPinScreen />} />
           <Route path="admin/task-templates" element={<TaskTemplatesScreen />} />
           <Route path="admin/task-templates/new" element={<TaskTemplateAddScreen />} />
           <Route path="admin/task-templates/:templateId" element={<TaskTemplateDetailScreen />} />
@@ -309,6 +302,7 @@ const AppRouter: React.FC = () => {
 
         {/* Profile + notifications are per-user data: any signed-in role. */}
         <Route path="profile" element={<ProfileScreen />} />
+        <Route path="profile/pin" element={<ChangePinScreen />} />
         <Route path="notifications" element={<NotificationHistoryScreen />} />
         <Route path="notifications/preferences" element={<NotificationPreferencesScreen />} />
 

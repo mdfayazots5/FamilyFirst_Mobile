@@ -24,8 +24,6 @@ import { roleLabel } from './memberLabels';
  * else, and every action, lives here. Routes: /parent/members/:memberId, …/edit, …/pin.
  */
 
-const isPinRole = (role: UserRole) => role === UserRole.CHILD || role === UserRole.ELDER;
-
 function useMember() {
   const { memberId } = useParams();
   const { user } = useAuth();
@@ -39,8 +37,10 @@ function useMember() {
   const member = members.find((item) => (item.memberId ?? item.id) === memberId);
   const adminCount = members.filter((item) => item.role === UserRole.FAMILY_ADMIN).length;
   const isFamilyAdmin = user?.role === UserRole.FAMILY_ADMIN;
-  const canManagePins = isFamilyAdmin || user?.role === UserRole.PARENT;
-  const canChangeAccess = !!member && member.id !== user?.id && (member.role !== UserRole.FAMILY_ADMIN || adminCount > 1);
+  // FF-174: only the FamilyAdmin sets or resets a member's PIN (any role). Your own PIN: Profile → Change PIN.
+  const isSelf = !!member && (member.userId ?? member.id) === user?.id;
+  const canManagePins = isFamilyAdmin && !!member && !isSelf;
+  const canChangeAccess = !!member && !isSelf && (member.role !== UserRole.FAMILY_ADMIN || adminCount > 1);
   return { familyId, memberId: memberId ?? '', member, resource, isFamilyAdmin, canManagePins, canChangeAccess };
 }
 
@@ -129,7 +129,7 @@ export const MemberDetailScreen: React.FC = () => {
                   Edit member
                 </FFButton>
               ) : null}
-              {canManagePins && isPinRole(member.role) ? (
+              {canManagePins ? (
                 <FFButton className="w-full" variant="outline" icon={<KeyRound className="h-4 w-4" />} onClick={() => navigate(`/parent/members/${memberId}/pin`)}>
                   Set PIN
                 </FFButton>
@@ -181,8 +181,8 @@ export const MemberPinScreen: React.FC = () => {
   const { familyId, memberId, canManagePins } = state;
   return (
     <MemberFrame title="Set PIN" state={state}>
-      {(member) => !canManagePins || !familyId || !isPinRole(member.role) ? (
-        <FFEmptyState title="No PIN to set" message="Only a Child or Elder signs in with a PIN."
+      {(member) => !canManagePins || !familyId ? (
+        <FFEmptyState title="No PIN to set" message="Only the family administrator sets a member's PIN. Change your own PIN in Profile."
           actionLabel="Back" onAction={() => navigate(`/parent/members/${memberId}`)} />
       ) : (
         <FFCard className={`p-3 ${flatEditor}`}>

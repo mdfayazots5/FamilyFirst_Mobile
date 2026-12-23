@@ -67,9 +67,6 @@ export const apiForbiddenEvent = 'familyfirst:api-forbidden';
 
 const anonymousAuthPaths = new Set<string>([
   MasterApiReference.Auth.Login,
-  MasterApiReference.Auth.SendOtp,
-  MasterApiReference.Auth.VerifyOtp,
-  MasterApiReference.Auth.VerifyPin,
   MasterApiReference.Auth.RefreshToken,
 ]);
 

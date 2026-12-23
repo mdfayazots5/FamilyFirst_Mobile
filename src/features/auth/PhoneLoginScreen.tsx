@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import axios from 'axios';
-import { CircleAlert, Eye, EyeOff, Home, KeyRound } from 'lucide-react';
+import { CircleAlert, Home } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import FFButton from '../../shared/components/FFButton';
 import { AuthRepository } from '../../core/repositories/AuthRepository';
 import type { ApiResponse } from '../../core/network/apiTypes';
 import {
@@ -13,27 +12,29 @@ import {
   isValidIndianMobile,
   toIndianMobileDigits,
 } from '../../core/utils/indianPhone';
+import { PIN_LENGTH } from '../../core/utils/pin';
 import { useAuth } from '../../core/auth/AuthContext';
+import PinPad from './components/PinPad';
 
+/**
+ * The one sign-in for every role (FF-174): mobile number + 6-digit PIN. There is no OTP and no password. The
+ * FamilyAdmin (or, for a new family, the SuperAdmin) gives each person their first PIN; they change it in Profile.
+ * The API gives one message for an unknown number, a wrong PIN or an inactive account, and locks the account for
+ * 15 minutes after 5 wrong PINs.
+ */
 const PhoneLoginScreen: React.FC = () => {
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [pin, setPin] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const phoneInput = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const { handleAuthResponse } = useAuth();
 
-  const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+  const submit = async (finalPin: string) => {
     if (!isValidIndianMobile(phoneNumber)) {
+      setPin('');
       setError(INDIAN_MOBILE_ERROR);
-      return;
-    }
-
-    if (!password.trim()) {
-      setError('Enter your password to continue.');
       return;
     }
 
@@ -41,115 +42,93 @@ const PhoneLoginScreen: React.FC = () => {
     setError(null);
 
     try {
-      const authResponse = await AuthRepository.loginWithPassword(phoneNumber, INDIA_COUNTRY_CODE, password);
+      const authResponse = await AuthRepository.loginWithPin(phoneNumber, INDIA_COUNTRY_CODE, finalPin);
       handleAuthResponse(authResponse);
       navigate('/', { replace: true });
     } catch (caughtError: unknown) {
+      // Show the API's own message (wrong PIN / locked out), never Axios' "Request failed with status code 401".
       const apiError = axios.isAxiosError<ApiResponse<unknown>>(caughtError)
         ? caughtError.response?.data
         : undefined;
-      const message = apiError?.errors?.[0]?.message
-        || apiError?.message
-        || 'Unable to sign in right now. Please try again.';
-      setError(message);
-    } finally {
+      setError(apiError?.errors?.[0]?.message || apiError?.message || 'Unable to sign in right now. Please try again.');
+      setPin('');
       setIsLoading(false);
     }
   };
 
-  // UX-20 (MOBILE_ISSUE_CATALOG): one calm screen — logo, two fields and Sign in in the first viewport. The old page
-  // listed every role in a large navy card and added two more cards below the form.
+  const handlePinChange = (next: string) => {
+    if (isLoading) return;
+    setPin(next);
+    setError(null);
+    if (next.length === PIN_LENGTH) void submit(next);
+  };
+
+  // UX-20: one calm screen — logo, mobile number, PIN dots and the number pad in the first viewport.
   return (
     <div className="flex min-h-dvh flex-col bg-bg-cream page-enter">
-      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-8">
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-5">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="space-y-6"
+          className="space-y-4"
         >
-          <div className="flex flex-col items-center gap-3 text-center">
-            <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-2xl bg-primary text-accent shadow-card">
-              <Home size={28} fill="currentColor" />
+          <div className="flex flex-col items-center gap-2 text-center">
+            <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-2xl bg-primary text-accent shadow-card">
+              <Home size={24} fill="currentColor" />
             </span>
             <div>
               <h1 className="font-display text-xl font-bold text-primary">Welcome to FamilyFirst</h1>
-              <p className="mt-1 font-body text-sm text-slate-600">Sign in with your mobile number</p>
+              <p className="mt-0.5 font-body text-sm text-slate-600">Sign in with your mobile number and PIN</p>
             </div>
           </div>
 
-          <form className="space-y-3" onSubmit={handleLogin} noValidate>
-            <div className="space-y-1.5">
-              <label htmlFor="phoneNumber" className="block text-[13px] font-semibold text-slate-600">
-                Mobile number
-              </label>
-              <div className="ff-field-wrap flex w-full items-center rounded-xl border border-black/10 bg-white transition focus-within:border-accent">
-                <span className="border-r border-black/10 px-3 text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
-                <input
-                  id="phoneNumber"
-                  type="tel"
-                  inputMode="numeric"
-                  autoComplete="tel-national"
-                  autoFocus
-                  maxLength={INDIAN_MOBILE_LENGTH}
-                  placeholder="98765 43210"
-                  value={phoneNumber}
-                  onChange={(event) => {
-                    setPhoneNumber(toIndianMobileDigits(event.target.value));
-                    setError(null);
-                  }}
-                  className="w-full rounded-r-xl bg-transparent px-3 text-sm text-primary outline-none"
-                />
-              </div>
+          <div className="space-y-1.5">
+            <label htmlFor="phoneNumber" className="block text-[13px] font-semibold text-slate-600">
+              Mobile number
+            </label>
+            <div className="ff-field-wrap flex w-full items-center rounded-xl border border-black/10 bg-white transition focus-within:border-accent">
+              <span className="border-r border-black/10 px-3 text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
+              <input
+                ref={phoneInput}
+                id="phoneNumber"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                autoFocus
+                maxLength={INDIAN_MOBILE_LENGTH}
+                placeholder="98765 43210"
+                value={phoneNumber}
+                disabled={isLoading}
+                onChange={(event) => {
+                  const digits = toIndianMobileDigits(event.target.value);
+                  setPhoneNumber(digits);
+                  setError(null);
+                  // Hide the phone keyboard once the number is complete so the PIN pad is not covered.
+                  if (digits.length === INDIAN_MOBILE_LENGTH) phoneInput.current?.blur();
+                }}
+                className="w-full rounded-r-xl bg-transparent px-3 text-sm text-primary outline-none"
+              />
             </div>
+          </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="password" className="block text-[13px] font-semibold text-slate-600">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    setError(null);
-                  }}
-                  className="w-full rounded-xl border border-black/10 bg-white px-3 pr-12 text-sm text-primary outline-none transition focus:border-accent"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((previous) => !previous)}
-                  className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-xl text-slate-500 transition hover:text-primary"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
+          <div className="space-y-2">
+            <p className="text-center text-[13px] font-semibold text-slate-600">Your {PIN_LENGTH}-digit PIN</p>
+            <div role="group" aria-label={`PIN, ${pin.length} of ${PIN_LENGTH} digits entered`} className="flex justify-center gap-3">
+              {Array.from({ length: PIN_LENGTH }, (_, index) => (
+                <span key={index} aria-hidden="true" className={`size-3.5 rounded-full border-2 border-primary/30 ${pin.length > index ? 'bg-primary' : 'bg-white'}`} />
+              ))}
             </div>
+            <PinPad pin={pin} onPinChange={handlePinChange} maxLength={PIN_LENGTH} compact />
+          </div>
 
-            <FFButton type="submit" className="w-full" isLoading={isLoading}>
-              Sign in
-            </FFButton>
-            {error && (
-              <p role="alert" className="flex items-start gap-2 rounded-ff-sm border border-alert/20 bg-alert/5 px-3 py-2 text-sm leading-5 text-alert">
-                <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{error}</span>
-              </p>
-            )}
-          </form>
-
-          <button
-            type="button"
-            onClick={() => navigate('/child-login')}
-            className="mx-auto flex min-h-11 items-center gap-2 rounded-xl px-3 font-body text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            <KeyRound className="h-4 w-4 text-accent" aria-hidden="true" />
-            Child or elder? Sign in with your PIN
-          </button>
+          {error ? (
+            <p role="alert" className="flex items-start gap-2 rounded-ff-sm border border-alert/20 bg-alert/5 px-3 py-2 text-sm leading-5 text-alert">
+              <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </p>
+          ) : null}
+          <p className="text-center font-body text-xs text-slate-500">Forgot your PIN? Ask your family administrator to set a new one.</p>
         </motion.div>
       </main>
     </div>
