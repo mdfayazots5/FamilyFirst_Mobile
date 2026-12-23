@@ -32,7 +32,7 @@ const formatDuration = (seconds: number): string =>
   `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
 
 const Shell: React.FC<{ label: string; children: React.ReactNode; name?: string; status: string }> = ({ label, children, name, status }) => (
-  <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-[200] flex flex-col items-center justify-between bg-primary px-6 py-12 text-white">
+  <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-[200] flex flex-col items-center justify-between bg-tint px-6 py-12 text-white">
     <div className="flex flex-col items-center gap-3 pt-6 text-center">
       <FFAvatar name={name} size="xl" />
       <h2 className="break-words font-display text-2xl font-bold">{name || 'Family member'}</h2>
@@ -81,7 +81,7 @@ export function CallScreen() {
       <Shell label="Call ended" name={state.peerName} status={endMessages[reason]}>
         <div className="flex w-full max-w-xs flex-col gap-3">
           {state.peerPhone && offerPhone.includes(reason) ? (
-            <a href={telHref(state.peerPhone)} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-body text-sm font-semibold text-primary">
+            <a href={telHref(state.peerPhone)} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-body text-sm font-semibold text-on-gold">
               <Phone className="h-4 w-4" aria-hidden="true" /> Call by phone
             </a>
           ) : null}
@@ -97,7 +97,7 @@ export function CallScreen() {
       <div className="flex w-full max-w-xs items-center justify-around">
         <div className="flex flex-col items-center gap-2">
           <button type="button" onClick={() => setMuted(!state.muted)} aria-pressed={state.muted} aria-label={state.muted ? 'Unmute' : 'Mute'}
-            className={`${roundButton} ${state.muted ? 'bg-accent text-primary' : 'bg-white/20'}`}>
+            className={`${roundButton} ${state.muted ? 'bg-accent text-on-gold' : 'bg-white/20'}`}>
             {state.muted ? <MicOff className="h-7 w-7" /> : <Mic className="h-7 w-7" />}
           </button>
           <span className="font-body text-sm">{state.muted ? 'Muted' : 'Mute'}</span>

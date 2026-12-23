@@ -7,15 +7,18 @@ import FFCard from '../../../shared/components/FFCard';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 
-// Hex values intentionally kept for canvas 2D API (cannot use CSS token classes)
+// The canvas 2D API cannot read var(), so theme colours are resolved when drawing.
+const themeColor = (value: string): string =>
+  getComputedStyle(document.documentElement).getPropertyValue(value.replace(/^var\(|\)$/g, '')).trim();
+
 const ZONE_COLORS: Record<string, string> = {
-  Home:           '#2D6A4F',
-  School:         '#1A2E4A',
-  Tuition:        '#C8922A',
-  RelativesHouse: '#C8922A',
-  Workplace:      '#6b7280',
-  PlaceOfWorship: '#1A2E4A',
-  Other:          '#9ca3af',
+  Home:           'var(--color-success-text)',
+  School:         'var(--color-tint-text)',
+  Tuition:        'var(--color-accent)',
+  RelativesHouse: 'var(--color-accent)',
+  Workplace:      'var(--color-label-2)',
+  PlaceOfWorship: 'var(--color-tint-text)',
+  Other:          'var(--color-label-3)',
 };
 
 const FamilyMapContent: React.FC = () => {
@@ -37,7 +40,7 @@ const FamilyMapContent: React.FC = () => {
     ctx.clearRect(0, 0, W, H);
 
     // Background grid
-    ctx.fillStyle = '#e5e7eb';
+    ctx.fillStyle = themeColor('--color-separator');
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = '#d1d5db';
     ctx.lineWidth = 1;
@@ -63,7 +66,7 @@ const FamilyMapContent: React.FC = () => {
       const cy = toY(zone.centerLatitude);
       const latDeg = (zone.radiusMetres / 111320);
       const r = Math.abs(toY(zone.centerLatitude + latDeg) - cy);
-      const color = ZONE_COLORS[zone.zoneType] ?? ZONE_COLORS.Other;
+      const color = themeColor(ZONE_COLORS[zone.zoneType] ?? ZONE_COLORS.Other);
       ctx.beginPath();
       ctx.arc(cx, cy, Math.max(r, 20), 0, Math.PI * 2);
       ctx.fillStyle = color + '22';
@@ -81,7 +84,7 @@ const FamilyMapContent: React.FC = () => {
       if (pin.lastKnownLat == null || pin.lastKnownLng == null) return;
       const px = toX(pin.lastKnownLng);
       const py = toY(pin.lastKnownLat);
-      const pinColor = pin.hasActiveSos ? '#C1121F' : pin.isStale ? '#9ca3af' : '#1A2E4A';
+      const pinColor = pin.hasActiveSos ? themeColor('--color-alert-text') : pin.isStale ? themeColor('--color-label-3') : themeColor('--color-tint-text');
 
       ctx.beginPath();
       ctx.arc(px, py, 14, 0, Math.PI * 2);
@@ -97,7 +100,7 @@ const FamilyMapContent: React.FC = () => {
       ctx.textBaseline = 'middle';
       ctx.fillText(pin.memberName.charAt(0).toUpperCase(), px, py);
 
-      ctx.fillStyle = '#1A2E4A';
+      ctx.fillStyle = themeColor('--color-tint-text');
       ctx.font = '9px sans-serif';
       ctx.textBaseline = 'top';
       ctx.fillText(pin.memberName, px, py + 17);
@@ -113,10 +116,10 @@ const FamilyMapContent: React.FC = () => {
       />
 
       {/* Canvas map */}
-      <div className="relative bg-black/5 border-b border-black/5" style={{ height: 320 }}>
+      <div className="relative bg-fill border-b border-separator" style={{ height: 320 }}>
         {isLoading ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/5">
-            <div className="w-12 h-12 rounded-full bg-black/5 animate-pulse" />
+          <div className="absolute inset-0 flex items-center justify-center bg-fill">
+            <div className="w-12 h-12 rounded-full bg-fill animate-pulse" />
           </div>
         ) : (
           <canvas
@@ -127,11 +130,11 @@ const FamilyMapContent: React.FC = () => {
           />
         )}
         {/* Zone legend */}
-        <div className="absolute bottom-3 right-3 bg-white/90 rounded-xl px-3 py-2 text-xs space-y-1 shadow-card">
+        <div className="absolute bottom-3 right-3 bg-surface rounded-xl px-3 py-2 text-xs space-y-1 shadow-card">
           {Object.entries(ZONE_COLORS).slice(0, 4).map(([type, color]) => (
             <div key={type} className="flex items-center gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
-              <span className="font-body text-gray-600">{formatZoneType(type)}</span>
+              <span className="font-body text-label-2">{formatZoneType(type)}</span>
             </div>
           ))}
         </div>
@@ -140,13 +143,13 @@ const FamilyMapContent: React.FC = () => {
       {mapView && mapView.safeZones.length > 0 ? (
         <section className="mt-4 space-y-2" aria-label="Safe zones">
           <FFSectionHeader title="Safe zones" />
-          <FFCard className="divide-y divide-black/5 p-0">
+          <FFCard className="divide-y divide-separator p-0">
             {mapView.safeZones.map(zone => (
               <div key={zone.zoneId ?? zone.zoneName} className="flex items-center gap-3 px-4 py-3">
                 <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ backgroundColor: ZONE_COLORS[zone.zoneType] ?? ZONE_COLORS.Other }} />
                 <div className="min-w-0 flex-1">
-                  <p className="break-words font-body text-sm font-semibold text-primary">{zone.zoneName}</p>
-                  <p className="font-body text-xs text-gray-500">{formatZoneType(zone.zoneType)} · {zone.radiusMetres} m radius</p>
+                  <p className="break-words font-body text-sm font-semibold text-label">{zone.zoneName}</p>
+                  <p className="font-body text-xs text-label-2">{formatZoneType(zone.zoneType)} · {zone.radiusMetres} m radius</p>
                 </div>
               </div>
             ))}
@@ -158,7 +161,7 @@ const FamilyMapContent: React.FC = () => {
         <FFSectionHeader title="Member Locations" />
 
         {mapView?.memberPins.length === 0 && (
-          <p className="font-body text-center py-6 text-gray-400 text-sm">
+          <p className="font-body text-center py-6 text-label-3 text-sm">
             No location data. Members need to enable location sharing.
           </p>
         )}
@@ -170,22 +173,22 @@ const FamilyMapContent: React.FC = () => {
           >
             <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 ${
               pin.hasActiveSos ? 'bg-alert animate-pulse' :
-              pin.isStale     ? 'bg-gray-300' : 'bg-primary'
+              pin.isStale     ? 'bg-fill-strong' : 'bg-tint'
             }`}>
               {pin.memberName.charAt(0).toUpperCase()}
             </div>
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <p className="font-body text-sm font-semibold text-primary">{pin.memberName}</p>
+                <p className="font-body text-sm font-semibold text-label">{pin.memberName}</p>
                 {pin.hasActiveSos && (
-                  <span className="flex items-center gap-0.5 font-body text-xs text-alert font-bold">
+                  <span className="flex items-center gap-0.5 font-body text-xs text-alert-text font-bold">
                     <AlertTriangle className="w-3 h-3" />SOS
                   </span>
                 )}
               </div>
-              <p className="font-body text-xs text-gray-500 break-words mt-0.5 flex items-center gap-1">
-                {pin.isStale && <AlertTriangle className="w-3 h-3 text-accent inline flex-shrink-0" />}
+              <p className="font-body text-xs text-label-2 break-words mt-0.5 flex items-center gap-1">
+                {pin.isStale && <AlertTriangle className="w-3 h-3 text-gold-text inline flex-shrink-0" />}
                 {pin.isStale
                   ? 'Location outdated (>1 hr)'
                   : pin.currentLocationName
@@ -194,19 +197,19 @@ const FamilyMapContent: React.FC = () => {
                       : 'Location unknown')}
               </p>
               {pin.isInsideZone && pin.zoneType && (
-                <span className="font-body text-xs text-success">Inside {formatZoneType(pin.zoneType)}</span>
+                <span className="font-body text-xs text-success-text">Inside {formatZoneType(pin.zoneType)}</span>
               )}
             </div>
 
             <div className="text-right flex-shrink-0 space-y-1">
               {pin.batteryLevel != null && (
-                <div className={`flex items-center justify-end gap-1 font-numbers text-xs ${pin.batteryLevel < 15 ? 'text-alert' : 'text-gray-400'}`}>
+                <div className={`flex items-center justify-end gap-1 font-numbers text-xs ${pin.batteryLevel < 15 ? 'text-alert-text' : 'text-label-3'}`}>
                   <Battery className="w-3 h-3" />
                   {pin.batteryLevel}%
                 </div>
               )}
               {pin.lastUpdatedAt && (
-                <p className="font-numbers text-xs text-gray-400">
+                <p className="font-numbers text-xs text-label-3">
                   {Math.round((Date.now() - new Date(pin.lastUpdatedAt).getTime()) / 60000)}m ago
                 </p>
               )}

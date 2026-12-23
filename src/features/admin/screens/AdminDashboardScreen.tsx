@@ -89,22 +89,22 @@ const AdminDashboardScreen: React.FC = () => {
       {/* Platform modules: a compact list with full titles (the 2-column tiles truncated them). */}
       <div className="space-y-2">
         <FFSectionHeader icon={<Server />} title="Manage" />
-        <FFCard className="divide-y divide-black/5">
+        <FFCard className="divide-y divide-separator">
           {adminModules.map(({ id, label, desc, Icon, path }) => (
             <button
               key={id}
               type="button"
               onClick={() => navigate(path)}
-              className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-primary/5"
+              className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-tint-text/5"
             >
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-accent/10 text-accent">
+              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-accent/10 text-gold-text">
                 <Icon className="h-[18px] w-[18px]" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-sm font-semibold text-primary">{label}</span>
-                <span className="block font-body text-xs text-slate-600">{desc}</span>
+                <span className="block font-display text-sm font-semibold text-label">{label}</span>
+                <span className="block font-body text-xs text-label-2">{desc}</span>
               </span>
-              <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-400" />
+              <ChevronRight className="h-4 w-4 flex-shrink-0 text-label-3" />
             </button>
           ))}
         </FFCard>
@@ -121,13 +121,13 @@ const AdminDashboardScreen: React.FC = () => {
             <div
               key={log.id}
               className={`flex items-start gap-3 py-3 ${
-                i < activityLogs.length - 1 ? 'border-b border-black/5' : ''
+                i < activityLogs.length - 1 ? 'border-b border-separator' : ''
               }`}
             >
               <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${log.dotColor}`} />
               <div className="flex-1 min-w-0">
-                <p className="font-body text-sm text-primary break-words">{log.message}</p>
-                <p className="font-body text-xs text-gray-400 mt-0.5">{log.time}</p>
+                <p className="font-body text-sm text-label break-words">{log.message}</p>
+                <p className="font-body text-xs text-label-3 mt-0.5">{log.time}</p>
               </div>
             </div>
           ))}

@@ -54,10 +54,10 @@ const FFStepForm: React.FC<FFStepFormProps> = ({ steps, onSubmit, onCancel, subm
   return (
     <form onSubmit={handleSubmit} noValidate aria-label={ariaLabel} className="space-y-3">
       <div className="space-y-1.5">
-        <p className="font-body text-xs font-semibold text-slate-600">Step {index + 1} of {steps.length} · {step.title}</p>
+        <p className="font-body text-xs font-semibold text-label-2">Step {index + 1} of {steps.length} · {step.title}</p>
         <div className="flex gap-1.5" aria-hidden="true">
           {steps.map((item, position) => (
-            <span key={item.title} className={`h-1 flex-1 rounded-full ${position <= index ? 'bg-accent' : 'bg-primary/10'}`} />
+            <span key={item.title} className={`h-1 flex-1 rounded-full ${position <= index ? 'bg-tint-text' : 'bg-fill-strong'}`} />
           ))}
         </div>
       </div>

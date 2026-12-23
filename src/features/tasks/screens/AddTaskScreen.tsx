@@ -278,7 +278,7 @@ const AddTaskScreen: React.FC = () => {
 
         {submitError ? (
           <FFCard variant="warm" className="p-4">
-            <p className="text-sm text-alert">{submitError}</p>
+            <p className="text-sm text-alert-text">{submitError}</p>
           </FFCard>
         ) : null}
 
@@ -333,7 +333,7 @@ const AddTaskScreen: React.FC = () => {
                     className={stackedFieldClass}
                   />
                 </label>
-                <p className="col-span-2 font-body text-xs text-gray-500">
+                <p className="col-span-2 font-body text-xs text-label-2">
                   {timeBlocks.find((block) => block.value === timeBlock)?.detail}
                 </p>
                 <label className={labelClass}>
@@ -377,7 +377,7 @@ const AddTaskScreen: React.FC = () => {
               <label className={labelClass}>
                 <span className="flex items-center justify-between">
                   <span>Coin value</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-bold text-accent">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-bold text-gold-text">
                     <Coins className="h-3 w-3" />
                     {coinValue} coins
                   </span>
@@ -415,7 +415,7 @@ const AddTaskScreen: React.FC = () => {
                         aria-pressed={selected}
                         onClick={() => setPillarTag(code)}
                         className={`min-h-11 rounded-xl border px-1 font-body text-[13px] font-semibold leading-tight transition-colors ${
-                          selected ? 'border-primary bg-primary text-white' : 'border-black/10 bg-white text-primary'
+                          selected ? 'border-tint-text bg-tint text-white' : 'border-separator bg-surface text-label'
                         }`}
                       >
                         {label}
@@ -455,7 +455,7 @@ const AddTaskScreen: React.FC = () => {
                         aria-pressed={selected}
                         onClick={() => toggleDay(dayValue)}
                         className={`min-h-11 rounded-xl border font-body text-xs font-semibold transition-colors ${
-                          selected ? 'border-accent bg-accent text-primary' : 'border-black/10 bg-white text-primary'
+                          selected ? 'border-accent bg-accent text-on-gold' : 'border-separator bg-surface text-label'
                         }`}
                       >
                         {label}
@@ -478,8 +478,8 @@ const AddTaskScreen: React.FC = () => {
                       onClick={() => handleTemplateSelect(template)}
                       className="p-4"
                     >
-                      <p className="font-display text-sm font-semibold text-primary">{template.name}</p>
-                      <p className="mt-1 text-sm text-gray-500">
+                      <p className="font-display text-sm font-semibold text-label">{template.name}</p>
+                      <p className="mt-1 text-sm text-label-2">
                         {template.defaultDuration} min · {template.defaultCoinValue} coins
                       </p>
                     </FFCard>
@@ -491,7 +491,7 @@ const AddTaskScreen: React.FC = () => {
             <div className="space-y-2">
               {taskId ? (
                 // TaskService applies an edit from tomorrow so today's routine and submissions stay as they were.
-                <p className="text-sm text-slate-600">Changes start from tomorrow. Today's routine stays as it is.</p>
+                <p className="text-sm text-label-2">Changes start from tomorrow. Today's routine stays as it is.</p>
               ) : null}
               <FFButton
                 type="submit"
@@ -520,11 +520,11 @@ const AddTaskScreen: React.FC = () => {
         <>
           <button
             type="button"
-            className="fixed inset-0 ff-overlay bg-primary/40"
+            className="fixed inset-0 ff-overlay bg-black/40"
             onClick={() => setShowTemplateSheet(false)}
             aria-label="Close template list"
           />
-          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
+          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-surface px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
             <div className="mx-auto max-w-4xl space-y-4">
               <FFSectionHeader icon={<Library />} title={`Task templates · Age ${bootstrapState.childAge}`} />
               {filteredTemplates.length > 0 ? (
@@ -538,8 +538,8 @@ const AddTaskScreen: React.FC = () => {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-display text-sm font-semibold text-primary">{template.name}</p>
-                          <p className="mt-1 text-sm text-gray-500">
+                          <p className="font-display text-sm font-semibold text-label">{template.name}</p>
+                          <p className="mt-1 text-sm text-label-2">
                             {template.category} · {template.defaultDuration} min
                           </p>
                         </div>

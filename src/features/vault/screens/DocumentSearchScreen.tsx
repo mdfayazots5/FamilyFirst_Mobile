@@ -57,20 +57,20 @@ const DocumentSearchScreen: React.FC = () => {
     <div>
       {/* FF-126: the app header shows the title and back; the search field sits at the top of the page. */}
       <FFPageHeader title="Search documents" />
-      <div className="sticky top-[var(--app-header-height)] z-30 -mx-4 bg-bg-cream px-4 pb-3 pt-1">
+      <div className="sticky top-[var(--app-header-height)] z-30 -mx-4 bg-canvas px-4 pb-3 pt-1">
         <div className="flex items-center gap-3">
-          <div className="flex min-h-12 flex-1 items-center gap-2 rounded-ff border border-black/10 bg-white px-3">
-            <Search className="w-4 h-4 text-slate-500 flex-shrink-0" />
+          <div className="flex min-h-12 flex-1 items-center gap-2 rounded-ff border border-separator bg-surface px-3">
+            <Search className="w-4 h-4 text-label-2 flex-shrink-0" />
             <input
               autoFocus
               value={query}
               onChange={e => handleQueryChange(e.target.value)}
               placeholder="Search documents, members, tags…"
-              className="flex-1 bg-transparent font-body text-base text-primary placeholder-slate-400 focus:outline-none"
+              className="flex-1 bg-transparent font-body text-base text-label placeholder-label-3 focus:outline-none"
             />
             {query.length > 0 && (
               <button onClick={() => handleQueryChange('')} aria-label="Clear search">
-                <X className="w-4 h-4 text-slate-500" />
+                <X className="w-4 h-4 text-label-2" />
               </button>
             )}
           </div>
@@ -86,8 +86,8 @@ const DocumentSearchScreen: React.FC = () => {
               onClick={() => handleExpiryFilter(f.value)}
               className={`px-3 py-1.5 rounded-full font-body text-xs font-semibold transition-colors ${
                 expiryFilter === f.value
-                  ? 'bg-primary text-white'
-                  : 'bg-white text-gray-500 border border-black/5'
+                  ? 'bg-tint text-white'
+                  : 'bg-surface text-label-2 border border-separator'
               }`}
             >
               {f.label}
@@ -102,7 +102,7 @@ const DocumentSearchScreen: React.FC = () => {
           </div>
         ) : !hasSearched ? (
           <div className="text-center py-6">
-            <p className="font-body text-sm text-gray-400">Start typing to search your documents</p>
+            <p className="font-body text-sm text-label-3">Start typing to search your documents</p>
           </div>
         ) : results.length === 0 ? (
           <FFEmptyState
@@ -111,7 +111,7 @@ const DocumentSearchScreen: React.FC = () => {
           />
         ) : (
           <div className="space-y-2">
-            <p className="font-body text-xs text-gray-500 px-1">{results.length} result{results.length !== 1 ? 's' : ''}</p>
+            <p className="font-body text-xs text-label-2 px-1">{results.length} result{results.length !== 1 ? 's' : ''}</p>
             <FFListCard>
             {results.map(doc => (
               <DocumentCard

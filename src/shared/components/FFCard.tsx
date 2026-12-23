@@ -15,10 +15,10 @@ interface FFCardProps {
 }
 
 const variantBase: Record<FFCardVariant, string> = {
-  default: 'bg-white border border-black/5',
-  warm:    'bg-[#FDF9F4] border border-black/5',
-  primary: 'bg-gradient-to-br from-[#1A2E4A] to-[#2A4A6A] border-none',
-  accent:  'bg-white border border-accent/20',
+  default: 'bg-surface',
+  warm:    'bg-surface',
+  primary: 'bg-tint',
+  accent:  'bg-surface border border-accent/40',
 };
 
 const FFCard: React.FC<FFCardProps> = ({
@@ -35,9 +35,8 @@ const FFCard: React.FC<FFCardProps> = ({
   return (
     <div
       onClick={onClick}
-      style={{ boxShadow: variant === 'primary' ? '0 8px 32px rgba(26,46,74,0.12),0 2px 8px rgba(26,46,74,0.06)' : '0 2px 12px rgba(26,46,74,0.08),0 1px 4px rgba(26,46,74,0.04)' }}
       className={`
-        rounded-ff overflow-hidden transition-all duration-150
+        rounded-ff overflow-hidden shadow-card transition-transform duration-150
         ${variantBase[variant]}
         ${hoverable ? 'cursor-pointer active:scale-[0.98]' : ''}
         ${className}
@@ -46,18 +45,18 @@ const FFCard: React.FC<FFCardProps> = ({
       {(title || icon) && (
         <div className="flex items-start gap-3 mb-1">
           {icon && (
-            <div className="flex min-h-10 min-w-10 items-center justify-center rounded-ff-sm bg-primary/5 text-primary flex-shrink-0">
+            <div className="flex min-h-10 min-w-10 items-center justify-center rounded-ff-sm bg-tint-text/5 text-label flex-shrink-0">
               {icon}
             </div>
           )}
           <div className="min-w-0">
             {title && (
-              <h3 className="font-display font-semibold text-sm text-primary leading-tight truncate">
+              <h3 className="font-display font-semibold text-sm text-label leading-tight truncate">
                 {title}
               </h3>
             )}
             {subtitle && (
-              <p className="mt-0.5 font-body text-xs text-gray-400 uppercase tracking-wider">
+              <p className="mt-0.5 font-body text-[13px] text-label-2">
                 {subtitle}
               </p>
             )}
@@ -68,7 +67,7 @@ const FFCard: React.FC<FFCardProps> = ({
       {children}
 
       {footer && (
-        <div className="mt-auto flex items-center justify-between border-t border-black/5 pt-3">
+        <div className="mt-auto flex items-center justify-between border-t border-separator pt-3">
           {footer}
         </div>
       )}

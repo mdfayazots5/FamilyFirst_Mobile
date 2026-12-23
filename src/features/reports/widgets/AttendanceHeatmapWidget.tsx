@@ -13,7 +13,7 @@ const STATUS_STYLE: Record<AttendanceHeatmapStatus, { cell: string; label: strin
   Late:      { cell: 'bg-amber-500', label: 'Late' },
   LeftEarly: { cell: 'bg-amber-300', label: 'Left early' },
   Absent:    { cell: 'bg-alert',     label: 'Absent' },
-  NoSession: { cell: 'bg-black/5',   label: 'No session' },
+  NoSession: { cell: 'bg-fill',   label: 'No session' },
 };
 
 export const HEATMAP_LEGEND = (Object.keys(STATUS_STYLE) as AttendanceHeatmapStatus[]).map((status) => ({
@@ -35,7 +35,7 @@ const AttendanceHeatmapWidget: React.FC<AttendanceHeatmapWidgetProps> = ({ data 
             className={`aspect-square rounded-lg ${style.cell} shadow-sm relative group`}
             aria-label={`${day.date}: ${style.label}`}
           >
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-primary text-white text-xs font-bold rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-tint text-white text-xs font-bold rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
               {new Date(day.date).toLocaleDateString(APP_LOCALE)}: {style.label}
             </div>
           </motion.div>

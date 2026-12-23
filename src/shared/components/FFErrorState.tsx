@@ -32,49 +32,49 @@ interface Look {
 const looks: Record<FFErrorStateType, Look> = {
   forbidden: {
     icon: <Lock size={36} />,
-    tile: 'bg-primary/5 text-primary',
+    tile: 'bg-tint-text/5 text-label',
     title: 'Not available for your role',
     message: 'You do not have access to this. Ask your family admin if you need it.',
     retry: false,
   },
   not_found: {
     icon: <SearchX size={36} />,
-    tile: 'bg-primary/5 text-primary',
+    tile: 'bg-tint-text/5 text-label',
     title: 'Nothing here',
     message: 'We could not find this. It may have been removed.',
     retry: false,
   },
   unavailable: {
     icon: <Clock3 size={36} />,
-    tile: 'bg-accent/10 text-accent',
+    tile: 'bg-accent/10 text-gold-text',
     title: 'Coming soon',
     message: 'This part of FamilyFirst is not ready yet.',
     retry: false,
   },
   offline: {
     icon: <WifiOff size={36} />,
-    tile: 'bg-accent/10 text-accent',
+    tile: 'bg-accent/10 text-gold-text',
     title: 'You are offline',
     message: 'Check your connection and try again to see the latest updates.',
     retry: true,
   },
   validation: {
     icon: <AlertCircle size={36} />,
-    tile: 'bg-alert/5 text-alert',
+    tile: 'bg-alert/5 text-alert-text',
     title: 'Something went wrong',
     message: 'Some details were not accepted. Please try again.',
     retry: true,
   },
   server: {
     icon: <AlertCircle size={36} />,
-    tile: 'bg-alert/5 text-alert',
+    tile: 'bg-alert/5 text-alert-text',
     title: 'Something went wrong',
     message: 'Our server had a problem. Please try again in a moment.',
     retry: true,
   },
   generic: {
     icon: <AlertCircle size={36} />,
-    tile: 'bg-alert/5 text-alert',
+    tile: 'bg-alert/5 text-alert-text',
     title: 'Something went wrong',
     message: 'We could not load this right now. Please try again.',
     retry: true,
@@ -111,8 +111,8 @@ const FFErrorState: React.FC<FFErrorStateProps> = ({ title, message, onRetry, ty
       <div className={`flex h-14 w-14 items-center justify-center rounded-ff [&_svg]:h-6 [&_svg]:w-6 ${look.tile}`}>{look.icon}</div>
 
       <div className="max-w-sm space-y-1">
-        <h3 className="font-display text-lg font-bold text-primary">{shownTitle}</h3>
-        <p className="font-body text-sm leading-relaxed text-slate-600">{shownMessage}</p>
+        <h3 className="font-display text-lg font-bold text-label">{shownTitle}</h3>
+        <p className="font-body text-sm leading-relaxed text-label-2">{shownMessage}</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3">

@@ -161,15 +161,15 @@ const RoutineBuilderScreen: React.FC = () => {
 
         {actionError ? (
           <FFCard variant="warm" className="p-3">
-            <p className="text-sm text-alert">{actionError}</p>
+            <p className="text-sm text-alert-text">{actionError}</p>
           </FFCard>
         ) : null}
 
         {/* DSN-009: no manual refresh; the routine reloads when the app returns to the foreground. */}
-        <FFCard className="grid grid-cols-3 divide-x divide-black/5 py-2 text-center">
-          <div><p className="font-numbers text-lg text-primary">{totals.total}</p><p className="text-xs text-slate-600">Tasks</p></div>
-          <div><p className="font-numbers text-lg text-primary">{totals.recurring}</p><p className="text-xs text-slate-600">Repeating</p></div>
-          <div><p className="font-numbers text-lg text-primary">{totals.photoProof}</p><p className="text-xs text-slate-600">Photo proof</p></div>
+        <FFCard className="grid grid-cols-3 divide-x divide-separator py-2 text-center">
+          <div><p className="font-numbers text-lg text-label">{totals.total}</p><p className="text-xs text-label-2">Tasks</p></div>
+          <div><p className="font-numbers text-lg text-label">{totals.recurring}</p><p className="text-xs text-label-2">Repeating</p></div>
+          <div><p className="font-numbers text-lg text-label">{totals.photoProof}</p><p className="text-xs text-label-2">Photo proof</p></div>
         </FFCard>
 
         <div role="group" aria-label="Choose a day" className="grid grid-cols-7 gap-1.5">
@@ -183,13 +183,13 @@ const RoutineBuilderScreen: React.FC = () => {
                 aria-label={weekDates[index].toLocaleDateString(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}
                 onClick={() => setSelectedDay(index)}
                 className={`flex min-h-14 flex-col items-center justify-center rounded-xl border font-body transition-colors ${
-                  selected ? 'border-primary bg-primary text-white' : 'border-primary/10 bg-white text-primary'
+                  selected ? 'border-tint-text bg-tint text-white' : 'border-tint-text/10 bg-surface text-label'
                 }`}
               >
                 <span className="text-xs font-semibold">{label}</span>
                 <span className="font-numbers text-base font-bold leading-tight">{weekDates[index].getDate()}</span>
                 {index === todayIndex ? (
-                  <span aria-hidden="true" className={`mt-0.5 size-1.5 rounded-full ${selected ? 'bg-white' : 'bg-accent'}`} />
+                  <span aria-hidden="true" className={`mt-0.5 size-1.5 rounded-full ${selected ? 'bg-surface' : 'bg-accent'}`} />
                 ) : null}
               </button>
             );
@@ -219,16 +219,16 @@ const RoutineBuilderScreen: React.FC = () => {
 
         {routineState.tasks.length > 0 ? (
           <section className="space-y-3">
-            <p className="font-body text-[13px] font-semibold text-primary">
+            <p className="font-body text-[13px] font-semibold text-label">
               {selectedDay === todayIndex ? `Today · ${selectedDateLabel}` : selectedDateLabel}
             </p>
             {visibleBlocks.map((block) => {
               const blockTasks = getTasksForBlock(routineState.tasks, block.id, selectedDay);
               return (
                 <div key={block.id} className="space-y-1">
-                  <p className="font-body text-xs font-semibold uppercase tracking-wide text-slate-600">{block.label}</p>
+                  <p className="font-body text-xs font-semibold uppercase tracking-wide text-label-2">{block.label}</p>
                   {blockTasks.length === 0 ? (
-                    <p className="rounded-ff border border-dashed border-black/10 px-3 py-2.5 font-body text-xs text-slate-600">
+                    <p className="rounded-ff border border-dashed border-separator px-3 py-2.5 font-body text-xs text-label-2">
                       No {block.label.toLowerCase()} tasks
                     </p>
                   ) : (
@@ -262,15 +262,15 @@ const RoutineBuilderScreen: React.FC = () => {
         <>
           <button
             type="button"
-            className="fixed inset-0 ff-overlay bg-primary/40"
+            className="fixed inset-0 ff-overlay bg-black/40"
             onClick={() => setShowExamModeConfirm(false)}
             aria-label="Close exam mode confirmation"
           />
-          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
+          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-surface px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
             <div className="mx-auto max-w-3xl space-y-4">
               <FFSectionHeader icon={<Sparkles />} title="Exam mode" />
               <FFCard variant="warm" className="space-y-3 p-4">
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-label-2">
                   Apply the saved exam routine for this child and refresh the current task list.
                 </p>
               </FFCard>

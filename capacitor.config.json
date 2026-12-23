@@ -2,7 +2,7 @@
   "appId": "app.familyfirst.mobile",
   "appName": "FamilyFirst",
   "webDir": "dist",
-  "backgroundColor": "#F8F4EE",
+  "backgroundColor": "#F2F2F7",
   "plugins": {
     "SystemBars": {
       "insetsHandling": "native",

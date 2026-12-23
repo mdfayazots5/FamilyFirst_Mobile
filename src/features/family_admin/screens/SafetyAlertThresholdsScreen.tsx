@@ -139,8 +139,8 @@ const SafetyAlertThresholdsScreen: React.FC = () => {
                       <div key={field.key} className={text !== undefined ? 'rounded-xl bg-accent/[0.07]' : ''}>
                         <div className="flex min-h-11 items-center justify-between gap-3 py-1">
                           <div className="min-w-0">
-                            <label htmlFor={field.key} className="block font-body text-[13px] font-semibold leading-tight text-primary">{field.label}</label>
-                            <p id={descriptionId} className="font-body text-xs leading-tight text-slate-600">{field.description}</p>
+                            <label htmlFor={field.key} className="block font-body text-[13px] font-semibold leading-tight text-label">{field.label}</label>
+                            <p id={descriptionId} className="font-body text-xs leading-tight text-label-2">{field.description}</p>
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
                             <input
@@ -156,10 +156,10 @@ const SafetyAlertThresholdsScreen: React.FC = () => {
                               onChange={event => updateField(field.key, event.target.value)}
                               className={`${inlineFieldClass} w-20 font-semibold tabular-nums ${error ? 'border-alert!' : ''}`}
                             />
-                            <span aria-hidden="true" className="w-7 font-body text-xs text-slate-600">{field.unit}</span>
+                            <span aria-hidden="true" className="w-7 font-body text-xs text-label-2">{field.unit}</span>
                           </div>
                         </div>
-                        {error ? <p id={errorId} className="pb-1 font-body text-xs font-semibold text-alert">{error}</p> : null}
+                        {error ? <p id={errorId} className="pb-1 font-body text-xs font-semibold text-alert-text">{error}</p> : null}
                       </div>
                     );
                   })}
@@ -175,7 +175,7 @@ const SafetyAlertThresholdsScreen: React.FC = () => {
           ) : saveStatus === 'saved' ? (
             <FFFormMessage ok>Alert thresholds saved.</FFFormMessage>
           ) : pending.length ? (
-            <p role="status" className="font-body text-sm text-slate-700">{statusMessage}</p>
+            <p role="status" className="font-body text-sm text-label-2">{statusMessage}</p>
           ) : null}
           <FFButton type="submit" className="w-full" icon={<Save size={16} aria-hidden="true" />} disabled={!canSave} isLoading={isSaving}>
             Save Thresholds

@@ -14,13 +14,13 @@ import { useApiResource } from '../../../core/hooks/useApiResource';
 import { useRefreshOnResume } from '../../../core/hooks/useRefreshOnResume';
 
 const ALERT_META: Record<string, { label: string; badge: string }> = {
-  ZoneArrival:           { label: 'Arrived',        badge: 'text-success bg-success/10 border-success/20' },
-  ZoneDeparture:         { label: 'Departed',       badge: 'text-primary bg-primary/10 border-primary/20' },
-  LateAlert:             { label: 'Late Alert',     badge: 'text-accent bg-accent/10 border-accent/20' },
-  SOS:                   { label: 'SOS',            badge: 'text-alert bg-alert/10 border-alert/20' },
-  BatteryWarning:        { label: 'Low Battery',    badge: 'text-accent bg-accent/10 border-accent/20' },
-  LocationStale:         { label: 'Stale',          badge: 'text-gray-500 bg-black/5 border-black/10' },
-  LocationSharingPaused: { label: 'Sharing Paused', badge: 'text-gray-500 bg-black/5 border-black/10' },
+  ZoneArrival:           { label: 'Arrived',        badge: 'text-success-text bg-success/10 border-success/20' },
+  ZoneDeparture:         { label: 'Departed',       badge: 'text-label bg-tint-text/10 border-tint-text/20' },
+  LateAlert:             { label: 'Late Alert',     badge: 'text-gold-text bg-accent/10 border-accent/20' },
+  SOS:                   { label: 'SOS',            badge: 'text-alert-text bg-alert/10 border-alert/20' },
+  BatteryWarning:        { label: 'Low Battery',    badge: 'text-gold-text bg-accent/10 border-accent/20' },
+  LocationStale:         { label: 'Stale',          badge: 'text-label-2 bg-fill border-separator' },
+  LocationSharingPaused: { label: 'Sharing Paused', badge: 'text-label-2 bg-fill border-separator' },
 };
 
 
@@ -105,7 +105,7 @@ const LocationAlertHistoryScreen: React.FC = () => {
               key={opt.code}
               onClick={() => handleFilterChange(opt.code)}
               className={`min-h-10 px-4 rounded-full font-body text-sm font-semibold transition-colors ${
-                filterType === opt.code ? 'bg-primary text-white' : 'border border-black/10 bg-white text-slate-600'
+                filterType === opt.code ? 'bg-tint text-white' : 'border border-separator bg-surface text-label-2'
               }`}
             >
               {opt.label}
@@ -128,7 +128,7 @@ const LocationAlertHistoryScreen: React.FC = () => {
           </div>
         )}
 
-        {actionError && <p role="alert" className="font-body text-sm text-alert">{actionError}</p>}
+        {actionError && <p role="alert" className="font-body text-sm text-alert-text">{actionError}</p>}
         {isLoading ? (
           <div className="space-y-2">
             {[...Array(5)].map((_, i) => <FFShimmer key={i} className="h-16 rounded-ff" />)}
@@ -142,7 +142,7 @@ const LocationAlertHistoryScreen: React.FC = () => {
           />
         ) : (
           alerts.map(alert => {
-            const meta = ALERT_META[alert.alertType] ?? { label: alert.alertType, badge: 'text-gray-500 bg-black/5 border-black/10' };
+            const meta = ALERT_META[alert.alertType] ?? { label: alert.alertType, badge: 'text-label-2 bg-fill border-separator' };
             return (
               <FFCard
                 key={alert.alertId}
@@ -157,15 +157,15 @@ const LocationAlertHistoryScreen: React.FC = () => {
                     {meta.label}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <p className="font-body text-sm font-semibold text-primary">{alert.memberName}</p>
-                    {alert.zoneName && <p className="font-body text-xs text-gray-500">{alert.zoneName}</p>}
+                    <p className="font-body text-sm font-semibold text-label">{alert.memberName}</p>
+                    {alert.zoneName && <p className="font-body text-xs text-label-2">{alert.zoneName}</p>}
                     {alert.latitude != null && (
-                      <p className="font-numbers text-xs text-gray-400">
+                      <p className="font-numbers text-xs text-label-3">
                         {alert.latitude.toFixed(4)}, {alert.longitude?.toFixed(4)}
                       </p>
                     )}
                     {alert.isResolved && (
-                      <p className="font-body text-xs text-success mt-1 flex items-center gap-1">
+                      <p className="font-body text-xs text-success-text mt-1 flex items-center gap-1">
                         <CheckCircle className="w-3 h-3" />
                         Resolved {alert.resolvedAt ? formatTime(alert.resolvedAt) : ''}
                         {alert.resolutionNote ? ` — ${alert.resolutionNote}` : ''}
@@ -173,12 +173,12 @@ const LocationAlertHistoryScreen: React.FC = () => {
                     )}
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className="font-numbers text-xs text-gray-400">{formatTime(alert.triggeredAt)}</p>
+                    <p className="font-numbers text-xs text-label-3">{formatTime(alert.triggeredAt)}</p>
                     {!alert.isResolved && alert.alertType === 'SOS' && (
                       <button
                         onClick={() => handleResolve(alert.alertId)}
                         disabled={resolvingId === alert.alertId}
-                        className="mt-2 font-body text-xs font-semibold text-white bg-primary px-3 py-1.5 rounded-xl disabled:opacity-60"
+                        className="mt-2 font-body text-xs font-semibold text-white bg-tint px-3 py-1.5 rounded-xl disabled:opacity-60"
                       >
                         {resolvingId === alert.alertId ? '…' : 'Resolve'}
                       </button>

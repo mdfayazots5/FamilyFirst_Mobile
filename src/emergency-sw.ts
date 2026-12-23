@@ -13,7 +13,7 @@ precacheAndRoute(self.__WB_MANIFEST, { cleanURLs: false, directoryIndex: '' });
 
 const offlineError = () => new Response(
   '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-  '<title>FamilyFirst is offline</title><body style="margin:2rem;background:#F8F4EE;color:#1A2E4A;font:1rem system-ui">' +
+  '<title>FamilyFirst is offline</title><meta name="color-scheme" content="light dark"><body style="margin:2rem;font:1rem system-ui">' +
   '<h1>You are offline</h1><p>Reconnect to open this page.</p>' +
   '<a href="" style="display:inline-flex;align-items:center;min-height:48px">Try again</a></body></html>',
   { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },

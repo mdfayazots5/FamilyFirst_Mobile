@@ -14,11 +14,11 @@ const DocumentCard: React.FC<DocumentCardProps> = ({ document, onClick }) => {
   const uploadDate = new Date(document.uploadDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   return (
     <FFListRow
-      leading={<span className="flex size-9 items-center justify-center rounded-xl bg-[#F8F4EE]"><FileText className="h-4 w-4 text-primary" /></span>}
+      leading={<span className="flex size-9 items-center justify-center rounded-xl bg-fill"><FileText className="h-4 w-4 text-label" /></span>}
       title={
         <>
           {document.documentName}
-          {document.isEmergencyPriority ? <Star className="ml-1 inline h-3.5 w-3.5 text-accent" fill="currentColor" aria-label="Emergency priority" /> : null}
+          {document.isEmergencyPriority ? <Star className="ml-1 inline h-3.5 w-3.5 text-gold-text" fill="currentColor" aria-label="Emergency priority" /> : null}
         </>
       }
       subtitle={[document.memberName, uploadDate, document.versionNumber > 1 ? `v${document.versionNumber}` : ''].filter(Boolean).join(' · ')}

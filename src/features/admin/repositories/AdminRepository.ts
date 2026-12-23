@@ -223,7 +223,7 @@ export const AdminRepository = {
     const dashboard = await AdminRepository.getDashboardStats();
     return [
       { id: 'live-signups', dotColor: 'bg-success', message: `${dashboard.newSignupsToday} new signups today`, time: 'Today' },
-      { id: 'live-active', dotColor: 'bg-primary/60', message: `${dashboard.activeFamilies} active families`, time: 'Now' },
+      { id: 'live-active', dotColor: 'bg-black/60', message: `${dashboard.activeFamilies} active families`, time: 'Now' },
       { id: 'live-total', dotColor: 'bg-accent', message: `${dashboard.totalFamilies} total families`, time: 'Dashboard' },
     ];
   },

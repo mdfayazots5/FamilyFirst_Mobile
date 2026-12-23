@@ -240,7 +240,7 @@ const CreateEventScreen: React.FC = () => {
 
         {submitError ? (
           <FFCard variant="warm" className="p-4 shadow-card">
-            <p className="text-sm text-alert">{submitError}</p>
+            <p className="text-sm text-alert-text">{submitError}</p>
           </FFCard>
         ) : null}
 

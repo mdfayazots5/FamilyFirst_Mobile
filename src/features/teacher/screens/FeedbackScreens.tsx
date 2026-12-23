@@ -88,10 +88,10 @@ export const FeedbackDetailScreen: React.FC = () => {
                 ]} />
                 {error ? <FFFormMessage ok={false}>{error}</FFFormMessage> : null}
                 {!editable ? (
-                  <p className="font-body text-xs text-slate-600">The 24-hour edit window for this note has ended.</p>
+                  <p className="font-body text-xs text-label-2">The 24-hour edit window for this note has ended.</p>
                 ) : confirmDelete ? (
                   <FFCard className="space-y-2 border border-alert/20 bg-alert/5 p-3">
-                    <p className="font-body text-sm text-primary">Delete this note for the family?</p>
+                    <p className="font-body text-sm text-label">Delete this note for the family?</p>
                     <div className="grid grid-cols-2 gap-2">
                       <FFButton variant="outline" disabled={deleting} onClick={() => setConfirmDelete(false)}>Keep</FFButton>
                       <FFButton variant="alert" isLoading={deleting} onClick={() => void remove()}>Delete</FFButton>
@@ -100,7 +100,7 @@ export const FeedbackDetailScreen: React.FC = () => {
                 ) : (
                   <div className="space-y-2">
                     <FFButton className="w-full" icon={<Pencil className="h-4 w-4" />} onClick={() => navigate(`/teacher/feedback/${item.id}/edit`)}>Edit note</FFButton>
-                    <FFButton className="w-full text-alert" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmDelete(true); }}>Delete note</FFButton>
+                    <FFButton className="w-full text-alert-text" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmDelete(true); }}>Delete note</FFButton>
                   </div>
                 )}
               </>
@@ -136,7 +136,7 @@ const EditForm: React.FC<{ familyId: string; item: Feedback }> = ({ familyId, it
     <form onSubmit={save} noValidate className="space-y-3">
       <fieldset disabled={saving}>
         <FFFormCard>
-          <p className="font-body text-xs text-slate-600">{item.childName} · {typeLabel(item.type)}</p>
+          <p className="font-body text-xs text-label-2">{item.childName} · {typeLabel(item.type)}</p>
           <label className={labelClass}>Message
             <textarea rows={5} maxLength={2000} value={message} onChange={(event) => { setMessage(event.target.value); setError(''); }} className={stackedFieldClass} />
           </label>

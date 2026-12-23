@@ -4,7 +4,7 @@ import FFCard from './FFCard';
 
 /** One card that holds a whole list: compact divided rows, no card per item (FF-171). */
 export const FFListCard: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <FFCard className="divide-y divide-black/5">{children}</FFCard>
+  <FFCard className="divide-y divide-separator">{children}</FFCard>
 );
 
 /**
@@ -23,15 +23,15 @@ const FFListRow: React.FC<{
   return (
   <Wrapper
     {...(onClick ? { type: 'button' as const, onClick } : {})}
-    className={`flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors ${onClick ? 'hover:bg-primary/5' : ''}`}
+    className={`flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors ${onClick ? 'hover:bg-tint-text/5' : ''}`}
   >
     {leading ? <span className="flex shrink-0 items-center">{leading}</span> : null}
     <span className="min-w-0 flex-1">
-      <span className="block break-words font-display text-sm font-semibold leading-tight text-primary">{title}</span>
-      {subtitle ? <span className="block break-words font-body text-xs leading-tight text-slate-600">{subtitle}</span> : null}
+      <span className="block break-words font-display text-sm font-semibold leading-tight text-label">{title}</span>
+      {subtitle ? <span className="block break-words font-body text-xs leading-tight text-label-2">{subtitle}</span> : null}
     </span>
     {badge ? <span className="shrink-0">{badge}</span> : null}
-    {onClick ? <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" /> : null}
+    {onClick ? <ChevronRight className="h-4 w-4 shrink-0 text-label-3" aria-hidden="true" /> : null}
   </Wrapper>
   );
 };

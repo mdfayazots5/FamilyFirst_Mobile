@@ -83,7 +83,7 @@ const NotificationCampaignScreen = () => {
             <fieldset disabled={isSending} className="space-y-3">
 
               <div className="space-y-1.5">
-                <label htmlFor="campaign-title" className="font-body text-[13px] font-semibold text-primary">
+                <label htmlFor="campaign-title" className="font-body text-[13px] font-semibold text-label">
                   Title
                 </label>
                 <input
@@ -92,14 +92,14 @@ const NotificationCampaignScreen = () => {
                   required
                   maxLength={200}
                   placeholder="e.g. New Features Available"
-                  className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary focus:outline-none focus:border-primary placeholder:text-gray-400"
+                  className="w-full px-3 bg-surface border border-tint-text/20 rounded-xl font-body text-sm text-label focus:outline-none focus:border-tint-text placeholder:text-label-3"
                   value={campaign.title}
                   onChange={e => setCampaign({ ...campaign, title: e.target.value })}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="campaign-message" className="font-body text-[13px] font-semibold text-primary">
+                <label htmlFor="campaign-message" className="font-body text-[13px] font-semibold text-label">
                   Message
                 </label>
                 <textarea
@@ -108,7 +108,7 @@ const NotificationCampaignScreen = () => {
                   required
                   maxLength={1000}
                   placeholder="What do you want to tell your users?"
-                  className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary focus:outline-none focus:border-primary placeholder:text-gray-400 resize-none"
+                  className="w-full px-3 bg-surface border border-tint-text/20 rounded-xl font-body text-sm text-label focus:outline-none focus:border-tint-text placeholder:text-label-3 resize-none"
                   value={campaign.body}
                   onChange={e => setCampaign({ ...campaign, body: e.target.value })}
                 />
@@ -116,12 +116,12 @@ const NotificationCampaignScreen = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label htmlFor="campaign-audience" className="font-body text-[13px] font-semibold text-primary">
+                  <label htmlFor="campaign-audience" className="font-body text-[13px] font-semibold text-label">
                     Audience
                   </label>
                   <select
                     id="campaign-audience"
-                    className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary focus:outline-none focus:border-primary"
+                    className="w-full px-3 bg-surface border border-tint-text/20 rounded-xl font-body text-sm text-label focus:outline-none focus:border-tint-text"
                     value={campaign.targetRole}
                     onChange={e => setCampaign({ ...campaign, targetRole: e.target.value })}
                   >
@@ -129,12 +129,12 @@ const NotificationCampaignScreen = () => {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="campaign-schedule" className="font-body text-[13px] font-semibold text-primary">
+                  <label htmlFor="campaign-schedule" className="font-body text-[13px] font-semibold text-label">
                     Schedule
                   </label>
                   <select
                     id="campaign-schedule"
-                    className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary focus:outline-none focus:border-primary"
+                    className="w-full px-3 bg-surface border border-tint-text/20 rounded-xl font-body text-sm text-label focus:outline-none focus:border-tint-text"
                     value={campaign.scheduledFor}
                     onChange={e => setCampaign({ ...campaign, scheduledFor: e.target.value })}
                   >
@@ -155,8 +155,8 @@ const NotificationCampaignScreen = () => {
               {Number(campaign.scheduledFor) > 0 ? 'Schedule campaign' : 'Send campaign'}
             </FFButton>
 
-            {notice && <p role="status" className="rounded-ff bg-success/10 p-3 text-sm font-semibold text-success">{notice}</p>}
-            {error && <p role="alert" className="rounded-ff bg-alert/10 p-3 text-sm font-semibold text-alert">{error}</p>}
+            {notice && <p role="status" className="rounded-ff bg-success/10 p-3 text-sm font-semibold text-success-text">{notice}</p>}
+            {error && <p role="alert" className="rounded-ff bg-alert/10 p-3 text-sm font-semibold text-alert-text">{error}</p>}
           </form>
         </FFCard>
 
@@ -167,19 +167,19 @@ const NotificationCampaignScreen = () => {
             title="Preview"
           />
           <FFCard className="p-4">
-            <div className="bg-black/5 rounded-ff p-3">
-              <div className="bg-white rounded-xl p-3 shadow-card">
+            <div className="bg-fill rounded-ff p-3">
+              <div className="bg-surface rounded-xl p-3 shadow-card">
                 <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-6 h-6 bg-primary rounded-lg flex items-center justify-center flex-shrink-0">
+                  <div className="w-6 h-6 bg-tint rounded-lg flex items-center justify-center flex-shrink-0">
                     <span className="font-body font-bold text-xs text-white">FF</span>
                   </div>
-                  <span className="font-body font-semibold text-xs text-gray-500">FamilyFirst</span>
-                  <span className="font-body text-xs text-gray-500 ml-auto">{campaign.scheduledFor}</span>
+                  <span className="font-body font-semibold text-xs text-label-2">FamilyFirst</span>
+                  <span className="font-body text-xs text-label-2 ml-auto">{campaign.scheduledFor}</span>
                 </div>
-                <p className="font-display font-semibold text-xs text-primary break-words">
+                <p className="font-display font-semibold text-xs text-label break-words">
                   {campaign.title || 'Notification Title'}
                 </p>
-                <p className="font-body text-xs text-gray-500 mt-0.5 line-clamp-2">
+                <p className="font-body text-xs text-label-2 mt-0.5 line-clamp-2">
                   {campaign.body || 'Your message will appear here.'}
                 </p>
               </div>

@@ -55,7 +55,7 @@ const ReportArchiveScreen: React.FC = () => {
           <FFErrorState message={error} onRetry={load} />
         ) : entries.length === 0 ? (
           <FFEmptyState
-            icon={<Calendar className="w-10 h-10 text-gray-300" />}
+            icon={<Calendar className="w-10 h-10 text-label-3" />}
             title="No archived digests yet"
             message="Weekly digests are stored every Sunday evening."
           />
@@ -68,27 +68,27 @@ const ReportArchiveScreen: React.FC = () => {
             >
               <FFCard className="flex items-center gap-3 p-4 text-left">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-numbers text-sm font-bold flex-shrink-0 ${
-                  index === 0 ? 'bg-primary text-white' : 'bg-black/5 text-gray-400'
+                  index === 0 ? 'bg-tint text-white' : 'bg-fill text-label-3'
                 }`}>
                   {index === 0 ? 'New' : `W${entries.length - index}`}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-body text-sm font-semibold text-primary break-words">
+                  <p className="font-body text-sm font-semibold text-label break-words">
                     Week of {new Date(entry.weekStartDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </p>
-                  <p className="font-body text-xs text-gray-400 mt-0.5">
+                  <p className="font-body text-xs text-label-3 mt-0.5">
                     Family Score: {entry.familyScore} · {entry.childCount} child{entry.childCount !== 1 ? 'ren' : ''}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <span className={`font-numbers text-xs font-bold px-2 py-0.5 rounded-full ${
-                    entry.familyScore >= 80 ? 'text-success bg-success/10' :
-                    entry.familyScore >= 60 ? 'text-accent bg-accent/10' :
-                    'text-alert bg-alert/5'
+                    entry.familyScore >= 80 ? 'text-success-text bg-success/10' :
+                    entry.familyScore >= 60 ? 'text-gold-text bg-accent/10' :
+                    'text-alert-text bg-alert/5'
                   }`}>
                     {entry.familyScore}
                   </span>
-                  <ChevronRight className="w-4 h-4 text-gray-300" />
+                  <ChevronRight className="w-4 h-4 text-label-3" />
                 </div>
               </FFCard>
             </button>
@@ -96,7 +96,7 @@ const ReportArchiveScreen: React.FC = () => {
         )}
 
         {entries.length > 0 && (
-          <p className="font-body text-xs text-gray-300 text-center pt-4">
+          <p className="font-body text-xs text-label-3 text-center pt-4">
             Digests older than 12 months are automatically removed.
           </p>
         )}

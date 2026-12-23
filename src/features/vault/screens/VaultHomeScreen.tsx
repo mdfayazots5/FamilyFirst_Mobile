@@ -48,15 +48,15 @@ const VaultHomeContent: React.FC = () => {
           className="flex items-center gap-3 w-full p-4 bg-alert/5 border border-alert/20 rounded-ff"
         >
           <div className="p-2 bg-alert/10 rounded-xl flex-shrink-0">
-            <ShieldAlert className="w-5 h-5 text-alert" />
+            <ShieldAlert className="w-5 h-5 text-alert-text" />
           </div>
           <div className="flex-1 text-left min-w-0">
-            <p className="font-display font-semibold text-sm text-alert">Emergency Folder</p>
-            <p className="font-body text-xs text-alert/70">
+            <p className="font-display font-semibold text-sm text-alert-text">Emergency Folder</p>
+            <p className="font-body text-xs text-alert-text/70">
               Priority documents and saved copies
             </p>
           </div>
-          <span className="font-body text-alert/60 text-xs font-medium flex-shrink-0">View →</span>
+          <span className="font-body text-alert-text/60 text-xs font-medium flex-shrink-0">View →</span>
         </motion.button>
 
         {/* Expiry alert strip */}
@@ -67,13 +67,13 @@ const VaultHomeContent: React.FC = () => {
             className="bg-accent/10 border border-accent/20 rounded-ff p-4"
           >
             <div className="flex items-center gap-2 mb-2">
-              <AlertTriangle className="w-4 h-4 text-accent" />
-              <p className="font-body font-semibold text-sm text-primary flex-1">
+              <AlertTriangle className="w-4 h-4 text-gold-text" />
+              <p className="font-body font-semibold text-sm text-label flex-1">
                 {expiringDocuments.length} document{expiringDocuments.length > 1 ? 's' : ''} expiring soon
               </p>
               <button
                 onClick={() => navigate('/vault/expiry')}
-                className="font-body text-xs font-semibold text-accent"
+                className="font-body text-xs font-semibold text-gold-text"
               >
                 See all
               </button>
@@ -85,8 +85,8 @@ const VaultHomeContent: React.FC = () => {
                   onClick={() => navigate(`/vault/${doc.documentId}`)}
                   className="flex items-center gap-2 w-full text-left"
                 >
-                  <AlertTriangle className={`w-3.5 h-3.5 flex-shrink-0 ${doc.expiryStatus === 'Red' ? 'text-alert' : 'text-accent'}`} />
-                  <span className="font-body text-xs text-primary break-words">{doc.documentName}</span>
+                  <AlertTriangle className={`w-3.5 h-3.5 flex-shrink-0 ${doc.expiryStatus === 'Red' ? 'text-alert-text' : 'text-gold-text'}`} />
+                  <span className="font-body text-xs text-label break-words">{doc.documentName}</span>
                 </button>
               ))}
             </div>
@@ -96,10 +96,10 @@ const VaultHomeContent: React.FC = () => {
         {/* Search shortcut */}
         <button
           onClick={() => navigate('/vault/search')}
-          className="flex items-center gap-3 w-full px-4 py-3 bg-white border border-black/5 rounded-ff shadow-card"
+          className="flex items-center gap-3 w-full px-4 py-3 bg-surface border border-separator rounded-ff shadow-card"
         >
-          <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
-          <span className="font-body text-sm text-gray-400">Search documents, members, tags…</span>
+          <Search className="w-4 h-4 text-label-3 flex-shrink-0" />
+          <span className="font-body text-sm text-label-3">Search documents, members, tags…</span>
         </button>
 
         {/* Category grid */}
@@ -128,7 +128,7 @@ const VaultHomeContent: React.FC = () => {
             icon={<Shield className="w-[18px] h-[18px]" />}
             title="Recent Uploads"
             rightAction={
-              <button onClick={() => navigate('/vault/search')} className="font-body text-xs font-semibold text-accent py-1">
+              <button onClick={() => navigate('/vault/search')} className="font-body text-xs font-semibold text-gold-text py-1">
                 See all
               </button>
             }
@@ -140,7 +140,7 @@ const VaultHomeContent: React.FC = () => {
               </div>
             ) : error ? (
               <div className="text-center py-6">
-                <p className="font-body text-sm text-alert mb-3">{error}</p>
+                <p className="font-body text-sm text-alert-text mb-3">{error}</p>
                 <FFButton variant="outline" size="sm" onClick={() => loadDocuments()}>Retry</FFButton>
               </div>
             ) : documents.length === 0 ? (

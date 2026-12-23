@@ -35,7 +35,7 @@ const PinPad: React.FC<PinPadProps> = ({ onPinChange, pin, maxLength = 6, compac
               whileTap={{ scale: 0.9 }}
               onClick={handleDelete}
               aria-label="Delete last digit"
-              className={`${compact ? 'h-14 w-full' : 'w-20 h-20'} flex items-center justify-center text-gray-300 hover:text-alert hover:bg-alert/5 rounded-[24px] transition-all`}
+              className={`${compact ? 'h-14 w-full' : 'w-20 h-20'} flex items-center justify-center text-label-3 hover:text-alert-text hover:bg-alert/5 rounded-[24px] transition-all`}
             >
               <Delete size={compact ? 26 : 32} strokeWidth={1} />
             </motion.button>
@@ -45,15 +45,10 @@ const PinPad: React.FC<PinPadProps> = ({ onPinChange, pin, maxLength = 6, compac
         return (
           <motion.button
             key={num}
-            whileHover={{ 
-               scale: 1.05, 
-               backgroundColor: '#FFFFFF', 
-               borderColor: 'rgba(26, 46, 74, 0.2)',
-               boxShadow: '0 20px 40px -12px rgba(26, 46, 74, 0.1)'
-            }}
-            whileTap={{ scale: 0.95 }}
+            type="button"
+            whileTap={{ scale: 0.92 }}
             onClick={() => handleNumberClick(num)}
-            className={`${compact ? 'h-14 w-full' : 'w-20 h-20'} rounded-ff border-2 border-black/[0.03] flex items-center justify-center text-xl font-display font-black text-primary transition-all shadow-sm bg-gray-50/50 italic leading-none`}
+            className={`${compact ? 'h-14 w-full rounded-ff' : 'size-20 rounded-full'} flex items-center justify-center bg-fill text-2xl font-display font-normal leading-none text-label active:bg-fill-strong`}
           >
             {num}
           </motion.button>

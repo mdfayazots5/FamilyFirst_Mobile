@@ -9,6 +9,8 @@ import FFButton from '../../../shared/components/FFButton';
 import FFCard from '../../../shared/components/FFCard';
 import FFLinkList, { type FFLinkItem } from '../../../shared/components/FFLinkList';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
+import FFSegmented from '../../../shared/components/FFSegmented';
+import { getAppearance, setAppearance, type Appearance } from '../../../core/theme/appearance';
 
 const formatRole = (role?: UserRole) => {
   if (!role) return 'Family member';
@@ -34,6 +36,12 @@ const settingsPathFor = (role?: UserRole): string => {
 const ProfileScreen: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [appearance, setAppearanceState] = React.useState<Appearance>(getAppearance);
+
+  const chooseAppearance = (next: Appearance) => {
+    setAppearance(next);
+    setAppearanceState(next);
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -54,18 +62,28 @@ const ProfileScreen: React.FC = () => {
       <FFPageHeader title="Profile" />
 
       <main className="page-enter flex w-full flex-col gap-3">
-        <FFCard variant="primary" className="p-4">
+        <FFCard className="p-4">
           <div className="flex items-center gap-3">
-            <FFAvatar name={user?.name} fallback={user?.role} size="lg" tone="light" />
+            <FFAvatar name={user?.name} fallback={user?.role} size="lg" />
             <div className="min-w-0 flex-1">
-              <h1 className="break-words font-display text-lg font-bold leading-tight text-white">{user?.name || 'Family member'}</h1>
-              {user?.phoneNumber ? <p className="font-body text-sm text-white/80">{user.phoneNumber}</p> : null}
+              <h1 className="break-words font-display text-lg font-bold leading-tight text-label">{user?.name || 'Family member'}</h1>
+              {user?.phoneNumber ? <p className="font-body text-sm text-label-2">{user.phoneNumber}</p> : null}
               <FFBadge variant="accent" size="sm">{formatRole(user?.role)}</FFBadge>
             </div>
           </div>
         </FFCard>
 
         <FFLinkList items={shortcuts} />
+
+        <FFCard className="space-y-2 p-3">
+          <p className="font-body text-sm font-semibold text-label">Appearance</p>
+          <FFSegmented
+            label="Appearance"
+            value={appearance}
+            onChange={chooseAppearance}
+            options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]}
+          />
+        </FFCard>
 
         <FFButton variant="outline" className="w-full" icon={<LogOut className="h-4 w-4" />} onClick={() => void handleLogout()}>
           Log out

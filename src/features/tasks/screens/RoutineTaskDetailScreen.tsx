@@ -77,7 +77,7 @@ const RoutineTaskDetailScreen: React.FC = () => {
             {error ? <FFFormMessage ok={false}>{error}</FFFormMessage> : null}
             {confirmDelete ? (
               <FFCard className="space-y-2 border border-alert/20 bg-alert/5 p-3">
-                <p className="font-body text-sm text-primary">Remove this task from the routine? Existing history stays intact.</p>
+                <p className="font-body text-sm text-label">Remove this task from the routine? Existing history stays intact.</p>
                 <div className="grid grid-cols-2 gap-2">
                   <FFButton variant="outline" disabled={deleting} onClick={() => setConfirmDelete(false)}>Keep task</FFButton>
                   <FFButton variant="alert" isLoading={deleting} onClick={() => void remove()}>Delete task</FFButton>
@@ -86,7 +86,7 @@ const RoutineTaskDetailScreen: React.FC = () => {
             ) : (
               <div className="space-y-2">
                 <FFButton className="w-full" icon={<Pencil className="h-4 w-4" />} onClick={() => navigate(`/parent/routine/${childId}/edit/${task.id}`)}>Edit task</FFButton>
-                <FFButton className="w-full text-alert" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmDelete(true); }}>Delete task</FFButton>
+                <FFButton className="w-full text-alert-text" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmDelete(true); }}>Delete task</FFButton>
               </div>
             )}
           </>

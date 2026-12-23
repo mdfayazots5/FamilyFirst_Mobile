@@ -153,7 +153,7 @@ const FeedbackInboxScreen: React.FC = () => {
           <section className="space-y-2">
             {state.status === 'error' ? (
               <FFCard className="shadow-card border-alert/20 bg-alert/5 p-4">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
             {filteredInbox.length === 0 ? (
@@ -166,15 +166,15 @@ const FeedbackInboxScreen: React.FC = () => {
                 {filteredInbox.map((item) => (
                   <FFListRow
                     key={item.id}
-                    leading={<span className="rounded-ff-sm bg-primary/5 p-2 text-primary">{iconByType[item.type]}</span>}
+                    leading={<span className="rounded-ff-sm bg-tint-text/5 p-2 text-label">{iconByType[item.type]}</span>}
                     title={`${item.teacherName} → ${item.childName}`}
                     subtitle={
                       <>
                         <span className="block">{item.message}</span>
-                        <span className="block text-slate-500">{typeLabel(item.type)} · {new Date(item.date).toLocaleDateString(APP_LOCALE)}</span>
+                        <span className="block text-label-2">{typeLabel(item.type)} · {new Date(item.date).toLocaleDateString(APP_LOCALE)}</span>
                       </>
                     }
-                    badge={!item.isRead ? <span className="rounded-full bg-accent/15 px-2.5 py-0.5 font-body text-xs font-semibold text-primary">New</span> : undefined}
+                    badge={!item.isRead ? <span className="rounded-full bg-accent/15 px-2.5 py-0.5 font-body text-xs font-semibold text-label">New</span> : undefined}
                     onClick={() => navigate(`/parent/feedback/${item.id}`)}
                   />
                 ))}

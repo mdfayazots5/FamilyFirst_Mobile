@@ -153,15 +153,15 @@ const FeedbackDetailScreen: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <FFAvatar name={feedback.childName} size="lg" />
                   <div>
-                    <p className="font-display text-lg font-bold text-primary">{feedback.childName}</p>
-                    <p className="mt-1 font-body text-sm text-slate-500">{feedback.teacherName}</p>
+                    <p className="font-display text-lg font-bold text-label">{feedback.childName}</p>
+                    <p className="mt-1 font-body text-sm text-label-2">{feedback.teacherName}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">
+                  <span className="rounded-full bg-tint-text/5 px-3 py-1 font-body text-xs text-label">
                     {feedback.type}
                   </span>
-                  <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-primary">
+                  <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-label">
                     {feedback.severity}
                   </span>
                 </div>
@@ -170,7 +170,7 @@ const FeedbackDetailScreen: React.FC = () => {
 
             {state.status === 'error' ? (
               <FFCard className="shadow-card border-alert/20 bg-alert/5 p-4">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
 
@@ -178,12 +178,12 @@ const FeedbackDetailScreen: React.FC = () => {
               <FFSectionHeader icon={<MessageSquare />} title="Teacher message" />
               <FFCard className="shadow-card p-4">
                 <div className="flex items-start gap-3">
-                  <span className="rounded-ff-sm bg-primary/5 p-3 text-primary">
+                  <span className="rounded-ff-sm bg-tint-text/5 p-3 text-label">
                     {iconByType[feedback.type]}
                   </span>
                   <div>
-                    <p className="font-body text-sm leading-6 text-slate-600">{feedback.message}</p>
-                    <p className="mt-3 font-body text-xs text-slate-400">
+                    <p className="font-body text-sm leading-6 text-label-2">{feedback.message}</p>
+                    <p className="mt-3 font-body text-xs text-label-3">
                       Shared on {new Date(feedback.date).toLocaleString(APP_LOCALE)}
                     </p>
                   </div>
@@ -196,24 +196,24 @@ const FeedbackDetailScreen: React.FC = () => {
                 <FFSectionHeader icon={<BookOpen />} title="Weekly summary" />
                 <div className="grid gap-3 md:grid-cols-2">
                   <FFCard className="shadow-card p-4">
-                    <p className="font-body text-sm text-slate-500">Attendance rate</p>
-                    <p className="mt-2 font-display text-lg font-bold text-primary">
+                    <p className="font-body text-sm text-label-2">Attendance rate</p>
+                    <p className="mt-2 font-display text-lg font-bold text-label">
                       {feedback.weeklyData.attendanceRate}%
                     </p>
                   </FFCard>
                   <FFCard className="shadow-card p-4">
-                    <p className="font-body text-sm text-slate-500">Homework rate</p>
-                    <p className="mt-2 font-display text-lg font-bold text-primary">
+                    <p className="font-body text-sm text-label-2">Homework rate</p>
+                    <p className="mt-2 font-display text-lg font-bold text-label">
                       {feedback.weeklyData.homeworkRate}%
                     </p>
                   </FFCard>
                   <FFCard className="shadow-card p-4">
-                    <p className="font-display text-base font-semibold text-primary">Standout</p>
-                    <p className="mt-2 font-body text-sm text-slate-500">{feedback.weeklyData.standout}</p>
+                    <p className="font-display text-base font-semibold text-label">Standout</p>
+                    <p className="mt-2 font-body text-sm text-label-2">{feedback.weeklyData.standout}</p>
                   </FFCard>
                   <FFCard className="shadow-card p-4">
-                    <p className="font-display text-base font-semibold text-primary">Focus area</p>
-                    <p className="mt-2 font-body text-sm text-slate-500">{feedback.weeklyData.focusArea}</p>
+                    <p className="font-display text-base font-semibold text-label">Focus area</p>
+                    <p className="mt-2 font-body text-sm text-label-2">{feedback.weeklyData.focusArea}</p>
                   </FFCard>
                 </div>
               </section>
@@ -223,12 +223,12 @@ const FeedbackDetailScreen: React.FC = () => {
               <FFSectionHeader icon={<Send />} title="Parent response" />
               <FFCard className="shadow-card p-4">
                 <label className="block">
-                  <span className="font-body text-sm text-slate-500">Add a response for the teacher</span>
+                  <span className="font-body text-sm text-label-2">Add a response for the teacher</span>
                   <textarea
                     value={responseText}
                     onChange={(event) => setResponseText(event.target.value)}
                     rows={5}
-                    className="mt-3 w-full rounded-ff border border-black/10 bg-white px-4 py-3 font-body text-sm text-primary outline-none focus:border-primary"
+                    className="mt-3 w-full rounded-ff border border-separator bg-surface px-4 py-3 font-body text-sm text-label outline-none focus:border-tint-text"
                     placeholder="Thank you for the update. We will review this at home."
                   />
                 </label>
@@ -245,7 +245,7 @@ const FeedbackDetailScreen: React.FC = () => {
                   </FFButton>
                 </div>
                 {feedback.acknowledgedAt ? (
-                  <p className="mt-3 font-body text-xs text-slate-400">
+                  <p className="mt-3 font-body text-xs text-label-3">
                     Last acknowledged on {new Date(feedback.acknowledgedAt).toLocaleString(APP_LOCALE)}
                   </p>
                 ) : null}

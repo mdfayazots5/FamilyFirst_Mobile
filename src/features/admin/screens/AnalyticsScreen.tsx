@@ -42,8 +42,8 @@ const AnalyticsScreen = () => {
   return (
     <div className="space-y-4 page-enter">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h1 className="font-display text-lg font-bold text-primary">Platform Analytics</h1>
-        <p className="font-body text-sm text-slate-600">All-time totals</p>
+        <h1 className="font-display text-lg font-bold text-label">Platform Analytics</h1>
+        <p className="font-body text-sm text-label-2">All-time totals</p>
       </div>
 
       {/* One compact row of numbers (FF-176 D1): the 2×2 cards were about 140 px tall for one number each. */}
@@ -65,19 +65,19 @@ const AnalyticsScreen = () => {
         ) : (
           <FFCard className="px-4 sm:px-6">
             {maxCount === 0 && (
-              <p className="border-b border-black/5 py-4 text-sm text-slate-600">
+              <p className="border-b border-separator py-4 text-sm text-label-2">
                 No feature activity recorded yet.
               </p>
             )}
-            <dl aria-label="Feature usage totals" className="divide-y divide-black/5">
+            <dl aria-label="Feature usage totals" className="divide-y divide-separator">
               {featureUsage.map(({ name, count }) => (
                 <div key={name} className={`relative flex items-center justify-between gap-3 pt-3 ${maxCount > 0 ? 'pb-8' : 'pb-3'}`}>
-                  <dt className="text-sm font-semibold text-primary">{name}</dt>
-                  <dd className="text-right font-numbers text-base font-semibold tabular-nums text-primary">
+                  <dt className="text-sm font-semibold text-label">{name}</dt>
+                  <dd className="text-right font-numbers text-base font-semibold tabular-nums text-label">
                     {count.toLocaleString('en-IN')}
                     {maxCount > 0 && (
-                      <span aria-hidden="true" className="absolute inset-x-0 bottom-3 h-2 overflow-hidden rounded-full bg-primary/10">
-                        <span className="block h-full rounded-full bg-primary" style={{ width: `${(count / maxCount) * 100}%` }} />
+                      <span aria-hidden="true" className="absolute inset-x-0 bottom-3 h-2 overflow-hidden rounded-full bg-tint-text/10">
+                        <span className="block h-full rounded-full bg-tint" style={{ width: `${(count / maxCount) * 100}%` }} />
                       </span>
                     )}
                   </dd>

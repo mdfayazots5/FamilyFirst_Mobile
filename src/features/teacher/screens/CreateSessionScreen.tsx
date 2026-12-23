@@ -62,7 +62,7 @@ const CreateSessionScreen: React.FC = () => {
 
         {submitError ? (
           <FFCard variant="warm" className="p-4">
-            <p className="text-sm text-alert">{submitError}</p>
+            <p className="text-sm text-alert-text">{submitError}</p>
           </FFCard>
         ) : null}
 
@@ -123,7 +123,7 @@ const CreateSessionScreen: React.FC = () => {
             <FFSwitchField label="Repeat weekly" hint="(same session every week)" checked={isRecurring}
               onChange={setIsRecurring} ariaLabel="Toggle recurring session" />
 
-            <ul className="list-disc space-y-0.5 pl-4 font-body text-xs text-gray-600">
+            <ul className="list-disc space-y-0.5 pl-4 font-body text-xs text-label-2">
               <li>Schedule within 7 days in the past and 30 days in the future.</li>
               <li>An end time must be later than the start time.</li>
               <li>Attendance submission auto-fills any assigned child not marked manually.</li>

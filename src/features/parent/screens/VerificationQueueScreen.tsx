@@ -139,8 +139,8 @@ const VerificationQueueScreen: React.FC = () => {
         <FFCard className="shadow-card p-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 className="font-display text-lg font-bold text-primary">Review proof with care and speed</h1>
-              <p className="mt-2 font-body text-sm text-slate-500">
+              <h1 className="font-display text-lg font-bold text-label">Review proof with care and speed</h1>
+              <p className="mt-2 font-body text-sm text-label-2">
                 Check task photos, confirm effort, and clear the queue while the routine is still fresh.
               </p>
             </div>
@@ -171,7 +171,7 @@ const VerificationQueueScreen: React.FC = () => {
             <FFSectionHeader icon={<ShieldCheck />} title={`Pending reviews (${queue.length})`} />
             {state.status === 'error' ? (
               <FFCard className="shadow-card border-alert/20 bg-alert/5 p-4">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
             <div className="space-y-4">
@@ -180,20 +180,20 @@ const VerificationQueueScreen: React.FC = () => {
                   <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr]">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-display text-lg font-semibold text-primary">{item.taskName}</p>
-                        <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-primary">
+                        <p className="font-display text-lg font-semibold text-label">{item.taskName}</p>
+                        <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-label">
                           {item.coinValue} coins
                         </span>
-                        <span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">
+                        <span className="rounded-full bg-tint-text/5 px-3 py-1 font-body text-xs text-label">
                           {item.timeBlock}
                         </span>
                       </div>
-                      <p className="mt-2 font-body text-sm text-slate-500">
+                      <p className="mt-2 font-body text-sm text-label-2">
                         {item.childName ?? 'Your child'} • submitted{' '}
                         {item.submittedAt ? new Date(item.submittedAt).toLocaleString(APP_LOCALE) : 'recently'}
                       </p>
 
-                      <div className="mt-4 overflow-hidden rounded-ff border border-black/5 bg-slate-50">
+                      <div className="mt-4 overflow-hidden rounded-ff border border-separator bg-fill">
                         {item.photoUrl ? (
                           <img
                             src={item.photoUrl}
@@ -202,7 +202,7 @@ const VerificationQueueScreen: React.FC = () => {
                             referrerPolicy="no-referrer"
                           />
                         ) : (
-                          <div className="flex h-64 flex-col items-center justify-center gap-3 text-slate-400">
+                          <div className="flex h-64 flex-col items-center justify-center gap-3 text-label-3">
                             <Camera size={36} />
                             <p className="font-body text-sm">No proof photo attached</p>
                           </div>
@@ -213,7 +213,7 @@ const VerificationQueueScreen: React.FC = () => {
                     <div className="flex flex-col justify-between gap-3">
                       <div className="space-y-4">
                         <FFSectionHeader icon={<Eye />} title="Review guidance" />
-                        <p className="font-body text-sm leading-6 text-slate-500">
+                        <p className="font-body text-sm leading-6 text-label-2">
                           Confirm the photo matches the submitted task, then approve to release coins or flag it for a follow-up.
                         </p>
                         {item.photoUrl ? (
@@ -225,7 +225,7 @@ const VerificationQueueScreen: React.FC = () => {
 
                       {flagging?.id === item.id ? (
                         <div className="space-y-2">
-                          <label className="block font-body text-[13px] font-semibold text-primary" htmlFor={`flag-note-${item.id}`}>
+                          <label className="block font-body text-[13px] font-semibold text-label" htmlFor={`flag-note-${item.id}`}>
                             What should {item.childName ?? 'your child'} do again?
                           </label>
                           <textarea
@@ -234,10 +234,10 @@ const VerificationQueueScreen: React.FC = () => {
                             maxLength={500}
                             onChange={(event) => setFlagging({ id: item.id, note: event.target.value })}
                             placeholder="For example: the photo is blurry, please take it again."
-                            className="w-full rounded-xl border border-black/10 bg-white px-3 text-sm text-primary outline-none focus:border-accent"
+                            className="w-full rounded-xl border border-separator bg-surface px-3 text-sm text-label outline-none focus:border-accent"
                           />
                           {flagging.note.trim().length > 0 && flagging.note.trim().length < 5 ? (
-                            <p className="font-body text-xs text-slate-500">Write at least 5 characters.</p>
+                            <p className="font-body text-xs text-label-2">Write at least 5 characters.</p>
                           ) : null}
                           <div className="grid grid-cols-2 gap-2">
                             <FFButton variant="outline" disabled={reviewingId === item.id} onClick={() => setFlagging(null)}>
@@ -264,7 +264,7 @@ const VerificationQueueScreen: React.FC = () => {
                         </div>
                       )}
                       {reviewError?.id === item.id ? (
-                        <p role="alert" className="font-body text-sm text-alert">{reviewError.message}</p>
+                        <p role="alert" className="font-body text-sm text-alert-text">{reviewError.message}</p>
                       ) : null}
                     </div>
                   </div>
@@ -283,12 +283,12 @@ const VerificationQueueScreen: React.FC = () => {
       </main>
 
       {selectedPhoto ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/75 p-4">
-          <div className="relative w-full max-w-3xl rounded-ff bg-white p-4 shadow-card">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="relative w-full max-w-3xl rounded-ff bg-surface p-4 shadow-card">
             <button
               type="button"
               onClick={() => setSelectedPhoto(null)}
-              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white"
+              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-tint text-white"
               aria-label="Close image preview"
             >
               <X size={20} />

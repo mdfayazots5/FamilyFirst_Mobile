@@ -85,11 +85,11 @@ const EmergencyAccessRulesScreen: React.FC = () => {
                       const Icon = modeIcons[option.id];
                       const selected = mode === option.id;
                       return (
-                        <label key={option.id} className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 transition-colors focus-within:ring-2 focus-within:ring-primary/25 ${selected ? 'border-primary/50 bg-primary/5' : 'border-black/10'}`}>
-                          <Icon size={16} className="shrink-0 text-primary" aria-hidden="true" />
+                        <label key={option.id} className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 transition-colors focus-within:ring-2 focus-within:ring-tint-text/25 ${selected ? 'border-tint-text/50 bg-tint-text/5' : 'border-separator'}`}>
+                          <Icon size={16} className="shrink-0 text-label" aria-hidden="true" />
                           <span className="min-w-0 flex-1">
-                            <span className="block font-body text-[13px] font-semibold leading-tight text-primary">{option.label}</span>
-                            <span className="block font-body text-xs leading-tight text-slate-600">{option.desc}</span>
+                            <span className="block font-body text-[13px] font-semibold leading-tight text-label">{option.label}</span>
+                            <span className="block font-body text-xs leading-tight text-label-2">{option.desc}</span>
                           </span>
                           <input type="radio" name="emergency-access-mode" checked={selected} onChange={() => edit('accessMode', option.id)} className="size-4 shrink-0 accent-primary" />
                         </label>
@@ -97,21 +97,21 @@ const EmergencyAccessRulesScreen: React.FC = () => {
                     })}
                   </div>
                   {mode === 'NoLogin' ? (
-                    <p className="mt-1.5 font-body text-xs font-semibold text-alert">Anyone with the link can view emergency documents.</p>
+                    <p className="mt-1.5 font-body text-xs font-semibold text-alert-text">Anyone with the link can view emergency documents.</p>
                   ) : null}
                 </FFFormSection>
 
                 <FFFormSection title="Link expiry">
                   <div role="radiogroup" aria-label="Link expiry" className="grid grid-cols-5 gap-1.5">
                     {EMERGENCY_LINK_EXPIRY_OPTIONS.map(hours => (
-                      <label key={hours} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-0.5 text-center font-body text-[13px] font-semibold leading-tight transition-colors focus-within:ring-2 focus-within:ring-primary/25 ${expiry === hours ? 'border-primary bg-primary text-white' : 'border-black/10 text-primary'}`}>
+                      <label key={hours} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-0.5 text-center font-body text-[13px] font-semibold leading-tight transition-colors focus-within:ring-2 focus-within:ring-tint-text/25 ${expiry === hours ? 'border-tint-text bg-tint text-white' : 'border-separator text-label'}`}>
                         <input type="radio" name="emergency-link-expiry" checked={expiry === hours} onChange={() => edit('emergencyLinkExpiryHours', hours)} className="sr-only" />
                         {formatExpiry(hours)}
                       </label>
                     ))}
                   </div>
                   {expiry !== undefined && !EMERGENCY_LINK_EXPIRY_OPTIONS.includes(expiry) ? (
-                    <p className="mt-1 font-body text-xs text-slate-600">Current expiry is {formatExpiry(expiry)}.</p>
+                    <p className="mt-1 font-body text-xs text-label-2">Current expiry is {formatExpiry(expiry)}.</p>
                   ) : null}
                 </FFFormSection>
               </FFFormCard>

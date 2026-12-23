@@ -146,7 +146,7 @@ const ChildFamilyScreen: React.FC = () => {
           <>
             {state.status === 'error' ? (
               <FFCard className="shadow-card border-alert/20 bg-alert/5 p-4">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
 
@@ -156,7 +156,7 @@ const ChildFamilyScreen: React.FC = () => {
               <FFSectionHeader icon={<Target />} title="Family goals" />
               {screenData.goalsFailed ? (
                 <FFCard className="shadow-card p-4">
-                  <p className="font-body text-sm text-slate-600">Family goals could not load right now. Please check again in a moment.</p>
+                  <p className="font-body text-sm text-label-2">Family goals could not load right now. Please check again in a moment.</p>
                 </FFCard>
               ) : screenData.goals.length === 0 ? (
                 <FFEmptyState
@@ -164,7 +164,7 @@ const ChildFamilyScreen: React.FC = () => {
                   message="A shared goal will show up here when your family sets one."
                 />
               ) : (
-                <FFCard className="divide-y divide-black/5">
+                <FFCard className="divide-y divide-separator">
                   {screenData.goals.map((goal) => {
                     const progress = goal.targetValue > 0
                       ? Math.min(100, Math.round((goal.currentValue / goal.targetValue) * 100))
@@ -173,13 +173,13 @@ const ChildFamilyScreen: React.FC = () => {
                     return (
                       <div key={goal.id} className="px-3 py-2.5">
                         <div className="flex items-baseline justify-between gap-3">
-                          <p className="break-words font-display text-sm font-semibold text-primary">{goal.title}</p>
-                          <span className="shrink-0 font-numbers text-sm font-bold text-primary">{progress}%</span>
+                          <p className="break-words font-display text-sm font-semibold text-label">{goal.title}</p>
+                          <span className="shrink-0 font-numbers text-sm font-bold text-label">{progress}%</span>
                         </div>
-                        <div className="mt-1.5 h-2 rounded-full bg-slate-100">
+                        <div className="mt-1.5 h-2 rounded-full bg-fill">
                           <div className="h-2 rounded-full bg-accent" style={{ width: `${progress}%` }} />
                         </div>
-                        <p className="mt-1 break-words font-body text-xs text-slate-600">
+                        <p className="mt-1 break-words font-body text-xs text-label-2">
                           {formatGoalAmount(goal.currentValue, goal.unit)} of {formatGoalAmount(goal.targetValue, goal.unit)}
                           {goal.reward ? ` · Reward: ${goal.reward}` : ''}
                         </p>
@@ -220,7 +220,7 @@ const ChildFamilyScreen: React.FC = () => {
                         key={item.id}
                         title={item.name}
                         subtitle={`${item.tasksCompleted} of ${item.totalTasks} tasks done`}
-                        badge={<span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">{item.status}</span>}
+                        badge={<span className="rounded-full bg-tint-text/5 px-3 py-1 font-body text-xs text-label">{item.status}</span>}
                       />
                     ))}
                   </FFListCard>

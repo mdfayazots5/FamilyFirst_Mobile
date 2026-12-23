@@ -10,9 +10,9 @@ import FFShimmer from '../../../shared/components/FFShimmer';
 import { FFFormCard, FFFormMessage, FFFormSection, FFInlineField } from '../../../shared/components/FFFormParts';
 
 const TIER_META = {
-  1: { label: 'Full Visibility', colorOn: 'bg-alert text-white border-alert',     colorOff: 'bg-white text-gray-600 border-black/10', desc: 'All transactions + merchant names' },
-  2: { label: 'Category Only',   colorOn: 'bg-accent text-primary border-accent',  colorOff: 'bg-white text-gray-600 border-black/10', desc: 'Amounts + categories; merchant private' },
-  3: { label: 'Aggregate Only',  colorOn: 'bg-success text-white border-success',  colorOff: 'bg-white text-gray-600 border-black/10', desc: 'Monthly total only' },
+  1: { label: 'Full Visibility', colorOn: 'bg-alert text-white border-alert',     colorOff: 'bg-surface text-label-2 border-separator', desc: 'All transactions + merchant names' },
+  2: { label: 'Category Only',   colorOn: 'bg-accent text-on-gold border-accent',  colorOff: 'bg-surface text-label-2 border-separator', desc: 'Amounts + categories; merchant private' },
+  3: { label: 'Aggregate Only',  colorOn: 'bg-success text-white border-success',  colorOff: 'bg-surface text-label-2 border-separator', desc: 'Monthly total only' },
 };
 
 const REMINDER_OPTIONS = FINANCE_CONSENT_REMINDER_OPTIONS;
@@ -80,7 +80,7 @@ const FinancePrivacyScreen: React.FC = () => {
           <>
             <FFFormCard>
               {/* Privacy notice */}
-              <p className="font-body text-xs leading-snug text-gray-600">
+              <p className="font-body text-xs leading-snug text-label-2">
                 Default tiers for new member invitations. Members see their tier during consent and can decline. Tiers cannot be lowered without re-consent.
               </p>
 
@@ -108,8 +108,8 @@ const FinancePrivacyScreen: React.FC = () => {
                       aria-pressed={form.consentReminderIntervalDays === d}
                       className={`min-h-11 flex-1 rounded-xl border font-body text-sm font-semibold transition-colors ${
                         form.consentReminderIntervalDays === d
-                          ? 'border-primary bg-primary text-white'
-                          : 'border-black/10 bg-white text-gray-600'
+                          ? 'border-tint-text bg-tint text-white'
+                          : 'border-separator bg-surface text-label-2'
                       }`}
                     >
                       {d}d
@@ -176,7 +176,7 @@ const TierSelector: React.FC<TierSelectorProps> = ({ label, desc, value, onChang
         );
       })}
     </div>
-    <p className="mt-1 font-body text-xs text-gray-500">{TIER_META[value].label}: {TIER_META[value].desc}</p>
+    <p className="mt-1 font-body text-xs text-label-2">{TIER_META[value].label}: {TIER_META[value].desc}</p>
   </FFFormSection>
 );
 

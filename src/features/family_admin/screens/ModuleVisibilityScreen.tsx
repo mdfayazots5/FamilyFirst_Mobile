@@ -112,46 +112,46 @@ const ModuleVisibilityScreen: React.FC = () => {
       {loadError ? (
         <FFErrorState title="Module visibility unavailable" message={loadError} onRetry={() => setLoadAttempt(attempt => attempt + 1)} />
       ) : !data ? (
-        <div aria-label="Loading module visibility" className="space-y-2 rounded-ff border border-primary/10 bg-white p-4">
+        <div aria-label="Loading module visibility" className="space-y-2 rounded-ff border border-tint-text/10 bg-surface p-4">
           {Array.from({ length: 5 }, (_, index) => <FFShimmer key={index} height={48} />)}
         </div>
       ) : (
         <section className="space-y-3" aria-label="Module visibility settings">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs sm:text-sm">
-            <p role="status" className={`w-full ${changes.length || saveStatus === 'saved' ? 'font-semibold text-primary' : 'text-slate-600'}`}>
+            <p role="status" className={`w-full ${changes.length || saveStatus === 'saved' ? 'font-semibold text-label' : 'text-label-2'}`}>
               {isSaving ? 'Saving changes…' : saveStatus === 'saved' ? 'Changes saved.' : changes.length ? 'Unsaved changes' : 'Tap a setting to change who can see a module.'}
             </p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 sm:gap-x-4">
-              <span className="inline-flex items-center gap-1.5"><Eye size={16} className="text-success" aria-hidden="true" />Visible</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label-2 sm:gap-x-4">
+              <span className="inline-flex items-center gap-1.5"><Eye size={16} className="text-success-text" aria-hidden="true" />Visible</span>
               <span className="inline-flex items-center gap-1.5"><EyeOff size={16} aria-hidden="true" />Hidden</span>
               <span className="inline-flex items-center gap-1.5"><Lock size={15} aria-hidden="true" />Locked</span>
             </div>
           </div>
 
           {saveStatus === 'error' ? (
-            <p role="alert" className="rounded-ff-sm border border-alert/20 bg-alert/5 px-3 py-2 text-sm text-alert">
+            <p role="alert" className="rounded-ff-sm border border-alert/20 bg-alert/5 px-3 py-2 text-sm text-alert-text">
               Unable to save changes. Your edits are still here. Try saving again.
             </p>
           ) : null}
-          <div className="overflow-hidden rounded-ff border border-primary/10 bg-white shadow-card">
+          <div className="overflow-hidden rounded-ff border border-tint-text/10 bg-surface shadow-card">
             <table className="w-full table-fixed border-collapse">
               <caption className="sr-only">Module visibility by role</caption>
               <colgroup>
                 <col />
                 {roles.map(role => <col key={role} className="w-11 min-[400px]:w-13 lg:w-20 xl:w-[15%]" />)}
               </colgroup>
-              <thead className="border-b border-primary/10 bg-primary/[0.04] text-xs text-slate-700 sm:text-sm">
+              <thead className="border-b border-tint-text/10 bg-tint-text/[0.04] text-xs text-label-2 sm:text-sm">
                 <tr>
                   <th scope="col" className="px-2 py-3 text-left font-semibold sm:px-5">Module</th>
                   {roles.map(role => <th key={role} scope="col" className="py-3 text-center font-semibold">{roleLabels[role]}</th>)}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-primary/10">
+              <tbody className="divide-y divide-tint-text/10">
                 {modules.map(({ name, key, Icon }) => (
-                  <tr key={key} className="hover:bg-primary/[0.02]">
-                    <th scope="row" className="px-2 py-2 text-left text-xs font-semibold text-primary sm:px-5 sm:text-sm">
+                  <tr key={key} className="hover:bg-tint-text/[0.02]">
+                    <th scope="row" className="px-2 py-2 text-left text-xs font-semibold text-label sm:px-5 sm:text-sm">
                       <span className="flex items-center gap-2.5">
-                        <span aria-hidden="true" className="hidden size-8 shrink-0 items-center justify-center rounded-ff-sm bg-primary/5 sm:inline-flex">
+                        <span aria-hidden="true" className="hidden size-8 shrink-0 items-center justify-center rounded-ff-sm bg-tint-text/5 sm:inline-flex">
                           <Icon size={17} />
                         </span>
                         <span className="min-w-0 wrap-anywhere">{name}</span>
@@ -162,7 +162,7 @@ const ModuleVisibilityScreen: React.FC = () => {
                       return (
                         <td key={role} className="py-2 text-center">
                           {isLocked(role, key) ? (
-                            <span className="inline-flex min-h-11 items-center gap-1.5 px-1 text-slate-500" title="Locked">
+                            <span className="inline-flex min-h-11 items-center gap-1.5 px-1 text-label-2" title="Locked">
                               <Lock size={16} aria-hidden="true" />
                               <span className="sr-only xl:not-sr-only xl:text-xs">Locked</span>
                             </span>
@@ -173,7 +173,7 @@ const ModuleVisibilityScreen: React.FC = () => {
                               aria-label={`${name} visibility for ${roleLabels[role]}`}
                               aria-pressed={visible}
                               onClick={() => toggleVisibility(role, key)}
-                              className={`inline-flex size-11 items-center justify-center gap-1.5 rounded-ff-sm border-2 border-transparent bg-clip-padding transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:opacity-60 xl:w-auto xl:px-2.5 ${visible ? 'bg-success/10 text-success hover:bg-success/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                              className={`inline-flex size-11 items-center justify-center gap-1.5 rounded-ff-sm border-2 border-transparent bg-clip-padding transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:opacity-60 xl:w-auto xl:px-2.5 ${visible ? 'bg-success/10 text-success-text hover:bg-success/20' : 'bg-fill text-label-2 hover:bg-fill-strong'}`}
                             >
                               {visible ? <Eye size={17} aria-hidden="true" /> : <EyeOff size={17} aria-hidden="true" />}
                               <span aria-hidden="true" className="hidden text-xs font-semibold xl:inline">{visible ? 'Visible' : 'Hidden'}</span>

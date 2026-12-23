@@ -9,13 +9,13 @@ import FFShimmer from '../../../shared/components/FFShimmer';
 import FFSectionHeader from '../../../shared/components/FFSectionHeader';
 
 const ALERT_TYPE_LABELS: Record<string, { label: string; color: string }> = {
-  ZoneArrival:           { label: 'Arrived',         color: 'text-success bg-success/10' },
-  ZoneDeparture:         { label: 'Departed',        color: 'text-primary bg-primary/10' },
-  LateAlert:             { label: 'Late Alert',      color: 'text-accent bg-accent/10' },
-  SOS:                   { label: 'SOS',             color: 'text-alert bg-alert/10' },
-  BatteryWarning:        { label: 'Low Battery',     color: 'text-accent bg-accent/10' },
-  LocationStale:         { label: 'Location Stale',  color: 'text-gray-500 bg-black/5' },
-  LocationSharingPaused: { label: 'Sharing Paused',  color: 'text-gray-500 bg-black/5' },
+  ZoneArrival:           { label: 'Arrived',         color: 'text-success-text bg-success/10' },
+  ZoneDeparture:         { label: 'Departed',        color: 'text-label bg-tint-text/10' },
+  LateAlert:             { label: 'Late Alert',      color: 'text-gold-text bg-accent/10' },
+  SOS:                   { label: 'SOS',             color: 'text-alert-text bg-alert/10' },
+  BatteryWarning:        { label: 'Low Battery',     color: 'text-gold-text bg-accent/10' },
+  LocationStale:         { label: 'Location Stale',  color: 'text-label-2 bg-fill' },
+  LocationSharingPaused: { label: 'Sharing Paused',  color: 'text-label-2 bg-fill' },
 };
 
 const SafetyHomeContent: React.FC = () => {
@@ -53,7 +53,7 @@ const SafetyHomeContent: React.FC = () => {
             </div>
             <button
               onClick={() => navigate('/safety/alerts')}
-              className="bg-white text-alert font-body text-xs font-bold px-3 py-1.5 rounded-xl"
+              className="bg-surface text-alert-text font-body text-xs font-bold px-3 py-1.5 rounded-xl"
             >
               Respond
             </button>
@@ -64,26 +64,26 @@ const SafetyHomeContent: React.FC = () => {
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={() => navigate('/safety/map')}
-            className="flex flex-col items-start p-4 bg-white border border-black/5 rounded-ff shadow-card gap-2"
+            className="flex flex-col items-start p-4 bg-surface border border-separator rounded-ff shadow-card gap-2"
           >
-            <div className="p-2 bg-primary/10 rounded-xl">
-              <MapPin className="w-5 h-5 text-primary" />
+            <div className="p-2 bg-tint-text/10 rounded-xl">
+              <MapPin className="w-5 h-5 text-label" />
             </div>
-            <p className="font-display font-semibold text-sm text-primary">Family Map</p>
-            <p className="font-body text-xs text-gray-400">
+            <p className="font-display font-semibold text-sm text-label">Family Map</p>
+            <p className="font-body text-xs text-label-3">
               {mapView?.memberPins.filter(p => !p.isStale).length ?? 0} active
             </p>
           </button>
 
           <button
             onClick={() => navigate('/safety/zones')}
-            className="flex flex-col items-start p-4 bg-white border border-black/5 rounded-ff shadow-card gap-2"
+            className="flex flex-col items-start p-4 bg-surface border border-separator rounded-ff shadow-card gap-2"
           >
             <div className="p-2 bg-success/10 rounded-xl">
-              <Shield className="w-5 h-5 text-success" />
+              <Shield className="w-5 h-5 text-success-text" />
             </div>
-            <p className="font-display font-semibold text-sm text-primary">Safe Zones</p>
-            <p className="font-body text-xs text-gray-400">
+            <p className="font-display font-semibold text-sm text-label">Safe Zones</p>
+            <p className="font-body text-xs text-label-3">
               {mapView?.safeZones.length ?? 0} configured
             </p>
           </button>
@@ -97,24 +97,24 @@ const SafetyHomeContent: React.FC = () => {
               <FFCard key={pin.memberId} className="flex items-center gap-3 p-4">
                 <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
                   pin.hasActiveSos ? 'bg-alert animate-pulse' :
-                  pin.isStale     ? 'bg-gray-300' :
+                  pin.isStale     ? 'bg-fill-strong' :
                   pin.isInsideZone ? 'bg-success' : 'bg-accent'
                 }`} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-body text-sm font-semibold text-primary">{pin.memberName}</p>
-                  <p className="font-body text-xs text-gray-500 break-words flex items-center gap-1">
-                    {pin.isStale && <AlertTriangle className="w-3 h-3 text-accent inline" />}
+                  <p className="font-body text-sm font-semibold text-label">{pin.memberName}</p>
+                  <p className="font-body text-xs text-label-2 break-words flex items-center gap-1">
+                    {pin.isStale && <AlertTriangle className="w-3 h-3 text-gold-text inline" />}
                     {pin.isStale ? 'Location outdated' :
                      pin.currentLocationName ??
                      (pin.lastKnownLat ? `${pin.lastKnownLat?.toFixed(4)}, ${pin.lastKnownLng?.toFixed(4)}` : 'Unknown')}
                   </p>
                 </div>
                 {pin.batteryLevel !== undefined && pin.batteryLevel < 20 && (
-                  <span className="flex items-center gap-0.5 font-body text-xs text-accent">
+                  <span className="flex items-center gap-0.5 font-body text-xs text-gold-text">
                     <Battery className="w-3 h-3" />{pin.batteryLevel}%
                   </span>
                 )}
-                <span className="font-numbers text-xs text-gray-400">
+                <span className="font-numbers text-xs text-label-3">
                   {pin.lastUpdatedAt
                     ? `${Math.round((Date.now() - new Date(pin.lastUpdatedAt).getTime()) / 60000)}m`
                     : '—'}
@@ -128,7 +128,7 @@ const SafetyHomeContent: React.FC = () => {
         <div>
           <div className="flex items-center justify-between mb-2">
             <FFSectionHeader title="Recent Alerts" />
-            <button onClick={() => navigate('/safety/alerts')} className="font-body text-xs text-accent font-medium">
+            <button onClick={() => navigate('/safety/alerts')} className="font-body text-xs text-gold-text font-medium">
               See all
             </button>
           </div>
@@ -142,17 +142,17 @@ const SafetyHomeContent: React.FC = () => {
           ) : (
             <div className="space-y-2">
               {recentAlerts.map(alert => {
-                const config = ALERT_TYPE_LABELS[alert.alertType] ?? { label: alert.alertType, color: 'text-gray-500 bg-black/5' };
+                const config = ALERT_TYPE_LABELS[alert.alertType] ?? { label: alert.alertType, color: 'text-label-2 bg-fill' };
                 return (
                   <FFCard key={alert.alertId} className="flex items-center gap-3 p-3">
                     <span className={`font-body text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${config.color}`}>
                       {config.label}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <p className="font-body text-sm text-primary break-words">{alert.memberName}</p>
-                      {alert.zoneName && <p className="font-body text-xs text-gray-400">{alert.zoneName}</p>}
+                      <p className="font-body text-sm text-label break-words">{alert.memberName}</p>
+                      {alert.zoneName && <p className="font-body text-xs text-label-3">{alert.zoneName}</p>}
                     </div>
-                    <span className="font-numbers text-xs text-gray-400 flex-shrink-0">
+                    <span className="font-numbers text-xs text-label-3 flex-shrink-0">
                       {new Date(alert.triggeredAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </FFCard>

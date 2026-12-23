@@ -14,11 +14,11 @@ const FFBadge: React.FC<FFBadgeProps> = ({
   className = '',
 }) => {
   const variants = {
-    primary: 'bg-primary/10 text-primary',
-    accent: 'bg-accent/10 text-accent',
-    success: 'bg-success/10 text-success',
-    alert: 'bg-alert/10 text-alert',
-    gray: 'bg-gray-100 text-gray-500',
+    primary: 'bg-tint-text/10 text-label',
+    accent: 'bg-accent/10 text-gold-text',
+    success: 'bg-success/10 text-success-text',
+    alert: 'bg-alert/10 text-alert-text',
+    gray: 'bg-fill text-label-2',
   };
 
   const sizes = {

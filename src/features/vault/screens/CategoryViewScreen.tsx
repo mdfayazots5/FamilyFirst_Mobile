@@ -47,15 +47,15 @@ const CategoryViewScreen: React.FC = () => {
       <main className="space-y-4 page-enter">
         {/* Sort controls */}
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-gray-400 flex-shrink-0" />
+          <Filter className="w-4 h-4 text-label-3 flex-shrink-0" />
           {(['date', 'name', 'expiry'] as const).map(s => (
             <button
               key={s}
               onClick={() => setSortBy(s)}
               className={`px-3 py-1.5 rounded-full font-body text-xs font-semibold transition-colors ${
                 sortBy === s
-                  ? 'bg-primary text-white'
-                  : 'bg-white text-gray-500 border border-black/5'
+                  ? 'bg-tint text-white'
+                  : 'bg-surface text-label-2 border border-separator'
               }`}
             >
               {s === 'date' ? 'Newest' : s === 'name' ? 'A–Z' : 'Expiry'}
@@ -70,7 +70,7 @@ const CategoryViewScreen: React.FC = () => {
           </div>
         ) : error ? (
           <div className="text-center py-6">
-            <p className="font-body text-sm text-alert mb-3">{error}</p>
+            <p className="font-body text-sm text-alert-text mb-3">{error}</p>
             <FFButton variant="outline" size="sm" onClick={load}>Retry</FFButton>
           </div>
         ) : documents.length === 0 ? (

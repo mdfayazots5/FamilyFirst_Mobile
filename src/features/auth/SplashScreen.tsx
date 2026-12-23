@@ -8,7 +8,7 @@ import FFShimmer from '../../shared/components/FFShimmer';
 
 const SplashScreen: React.FC = () => {
   return (
-    <div className="min-h-screen bg-bg-cream page-enter">
+    <div className="min-h-screen bg-canvas page-enter">
       <FFPageHeader title="FamilyFirst" subtitle="Getting your account ready" />
 
       <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-lg items-center px-4 py-4 sm:px-6">
@@ -21,7 +21,7 @@ const SplashScreen: React.FC = () => {
           <FFCard variant="primary" className="p-4 text-white">
             <div className="flex items-center gap-3">
               <div className="flex h-16 w-16 items-center justify-center rounded-ff bg-white/12">
-                <ShieldCheck className="h-8 w-8 text-accent" />
+                <ShieldCheck className="h-8 w-8 text-gold-text" />
               </div>
               <div className="min-w-0">
                 <p className="font-display text-xl font-bold text-white">FamilyFirst</p>
@@ -39,7 +39,7 @@ const SplashScreen: React.FC = () => {
               <FFShimmer height="1rem" borderRadius="0.75rem" className="shimmer" />
               <FFShimmer height="4.5rem" borderRadius="1rem" className="shimmer" />
             </div>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-label-2">
               Checking your session and loading the right experience for your role.
             </p>
           </FFCard>

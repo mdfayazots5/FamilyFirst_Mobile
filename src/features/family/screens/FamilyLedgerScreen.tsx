@@ -166,13 +166,13 @@ const FamilyLedgerScreen: React.FC = () => {
           {/* FF-176: search and one scrollable filter row, no card around them; the filter reads "All", not "all". */}
           <div className="space-y-2">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-label-3" />
               <input
                 type="text"
                 value={state.searchQuery}
                 onChange={(event) => dispatch({ type: 'SET_SEARCH', searchQuery: event.target.value })}
                 placeholder="Search by child or description"
-                className="min-h-12 w-full rounded-xl border border-black/10 bg-white px-10 py-3 text-sm text-primary outline-none transition focus:border-accent"
+                className="min-h-12 w-full rounded-xl border border-separator bg-surface px-10 py-3 text-sm text-label outline-none transition focus:border-accent"
               />
             </div>
             <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Show">
@@ -220,7 +220,7 @@ const FamilyLedgerScreen: React.FC = () => {
                   title={transaction.description}
                   subtitle={`${transaction.childName} · ${new Date(transaction.date).toLocaleDateString(APP_LOCALE)}`}
                   badge={
-                    <span className={`font-numbers text-base font-bold ${transaction.type === 'Earned' ? 'text-success' : 'text-alert'}`}>
+                    <span className={`font-numbers text-base font-bold ${transaction.type === 'Earned' ? 'text-success-text' : 'text-alert-text'}`}>
                       {formatSignedCoins(transaction.type === 'Earned' ? transaction.amount : -transaction.amount)}
                     </span>
                   }

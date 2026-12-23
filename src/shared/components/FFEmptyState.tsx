@@ -28,13 +28,13 @@ const FFEmptyState: React.FC<FFEmptyStateProps> = ({
       transition={{ duration: 0.2 }}
       className={`flex flex-col items-center justify-center gap-3 px-4 text-center ${compact ? 'py-5' : 'py-8'}`}
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-ff bg-primary/5 text-primary [&_svg]:h-6 [&_svg]:w-6">
+      <div className="flex h-14 w-14 items-center justify-center rounded-ff bg-tint-text/5 text-label [&_svg]:h-6 [&_svg]:w-6">
         {icon}
       </div>
 
       <div className="max-w-sm space-y-1">
-        <h3 className="font-display text-lg font-bold text-primary">{title}</h3>
-        <p className="font-body text-sm leading-relaxed text-slate-600">{message}</p>
+        <h3 className="font-display text-lg font-bold text-label">{title}</h3>
+        <p className="font-body text-sm leading-relaxed text-label-2">{message}</p>
       </div>
 
       {onAction && actionLabel && (

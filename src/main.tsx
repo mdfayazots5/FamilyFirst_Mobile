@@ -13,6 +13,9 @@ import './index.css';
 import { App as NativeApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { logger } from './core/services/logger';
+import { startAppearance } from './core/theme/appearance';
+
+startAppearance();
 
 // The Android app ships every page inside the APK, so a page cache would only serve stale files after an update.
 if (import.meta.env.PROD && !Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {

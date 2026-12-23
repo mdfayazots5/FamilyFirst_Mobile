@@ -154,7 +154,7 @@ const ElderSendAppreciationScreen: React.FC = () => {
           <>
             {state.status === 'error' ? (
               <FFCard className="border-alert/20 bg-alert/5 p-4 shadow-card">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
 
@@ -162,8 +162,8 @@ const ElderSendAppreciationScreen: React.FC = () => {
               <div className="flex items-center gap-3">
                 <FFAvatar name={child.name} size="md" />
                 <div className="min-w-0">
-                  <h1 className="font-display text-base font-bold leading-tight text-primary">{child.name}</h1>
-                  <p className="font-body text-xs text-slate-600">Send a loving message, blessing, or celebration note.</p>
+                  <h1 className="font-display text-base font-bold leading-tight text-label">{child.name}</h1>
+                  <p className="font-body text-xs text-label-2">Send a loving message, blessing, or celebration note.</p>
                 </div>
               </div>
 
@@ -178,7 +178,7 @@ const ElderSendAppreciationScreen: React.FC = () => {
                       className={`min-h-11 rounded-xl border text-xl transition-colors ${
                         selectedSticker === sticker.emoji
                           ? 'border-accent bg-accent/10'
-                          : 'border-black/10 bg-white'
+                          : 'border-separator bg-surface'
                       }`}
                       aria-label={sticker.label}
                     >
@@ -217,13 +217,13 @@ const ElderSendAppreciationScreen: React.FC = () => {
       </main>
 
       {isSuccess ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/80 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
           <FFCard className="max-w-md p-4 text-center shadow-card">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success-text">
               <CheckCircle2 size={32} />
             </div>
-            <h2 className="mt-4 font-display text-lg font-bold text-primary">Sent with love</h2>
-            <p className="mt-2 font-body text-sm text-slate-500">
+            <h2 className="mt-4 font-display text-lg font-bold text-label">Sent with love</h2>
+            <p className="mt-2 font-body text-sm text-label-2">
               Your appreciation has been shared with {child?.name}.
             </p>
           </FFCard>

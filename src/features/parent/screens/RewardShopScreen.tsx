@@ -106,7 +106,7 @@ const RewardShopScreen: React.FC = () => {
                 return (
                   <FFListRow
                     key={reward.id}
-                    leading={<span aria-hidden="true" className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-primary"><RewardIcon code={reward.icon} /></span>}
+                    leading={<span aria-hidden="true" className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-label"><RewardIcon code={reward.icon} /></span>}
                     title={reward.name}
                     subtitle={[category, `${reward.coinCost} coins`].filter(Boolean).join(' · ')}
                     badge={<FFBadge variant={reward.isEnabled ? 'success' : 'gray'}>{reward.isEnabled ? 'Enabled' : 'Paused'}</FFBadge>}
@@ -122,12 +122,12 @@ const RewardShopScreen: React.FC = () => {
           pending.length === 0 ? (
             <FFEmptyState title="No pending approvals" message="Children do not have any reward redemptions waiting for your review right now." />
           ) : (
-            <FFCard className="divide-y divide-black/5">
+            <FFCard className="divide-y divide-separator">
               {pending.map((item) => (
                 <div key={item.id} className="space-y-2 p-3">
                   <div>
-                    <p className="break-words font-display text-sm font-semibold leading-tight text-primary">{item.rewardName} · {item.coinCost} coins</p>
-                    <p className="font-body text-xs text-slate-600">
+                    <p className="break-words font-display text-sm font-semibold leading-tight text-label">{item.rewardName} · {item.coinCost} coins</p>
+                    <p className="font-body text-xs text-label-2">
                       {item.childName} · {new Date(item.requestedAt).toLocaleDateString(APP_LOCALE)}{item.parentNote ? ` · ${item.parentNote}` : ''}
                     </p>
                   </div>

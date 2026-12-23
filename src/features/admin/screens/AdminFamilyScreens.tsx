@@ -63,8 +63,8 @@ export function AdminAddFamilyScreen() {
         <FFPageHeader title="Family added" />
         <main className="space-y-3">
           <FFFormCard>
-            <p className="font-display text-base font-bold text-primary">{added.familyName} has been added</p>
-            <p className="font-body text-sm text-slate-600">
+            <p className="font-display text-base font-bold text-label">{added.familyName} has been added</p>
+            <p className="font-body text-sm text-label-2">
               Share the {PIN_LENGTH}-digit PIN you set with {added.adminName}. They sign in with their mobile number and that PIN, and can change it in Profile.
             </p>
           </FFFormCard>
@@ -101,11 +101,11 @@ export function AdminAddFamilyScreen() {
               <FFFieldGrid>
                 <div>
                   <label htmlFor="adminPhone" className={labelClass}>Administrator mobile</label>
-                  <div className="ff-field-wrap mt-1 flex w-full items-center rounded-xl border border-primary/20 bg-white transition focus-within:border-accent">
-                    <span className="border-r border-black/10 px-3 text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
+                  <div className="ff-field-wrap mt-1 flex w-full items-center rounded-xl border border-tint-text/20 bg-surface transition focus-within:border-accent">
+                    <span className="border-r border-separator px-3 text-sm font-semibold text-label">{INDIA_COUNTRY_CODE}</span>
                     <input id="adminPhone" type="tel" inputMode="numeric" autoComplete="off" maxLength={INDIAN_MOBILE_LENGTH} value={phone}
                       onChange={(event) => { setPhone(toIndianMobileDigits(event.target.value)); setError(''); }} placeholder="98765 43210"
-                      className="ff-field-free h-11 w-full rounded-r-xl bg-transparent px-3 text-sm text-primary outline-none" />
+                      className="ff-field-free h-11 w-full rounded-r-xl bg-transparent px-3 text-sm text-label outline-none" />
                   </div>
                 </div>
                 <div>
@@ -114,7 +114,7 @@ export function AdminAddFamilyScreen() {
                     onChange={(event) => { setPin(toPinDigits(event.target.value)); setError(''); }} placeholder="e.g. 482913" className={pinFieldClass} />
                 </div>
               </FFFieldGrid>
-              <p className="font-body text-xs text-slate-600">Share the PIN with the administrator. They can change it after they sign in.</p>
+              <p className="font-body text-xs text-label-2">Share the PIN with the administrator. They can change it after they sign in.</p>
             </FFFormCard>
           </fieldset>
           {error ? <FFFormMessage ok={false}>{error}</FFFormMessage> : null}
@@ -164,7 +164,7 @@ export function AdminFamilyAdminPinScreen() {
         <form onSubmit={(event) => void save(event)} noValidate aria-label="Reset administrator PIN" className="space-y-3">
           <fieldset disabled={isSaving}>
             <FFFormCard>
-              <p className="font-body text-xs text-slate-600">
+              <p className="font-body text-xs text-label-2">
                 Set a new {PIN_LENGTH}-digit PIN for this family&apos;s administrator and share it with them. Saving also unlocks the account, and they can change the PIN at once in Profile.
               </p>
               <FFFieldGrid>

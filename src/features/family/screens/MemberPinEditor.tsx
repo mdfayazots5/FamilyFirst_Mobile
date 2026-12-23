@@ -15,7 +15,7 @@ interface Props {
 }
 
 const fieldClass =
-  'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 text-center font-numbers text-lg tracking-[0.5em] text-primary';
+  'mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 text-center font-numbers text-lg tracking-[0.5em] text-label';
 
 /**
  * The FamilyAdmin sets or resets any member's 6-digit sign-in PIN (FF-174)
@@ -56,13 +56,13 @@ export default function MemberPinEditor({ familyId, member, memberId, onCancel, 
   };
 
   return (
-    <form onSubmit={(event) => void save(event)} className="mt-3 space-y-3 border-t border-primary/10 pt-3" noValidate>
-      <p className="text-sm text-slate-600">
-        Set a {PIN_LENGTH}-digit PIN for <span className="font-semibold text-primary">{memberName}</span> and share it with them.
+    <form onSubmit={(event) => void save(event)} className="mt-3 space-y-3 border-t border-tint-text/10 pt-3" noValidate>
+      <p className="text-sm text-label-2">
+        Set a {PIN_LENGTH}-digit PIN for <span className="font-semibold text-label">{memberName}</span> and share it with them.
         They sign in with their mobile number and this PIN, and can change it in Profile. Saving also unlocks the account if it was locked.
       </p>
       <div className="grid grid-cols-2 gap-3">
-        <label className="block font-body text-[13px] font-semibold text-primary">
+        <label className="block font-body text-[13px] font-semibold text-label">
           New PIN
           <input
             type="password"
@@ -75,7 +75,7 @@ export default function MemberPinEditor({ familyId, member, memberId, onCancel, 
             aria-label={`New PIN for ${memberName}`}
           />
         </label>
-        <label className="block font-body text-[13px] font-semibold text-primary">
+        <label className="block font-body text-[13px] font-semibold text-label">
           Confirm PIN
           <input
             type="password"

@@ -32,7 +32,7 @@ const FFAvatar: React.FC<FFAvatarProps> = ({
 
   const statusColors = {
     online: 'bg-success',
-    offline: 'bg-gray-400',
+    offline: 'bg-fill-strong',
     busy: 'bg-alert',
     away: 'bg-accent',
   };
@@ -44,7 +44,7 @@ const FFAvatar: React.FC<FFAvatarProps> = ({
     <div className={`relative inline-flex shrink-0 ${className}`}>
       <div className={`
         ${sizes[size]}
-        rounded-2xl overflow-hidden ${tone === 'light' ? 'bg-white' : 'bg-primary/10'} flex items-center justify-center font-bold text-primary border-2 border-white shadow-sm
+        rounded-2xl overflow-hidden ${tone === 'light' ? 'bg-surface' : 'bg-tint-text/10'} flex items-center justify-center font-bold text-label border-2 border-surface shadow-sm
       `}>
         {src && !imageFailed ? (
           <img 
@@ -61,7 +61,7 @@ const FFAvatar: React.FC<FFAvatarProps> = ({
       
       {status && (
         <span className={`
-          absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white
+          absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface
           ${statusColors[status]}
         `} />
       )}

@@ -82,10 +82,10 @@ export const GoalDetailScreen: React.FC = () => {
               <>
                 <FFCard className="space-y-2 p-3">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 break-words font-display text-base font-semibold leading-tight text-primary">{goal.title}</p>
+                    <p className="min-w-0 break-words font-display text-base font-semibold leading-tight text-label">{goal.title}</p>
                     <FFBadge variant={badge.variant}>{badge.label}</FFBadge>
                   </div>
-                  <div className="h-2.5 overflow-hidden rounded-full bg-black/5" role="progressbar" aria-valuenow={progressOf(goal)} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-fill" role="progressbar" aria-valuenow={progressOf(goal)} aria-valuemin={0} aria-valuemax={100}>
                     <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${progressOf(goal)}%` }} />
                   </div>
                 </FFCard>
@@ -98,7 +98,7 @@ export const GoalDetailScreen: React.FC = () => {
                 {error ? <FFFormMessage ok={false}>{error}</FFFormMessage> : null}
                 {confirmRemove ? (
                   <FFCard className="space-y-2 border border-alert/20 bg-alert/5 p-3">
-                    <p className="font-body text-sm text-primary">Remove this goal for everyone?</p>
+                    <p className="font-body text-sm text-label">Remove this goal for everyone?</p>
                     <div className="grid grid-cols-2 gap-2">
                       <FFButton variant="outline" disabled={removing} onClick={() => setConfirmRemove(false)}>Keep</FFButton>
                       <FFButton variant="alert" isLoading={removing} onClick={() => void remove()}>Remove</FFButton>
@@ -107,7 +107,7 @@ export const GoalDetailScreen: React.FC = () => {
                 ) : (
                   <div className="space-y-2">
                     <FFButton className="w-full" icon={<Pencil className="h-4 w-4" />} onClick={() => navigate(`/parent/goals/${goal.id}/edit`)}>Edit goal</FFButton>
-                    <FFButton className="w-full text-alert" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmRemove(true); }}>Remove goal</FFButton>
+                    <FFButton className="w-full text-alert-text" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmRemove(true); }}>Remove goal</FFButton>
                   </div>
                 )}
               </>

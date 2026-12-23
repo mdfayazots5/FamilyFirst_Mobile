@@ -16,8 +16,8 @@ interface Props {
   onRemove: () => void;
 }
 
-const fieldClass = 'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary';
-const labelClass = 'block font-body text-[13px] font-semibold text-primary';
+const fieldClass = 'mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label';
+const labelClass = 'block font-body text-[13px] font-semibold text-label';
 
 export default function FamilyMemberEditor({ familyId, member, memberId, canChangeAccess, onCancel, onSave, onRemove }: Props) {
   const roles = useApiResource(FamilyRepository.getRoleOptions, [], 'Could not load family roles.');
@@ -64,7 +64,7 @@ export default function FamilyMemberEditor({ familyId, member, memberId, canChan
   };
 
   return (
-    <form aria-label={`Edit ${memberName}`} onSubmit={save} className="mt-3 space-y-3 border-t border-primary/10 pt-3">
+    <form aria-label={`Edit ${memberName}`} onSubmit={save} className="mt-3 space-y-3 border-t border-tint-text/10 pt-3">
       <fieldset disabled={pending !== null || confirmRemove} className="grid grid-cols-2 gap-x-3 gap-y-1.5">
         <label className={`${labelClass} col-span-2`}>
           Display name
@@ -90,10 +90,10 @@ export default function FamilyMemberEditor({ familyId, member, memberId, canChan
         </label>
       </fieldset>
       {roles.error && <FFErrorState message={roles.error} type={roles.errorKind} onRetry={roles.reload} />}
-      {error && <p role="alert" className="text-sm font-semibold text-alert">{error}</p>}
+      {error && <p role="alert" className="text-sm font-semibold text-alert-text">{error}</p>}
       {confirmRemove ? (
         <div className="space-y-3 rounded-xl border border-alert/20 bg-alert/5 p-3">
-          <p className="text-sm text-primary">Remove {memberName} from this family?</p>
+          <p className="text-sm text-label">Remove {memberName} from this family?</p>
           <div className="flex flex-wrap gap-2">
             <FFButton type="button" size="sm" variant="alert" aria-label="Confirm removal" isLoading={pending === 'remove'}
               onClick={() => void run('remove', async () => {
@@ -115,7 +115,7 @@ export default function FamilyMemberEditor({ familyId, member, memberId, canChan
           </FFButton>
           <FFButton type="button" size="sm" variant="outline" disabled={pending !== null} onClick={onCancel}>Cancel</FFButton>
           {canChangeAccess && (
-            <FFButton type="button" size="sm" variant="ghost" className="text-alert" disabled={pending !== null}
+            <FFButton type="button" size="sm" variant="ghost" className="text-alert-text" disabled={pending !== null}
               onClick={() => { setError(''); setConfirmRemove(true); }}>
               Remove member
             </FFButton>

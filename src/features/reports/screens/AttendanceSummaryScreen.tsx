@@ -134,15 +134,15 @@ const AttendanceSummaryScreen: React.FC = () => {
       {/* FF-126: compact child selector (was a navy band from the old header). */}
       {(children.data?.length ?? 0) > 1 ? (
       <div className="mb-4">
-        <div className="flex gap-1 rounded-ff bg-white p-1 shadow-card">
+        <div className="flex gap-1 rounded-ff bg-surface p-1 shadow-card">
           {(children.data ?? []).map(child => (
             <button
               key={child.id}
               onClick={() => setSelectedChildId(child.id)}
               className={`flex-1 min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${
                 activeChild.id === child.id
-                  ? 'bg-primary text-white'
-                  : 'text-slate-600 hover:bg-primary/5'
+                  ? 'bg-tint text-white'
+                  : 'text-label-2 hover:bg-tint-text/5'
               }`}
             >
               {child.label}
@@ -166,7 +166,7 @@ const AttendanceSummaryScreen: React.FC = () => {
                   {HEATMAP_LEGEND.map(({ status, cell, label }) => (
                     <div key={status} className="flex items-center gap-1.5">
                       <div className={`w-2.5 h-2.5 rounded-full ${cell}`} />
-                      <span className="font-body text-xs text-gray-400">{label}</span>
+                      <span className="font-body text-xs text-label-3">{label}</span>
                     </div>
                   ))}
                 </div>
@@ -184,33 +184,33 @@ const AttendanceSummaryScreen: React.FC = () => {
               <div className="grid grid-cols-3 gap-3 mt-2">
                 <FFCard className="p-4 flex flex-col items-center text-center">
                   <div className="p-2 bg-success/10 rounded-xl mb-2">
-                    <TrendingUp className="w-5 h-5 text-success" />
+                    <TrendingUp className="w-5 h-5 text-success-text" />
                   </div>
-                  <p className="font-numbers text-xl font-bold text-primary">
+                  <p className="font-numbers text-xl font-bold text-label">
                     {summary.data ? `${Math.round(summary.data.attendanceRate)}%` : '—'}
                   </p>
-                  <p className="font-body text-xs text-gray-400 mt-0.5">Present Rate</p>
-                  <p className="font-body text-xs text-gray-300 mt-1">
+                  <p className="font-body text-xs text-label-3 mt-0.5">Present Rate</p>
+                  <p className="font-body text-xs text-label-3 mt-1">
                     {summary.data ? `${summary.data.totalSessions} sessions` : ''}
                   </p>
                 </FFCard>
 
                 <FFCard className="p-4 flex flex-col items-center text-center">
-                  <div className="p-2 bg-primary/5 rounded-xl mb-2">
-                    <Clock className="w-5 h-5 text-primary" />
+                  <div className="p-2 bg-tint-text/5 rounded-xl mb-2">
+                    <Clock className="w-5 h-5 text-label" />
                   </div>
-                  <p className="font-numbers text-xl font-bold text-primary">{summary.data ? streak : '—'}</p>
-                  <p className="font-body text-xs text-gray-400 mt-0.5">Best Streak</p>
-                  <p className="font-body text-xs text-gray-300 mt-1">sessions</p>
+                  <p className="font-numbers text-xl font-bold text-label">{summary.data ? streak : '—'}</p>
+                  <p className="font-body text-xs text-label-3 mt-0.5">Best Streak</p>
+                  <p className="font-body text-xs text-label-3 mt-1">sessions</p>
                 </FFCard>
 
                 <FFCard className="p-4 flex flex-col items-center text-center">
                   <div className="p-2 bg-alert/10 rounded-xl mb-2">
-                    <CheckCircle2 className="w-5 h-5 text-alert" />
+                    <CheckCircle2 className="w-5 h-5 text-alert-text" />
                   </div>
-                  <p className="font-numbers text-xl font-bold text-primary">{summary.data ? summary.data.absentCount : '—'}</p>
-                  <p className="font-body text-xs text-gray-400 mt-0.5">Absent</p>
-                  <p className="font-body text-xs text-gray-300 mt-1">
+                  <p className="font-numbers text-xl font-bold text-label">{summary.data ? summary.data.absentCount : '—'}</p>
+                  <p className="font-body text-xs text-label-3 mt-0.5">Absent</p>
+                  <p className="font-body text-xs text-label-3 mt-1">
                     {summary.data ? `${summary.data.lateCount} late` : ''}
                   </p>
                 </FFCard>
@@ -222,7 +222,7 @@ const AttendanceSummaryScreen: React.FC = () => {
               <FFCard variant="primary" className="p-4 text-white">
                 <p className="font-body text-xs text-white/60 mb-2">Weekly Pattern</p>
                 <p className="font-body text-sm text-white/90 leading-relaxed">
-                  <span className="font-semibold text-accent">{activeChild.label}</span> has the best attendance on{' '}
+                  <span className="font-semibold text-gold-text">{activeChild.label}</span> has the best attendance on{' '}
                   {pattern.best}s and the lowest on {pattern.worst}s in the last {PERIOD_DAYS} days.
                 </p>
               </FFCard>

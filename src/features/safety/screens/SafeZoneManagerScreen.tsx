@@ -50,7 +50,7 @@ const SafeZoneManagerScreen: React.FC = () => {
             {zones.map((zone) => (
               <FFListRow
                 key={zone.zoneId}
-                leading={<span className="flex size-9 items-center justify-center rounded-xl bg-black/5 text-gray-600"><Shield className="h-4 w-4" /></span>}
+                leading={<span className="flex size-9 items-center justify-center rounded-xl bg-fill text-label-2"><Shield className="h-4 w-4" /></span>}
                 title={zone.zoneName}
                 subtitle={`${formatZoneType(zone.zoneType)} · ${zone.radiusMetres} m${zone.lateAlertEnabled && zone.lateAlertTime ? ` · late alert ${zone.lateAlertTime}` : ''}`}
                 onClick={() => navigate(`/safety/zones/${zone.zoneId}`)}

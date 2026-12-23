@@ -51,7 +51,7 @@ const VaccinationTrackerScreen: React.FC = () => {
             {vaccinations.map((v) => (
               <FFListRow
                 key={v.vaccinationId}
-                leading={<Syringe className="h-4 w-4 text-gray-500" />}
+                leading={<Syringe className="h-4 w-4 text-label-2" />}
                 title={v.vaccineName}
                 subtitle={vaccinationDateLine(v)}
                 badge={<FFBadge variant={statusVariant(v.status)}>{STATUS_LABEL[v.status] ?? v.status}</FFBadge>}

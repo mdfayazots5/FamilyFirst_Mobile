@@ -13,17 +13,17 @@ interface FFPageHeaderProps {
   roleLabel?: string;
 }
 
-// Only unfilled actions are recoloured: a filled FFButton (bg-primary / bg-accent / bg-alert) keeps its own
+// Only unfilled actions are recoloured: a filled FFButton (bg-tint / bg-accent / bg-alert) keeps its own
 // contrasting text. Recolouring every button turned "Add goal" navy-on-navy (FF-125 retest, 2026-12-22).
 export const headerActionSlotClass =
   'flex flex-shrink-0 items-center gap-1 ' +
-  '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert)]:text-primary! ' +
-  '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert)]:border-primary/15! ' +
-  '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert):hover]:bg-primary/5! ' +
-  '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert)_svg]:text-primary! ' +
-  '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert)_span]:text-primary! ' +
-  '[&_button:not(.bg-primary):not(.bg-accent):not(.bg-alert)]:bg-transparent! ' +
-  '[&_a]:text-primary! ' +
+  '[&_button:not(.bg-tint):not(.bg-accent):not(.bg-alert)]:text-tint-text! ' +
+  '[&_button:not(.bg-tint):not(.bg-accent):not(.bg-alert)]:border-separator! ' +
+  '[&_button:not(.bg-tint):not(.bg-accent):not(.bg-alert):hover]:bg-fill! ' +
+  '[&_button:not(.bg-tint):not(.bg-accent):not(.bg-alert)_svg]:text-tint-text! ' +
+  '[&_button:not(.bg-tint):not(.bg-accent):not(.bg-alert)_span]:text-tint-text! ' +
+  '[&_button:not(.bg-tint):not(.bg-accent):not(.bg-alert)]:bg-transparent! ' +
+  '[&_a]:text-tint-text! ' +
   // DSN-007: on a phone, header actions with an icon show the icon only, so the screen title keeps its room.
   // The label stays in the DOM (font-size 0 / sr-only), so it is still the button's accessible name.
   'max-sm:[&_button:has(svg)]:text-[0px] max-sm:[&_button:has(svg)]:gap-0 max-sm:[&_button:has(svg)]:min-w-12 max-sm:[&_button:has(svg)]:px-3 ' +
@@ -52,8 +52,8 @@ const FFPageHeader: React.FC<FFPageHeaderProps> = ({ title, subtitle, onBack, ri
     <header className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
       <div className="flex min-w-0 items-center gap-2">
         <div className="min-w-0">
-          {title && <h1 className="truncate font-display text-lg font-bold leading-tight text-primary">{title}</h1>}
-          {subtitle && <p className="truncate font-body text-sm text-slate-600">{subtitle}</p>}
+          {title && <h1 className="truncate font-display text-lg font-bold leading-tight text-tint-text">{title}</h1>}
+          {subtitle && <p className="truncate font-body text-sm text-label-2">{subtitle}</p>}
         </div>
       </div>
       {rightAction && <div className={headerActionSlotClass}>{rightAction}</div>}

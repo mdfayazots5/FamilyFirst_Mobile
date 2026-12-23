@@ -48,14 +48,14 @@ const ExpiryDashboardScreen: React.FC = () => {
         {!isLoading && documents.length > 0 && (
           <div className="grid grid-cols-2 gap-3">
             <FFCard className="p-4">
-              <AlertTriangle className="w-5 h-5 text-alert mb-2" />
-              <p className="font-numbers font-medium text-xl text-alert tabular-nums">{redCount}</p>
-              <p className="font-body text-xs text-gray-400 mt-0.5">Expiring &lt;30 days</p>
+              <AlertTriangle className="w-5 h-5 text-alert-text mb-2" />
+              <p className="font-numbers font-medium text-xl text-alert-text tabular-nums">{redCount}</p>
+              <p className="font-body text-xs text-label-3 mt-0.5">Expiring &lt;30 days</p>
             </FFCard>
             <FFCard className="p-4">
-              <Clock className="w-5 h-5 text-accent mb-2" />
-              <p className="font-numbers font-medium text-xl text-accent tabular-nums">{amberCount}</p>
-              <p className="font-body text-xs text-gray-400 mt-0.5">Expiring 30–90 days</p>
+              <Clock className="w-5 h-5 text-gold-text mb-2" />
+              <p className="font-numbers font-medium text-xl text-gold-text tabular-nums">{amberCount}</p>
+              <p className="font-body text-xs text-label-3 mt-0.5">Expiring 30–90 days</p>
             </FFCard>
           </div>
         )}

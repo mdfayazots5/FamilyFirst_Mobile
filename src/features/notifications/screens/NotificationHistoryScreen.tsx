@@ -219,14 +219,14 @@ const NotificationHistoryScreen: React.FC = () => {
       <main className="page-enter flex w-full flex-col gap-3">
         {/* FF-126: filters and "Mark all read" in one compact row (was a large navy card). */}
         <div className="flex items-center gap-2">
-          <div className="grid flex-1 grid-cols-2 gap-1 rounded-ff bg-white p-1 shadow-card" role="group" aria-label="Show">
+          <div className="grid flex-1 grid-cols-2 gap-1 rounded-ff bg-surface p-1 shadow-card" role="group" aria-label="Show">
             {(['All', 'Unread'] as const).map((option) => (
               <button
                 key={option}
                 type="button"
                 aria-pressed={readFilter === option}
                 onClick={() => setReadFilter(option)}
-                className={`min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${readFilter === option ? 'bg-primary text-white' : 'text-slate-600 hover:bg-primary/5'}`}
+                className={`min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${readFilter === option ? 'bg-tint text-white' : 'text-label-2 hover:bg-tint-text/5'}`}
               >
                 {option}
               </button>
@@ -289,8 +289,8 @@ const NotificationHistoryScreen: React.FC = () => {
               <div className="space-y-3">
                 {groupByDay(filteredNotifications).map(({ label, items }) => (
                   <section key={label} className="space-y-1">
-                    <p className="px-1 font-body text-xs font-semibold uppercase tracking-wide text-slate-600">{label}</p>
-                    <FFCard className="divide-y divide-black/5">
+                    <p className="px-1 font-body text-xs font-semibold uppercase tracking-wide text-label-2">{label}</p>
+                    <FFCard className="divide-y divide-separator">
                       {items.map((notification) => (
                         <button
                           key={notification.id}
@@ -299,11 +299,11 @@ const NotificationHistoryScreen: React.FC = () => {
                           className={`flex w-full flex-col gap-0.5 px-3 py-2.5 text-left ${notification.isRead ? '' : 'bg-accent/5'}`}
                         >
                           <span className="flex items-start justify-between gap-2">
-                            <span className="break-words font-display text-sm font-semibold text-primary">{notification.title}</span>
+                            <span className="break-words font-display text-sm font-semibold text-label">{notification.title}</span>
                             {!notification.isRead ? <span className="mt-1 size-2 shrink-0 rounded-full bg-accent" aria-label="Unread" /> : null}
                           </span>
-                          <span className="break-words font-body text-xs text-slate-600">{notification.body}</span>
-                          <span className="font-body text-xs text-slate-500">{formatTypeLabel(notification.type)} · {formatTime(notification.createdAt)}</span>
+                          <span className="break-words font-body text-xs text-label-2">{notification.body}</span>
+                          <span className="font-body text-xs text-label-2">{formatTypeLabel(notification.type)} · {formatTime(notification.createdAt)}</span>
                         </button>
                       ))}
                     </FFCard>

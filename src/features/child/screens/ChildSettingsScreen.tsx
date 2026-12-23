@@ -29,8 +29,8 @@ const ChildSettingsScreen: React.FC = () => {
           <div className="flex items-center gap-3">
             <FFAvatar name={user?.name ?? 'Child'} size="md" />
             <div>
-              <h1 className="font-display text-lg font-bold text-primary">{user?.name ?? 'Child'}</h1>
-              <p className="mt-1 font-body text-sm text-slate-500">
+              <h1 className="font-display text-lg font-bold text-label">{user?.name ?? 'Child'}</h1>
+              <p className="mt-1 font-body text-sm text-label-2">
                 Make this space feel fun, clear, and easy to use every day.
               </p>
             </div>
@@ -46,7 +46,7 @@ const ChildSettingsScreen: React.FC = () => {
                 type="button"
                 onClick={() => setSelectedAvatar(avatar)}
                 className={`rounded-ff border p-3 transition-colors ${
-                  selectedAvatar === avatar ? 'border-accent bg-accent/10' : 'border-black/5 bg-white'
+                  selectedAvatar === avatar ? 'border-accent bg-accent/10' : 'border-separator bg-surface'
                 }`}
               >
                 <FFAvatar name={`${user?.name ?? 'Child'} ${avatar}`} size="md" />

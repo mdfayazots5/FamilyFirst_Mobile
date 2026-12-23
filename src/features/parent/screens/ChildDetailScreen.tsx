@@ -72,10 +72,10 @@ function reducer(state: ChildDetailState, action: ChildDetailAction): ChildDetai
 }
 
 const statusTone: Record<TaskCompletion['status'], string> = {
-  done: 'bg-success/10 text-success',
-  pending: 'bg-accent/15 text-primary',
-  missed: 'bg-alert/10 text-alert',
-  flagged: 'bg-alert/10 text-alert',
+  done: 'bg-success/10 text-success-text',
+  pending: 'bg-accent/15 text-label',
+  missed: 'bg-alert/10 text-alert-text',
+  flagged: 'bg-alert/10 text-alert-text',
 };
 
 const taskStatusLabel: Record<TaskCompletion['status'], string> = {
@@ -215,7 +215,7 @@ const ChildDetailScreen: React.FC = () => {
           <>
             {state.status === 'error' ? (
               <FFCard className="shadow-card border-alert/20 bg-alert/5 p-4">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
 
@@ -223,8 +223,8 @@ const ChildDetailScreen: React.FC = () => {
             <FFCard className="flex items-center gap-3 p-3">
               <FFAvatar name={payload.child.name} size="md" />
               <div className="min-w-0">
-                <h1 className="break-words font-display text-base font-bold text-primary">{payload.child.name}</h1>
-                <p className="font-body text-xs text-slate-600">
+                <h1 className="break-words font-display text-base font-bold text-label">{payload.child.name}</h1>
+                <p className="font-body text-xs text-label-2">
                   Today's score {payload.child.todayScore} · {plural(payload.child.streak, 'day')} streak
                 </p>
               </div>
@@ -232,14 +232,14 @@ const ChildDetailScreen: React.FC = () => {
 
             <FFProgressList items={payload.child.radarData.map((item) => ({ label: item.subject, value: item.score, max: item.fullMark }))} />
 
-            <div role="group" aria-label="Show" className="grid grid-cols-2 gap-1 rounded-ff bg-white p-1 shadow-card">
+            <div role="group" aria-label="Show" className="grid grid-cols-2 gap-1 rounded-ff bg-surface p-1 shadow-card">
               {([['tasks', `Tasks (${payload.tasks.length})`], ['feedback', `Feedback (${payload.feedback.length})`]] as const).map(([tab, label]) => (
                 <button
                   key={tab}
                   type="button"
                   aria-pressed={activeTab === tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${activeTab === tab ? 'bg-primary text-white' : 'text-slate-600 hover:bg-primary/5'}`}
+                  className={`min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${activeTab === tab ? 'bg-tint text-white' : 'text-label-2 hover:bg-tint-text/5'}`}
                 >
                   {label}
                 </button>
@@ -253,7 +253,7 @@ const ChildDetailScreen: React.FC = () => {
                     aria-label="Category"
                     value={selectedTaskType}
                     onChange={(event) => setSelectedTaskType(event.target.value)}
-                    className="min-h-11 rounded-ff border border-black/10 bg-white px-3 font-body text-sm text-primary"
+                    className="min-h-11 rounded-ff border border-separator bg-surface px-3 font-body text-sm text-label"
                   >
                     <option value="All">All categories</option>
                     {payload.taskTypes.map((item) => (
@@ -264,7 +264,7 @@ const ChildDetailScreen: React.FC = () => {
                     aria-label="Status"
                     value={selectedTaskStatus}
                     onChange={(event) => setSelectedTaskStatus(event.target.value)}
-                    className="min-h-11 rounded-ff border border-black/10 bg-white px-3 font-body text-sm text-primary"
+                    className="min-h-11 rounded-ff border border-separator bg-surface px-3 font-body text-sm text-label"
                   >
                     <option value="All">All statuses</option>
                     {payload.taskStatuses.map((item) => (
@@ -288,7 +288,7 @@ const ChildDetailScreen: React.FC = () => {
                           badge={<span className={`rounded-full px-3 py-1 font-body text-xs font-semibold ${statusTone[task.status]}`}>{taskStatusLabel[task.status]}</span>}
                         />
                         {task.photoUrl ? (
-                          <a href={task.photoUrl} target="_blank" rel="noreferrer" className="block px-3 pb-2 text-sm text-primary underline underline-offset-4">
+                          <a href={task.photoUrl} target="_blank" rel="noreferrer" className="block px-3 pb-2 text-sm text-label underline underline-offset-4">
                             View proof photo
                           </a>
                         ) : null}
@@ -318,7 +318,7 @@ const ChildDetailScreen: React.FC = () => {
                         <FFListRow
                           title={item.teacherName}
                           subtitle={`${item.message} · ${new Date(item.date).toLocaleDateString(APP_LOCALE)}`}
-                          badge={!item.isRead ? <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs font-semibold text-primary">New</span> : <CheckCircle2 size={16} className="text-success" aria-label="Acknowledged" />}
+                          badge={!item.isRead ? <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs font-semibold text-label">New</span> : <CheckCircle2 size={16} className="text-success-text" aria-label="Acknowledged" />}
                         />
                         {!item.isRead ? (
                           <div className="px-3 pb-3">

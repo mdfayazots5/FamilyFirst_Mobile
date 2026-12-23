@@ -101,26 +101,26 @@ const DocumentUploadScreen: React.FC = () => {
         {/* Step: pick source */}
         {step === 'pick' && (
           <div className="space-y-3">
-            <p className="font-body text-sm text-gray-500 mb-4">Choose how to add your document</p>
+            <p className="font-body text-sm text-label-2 mb-4">Choose how to add your document</p>
 
-            <label className="flex items-center gap-3 p-4 bg-white border border-black/5 rounded-ff shadow-card cursor-pointer hover:shadow-card-hover transition-all">
-              <div className="p-3 bg-primary/10 rounded-xl flex-shrink-0">
-                <Camera className="w-5 h-5 text-primary" />
+            <label className="flex items-center gap-3 p-4 bg-surface border border-separator rounded-ff shadow-card cursor-pointer hover:shadow-card-hover transition-all">
+              <div className="p-3 bg-tint-text/10 rounded-xl flex-shrink-0">
+                <Camera className="w-5 h-5 text-label" />
               </div>
               <div>
-                <p className="font-display font-semibold text-sm text-primary">Take a Photo</p>
-                <p className="font-body text-xs text-gray-400">Capture with camera</p>
+                <p className="font-display font-semibold text-sm text-label">Take a Photo</p>
+                <p className="font-body text-xs text-label-3">Capture with camera</p>
               </div>
               <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileChange} />
             </label>
 
-            <label className="flex items-center gap-3 p-4 bg-white border border-black/5 rounded-ff shadow-card cursor-pointer hover:shadow-card-hover transition-all">
+            <label className="flex items-center gap-3 p-4 bg-surface border border-separator rounded-ff shadow-card cursor-pointer hover:shadow-card-hover transition-all">
               <div className="p-3 bg-accent/10 rounded-xl flex-shrink-0">
-                <File className="w-5 h-5 text-accent" />
+                <File className="w-5 h-5 text-gold-text" />
               </div>
               <div>
-                <p className="font-display font-semibold text-sm text-primary">Choose File</p>
-                <p className="font-body text-xs text-gray-400">PDF, JPG, PNG, HEIC</p>
+                <p className="font-display font-semibold text-sm text-label">Choose File</p>
+                <p className="font-body text-xs text-label-3">PDF, JPG, PNG, HEIC</p>
               </div>
               <input type="file" accept="application/pdf,image/jpeg,image/png,image/heic,image/heif" className="hidden" onChange={handleFileChange} />
             </label>
@@ -147,9 +147,9 @@ const DocumentUploadScreen: React.FC = () => {
 
               <FFFormSection title="For which member? *">
                 {members.length === 0 ? (
-                  <div className="flex min-h-11 items-center gap-2 rounded-xl border border-black/10 bg-white px-3">
-                    <User className="h-4 w-4 text-gray-400" />
-                    <span className="font-body text-sm text-gray-500">Loading members…</span>
+                  <div className="flex min-h-11 items-center gap-2 rounded-xl border border-separator bg-surface px-3">
+                    <User className="h-4 w-4 text-label-3" />
+                    <span className="font-body text-sm text-label-2">Loading members…</span>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-1.5">
@@ -161,8 +161,8 @@ const DocumentUploadScreen: React.FC = () => {
                         onClick={() => setSelectedMemberId(familyMemberIdOf(m))}
                         className={`flex min-h-11 items-center gap-2 rounded-xl border px-2.5 text-left transition-colors ${
                           selectedMemberId === familyMemberIdOf(m)
-                            ? 'border-primary bg-primary text-white'
-                            : 'border-black/10 bg-white text-primary'
+                            ? 'border-tint-text bg-tint text-white'
+                            : 'border-separator bg-surface text-label'
                         }`}
                       >
                         <User className="h-3.5 w-3.5 shrink-0" />
@@ -192,11 +192,11 @@ const DocumentUploadScreen: React.FC = () => {
                 </label>
               </FFFieldGrid>
               {categoriesError ? (
-                <p className="text-xs text-alert">{categoriesError}</p>
+                <p className="text-xs text-alert-text">{categoriesError}</p>
               ) : null}
 
               <label className={fLabel}>
-                Tags <span className="font-normal text-slate-600">(comma separated)</span>
+                Tags <span className="font-normal text-label-2">(comma separated)</span>
                 <input
                   value={tags}
                   onChange={e => setTags(e.target.value)}
@@ -218,11 +218,11 @@ const DocumentUploadScreen: React.FC = () => {
         {/* Step: uploading */}
         {step === 'uploading' && (
           <div className="flex flex-col items-center justify-center py-16 space-y-3">
-            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
-              <Upload className="w-8 h-8 text-primary animate-pulse" />
+            <div className="w-16 h-16 bg-tint-text/10 rounded-full flex items-center justify-center">
+              <Upload className="w-8 h-8 text-label animate-pulse" />
             </div>
-            <p className="font-display font-semibold text-sm text-primary">Uploading securely…</p>
-            <p className="font-body text-xs text-gray-400">This may take a moment</p>
+            <p className="font-display font-semibold text-sm text-label">Uploading securely…</p>
+            <p className="font-body text-xs text-label-3">This may take a moment</p>
           </div>
         )}
 
@@ -230,10 +230,10 @@ const DocumentUploadScreen: React.FC = () => {
         {step === 'success' && (
           <div className="flex flex-col items-center justify-center py-16 space-y-3">
             <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center">
-              <CheckCircle className="w-8 h-8 text-success" />
+              <CheckCircle className="w-8 h-8 text-success-text" />
             </div>
-            <p className="font-display font-semibold text-base text-primary">Document Saved!</p>
-            <p className="font-body text-sm text-gray-500 text-center">Your document is securely stored in the vault.</p>
+            <p className="font-display font-semibold text-base text-label">Document Saved!</p>
+            <p className="font-body text-sm text-label-2 text-center">Your document is securely stored in the vault.</p>
             <div className="flex gap-3 w-full">
               <FFButton
                 variant="outline"
@@ -259,10 +259,10 @@ const DocumentUploadScreen: React.FC = () => {
         {step === 'error' && (
           <div className="flex flex-col items-center justify-center py-16 space-y-3">
             <div className="w-16 h-16 bg-alert/10 rounded-full flex items-center justify-center">
-              <AlertCircle className="w-8 h-8 text-alert" />
+              <AlertCircle className="w-8 h-8 text-alert-text" />
             </div>
-            <p className="font-display font-semibold text-sm text-primary">Upload Failed</p>
-            <p className="font-body text-sm text-gray-500 text-center">{errorMsg}</p>
+            <p className="font-display font-semibold text-sm text-label">Upload Failed</p>
+            <p className="font-body text-sm text-label-2 text-center">{errorMsg}</p>
             <FFButton className="w-full" onClick={() => setStep('details')}>Try Again</FFButton>
           </div>
         )}

@@ -136,25 +136,25 @@ const WeeklyDigestScreen: React.FC = () => {
           <div className="space-y-4">
             {weeklyDigest.children.map((child) => (
               <FFCard key={child.childProfileId} className="space-y-3 p-4">
-                <p className="font-display text-base font-semibold text-primary">{child.childName}</p>
+                <p className="font-display text-base font-semibold text-label">{child.childName}</p>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-ff-sm bg-success/5 p-3">
-                    <p className="font-numbers text-xl font-bold text-primary">{child.attendanceRate}%</p>
-                    <p className="font-body text-xs text-slate-600">Attendance</p>
+                    <p className="font-numbers text-xl font-bold text-label">{child.attendanceRate}%</p>
+                    <p className="font-body text-xs text-label-2">Attendance</p>
                   </div>
                   <div className="rounded-ff-sm bg-accent/10 p-3">
-                    <p className="font-numbers text-xl font-bold text-primary">{child.taskRate}%</p>
-                    <p className="font-body text-xs text-slate-600">Tasks done</p>
+                    <p className="font-numbers text-xl font-bold text-label">{child.taskRate}%</p>
+                    <p className="font-body text-xs text-label-2">Tasks done</p>
                   </div>
-                  <div className="rounded-ff-sm bg-primary/5 p-3">
-                    <p className="font-numbers text-xl font-bold text-primary">{child.feedbackCount}</p>
-                    <p className="font-body text-xs text-slate-600">Notes</p>
+                  <div className="rounded-ff-sm bg-tint-text/5 p-3">
+                    <p className="font-numbers text-xl font-bold text-label">{child.feedbackCount}</p>
+                    <p className="font-body text-xs text-label-2">Notes</p>
                   </div>
                 </div>
 
                 {/* Parent remark */}
-                <div className="space-y-2 border-t border-black/5 pt-3">
-                  <label htmlFor={`remark-${child.childProfileId}`} className="flex items-center gap-2 font-body text-sm text-slate-600">
+                <div className="space-y-2 border-t border-separator pt-3">
+                  <label htmlFor={`remark-${child.childProfileId}`} className="flex items-center gap-2 font-body text-sm text-label-2">
                     <MessageSquare className="h-4 w-4" />
                     Leave a note for {child.childName}
                   </label>
@@ -164,7 +164,7 @@ const WeeklyDigestScreen: React.FC = () => {
                       type="text"
                       maxLength={500}
                       placeholder="Write a note..."
-                      className="min-h-12 flex-1 rounded-xl border border-black/10 bg-white px-3 py-2 font-body text-base text-primary focus:outline-none focus:ring-2 focus:ring-accent/40"
+                      className="min-h-12 flex-1 rounded-xl border border-separator bg-surface px-3 py-2 font-body text-base text-label focus:outline-none focus:ring-2 focus:ring-accent/40"
                       value={remarks[child.childProfileId] ?? ''}
                       onChange={(e) => setRemarks((current) => ({ ...current, [child.childProfileId]: e.target.value }))}
                     />
@@ -179,7 +179,7 @@ const WeeklyDigestScreen: React.FC = () => {
                     </FFButton>
                   </div>
                   {remarkStatus?.childId === child.childProfileId ? (
-                    <p role={remarkStatus.ok ? 'status' : 'alert'} className={`text-sm font-semibold ${remarkStatus.ok ? 'text-success' : 'text-alert'}`}>
+                    <p role={remarkStatus.ok ? 'status' : 'alert'} className={`text-sm font-semibold ${remarkStatus.ok ? 'text-success-text' : 'text-alert-text'}`}>
                       {remarkStatus.message}
                     </p>
                   ) : null}
@@ -194,19 +194,19 @@ const WeeklyDigestScreen: React.FC = () => {
           <FFSectionHeader title="Coming up" />
           {filteredUpcomingEvents.length === 0 ? (
             <FFEmptyState
-              icon={<Calendar className="h-8 w-8 text-slate-400" />}
+              icon={<Calendar className="h-8 w-8 text-label-3" />}
               title="No upcoming events"
               message="Nothing is scheduled for next week."
             />
           ) : (
-            <FFCard className="divide-y divide-black/5">
+            <FFCard className="divide-y divide-separator">
               {filteredUpcomingEvents.map((event) => (
                 <div key={event.eventId} className="flex items-center justify-between gap-3 px-4 py-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="h-2 w-2 flex-shrink-0 rounded-full bg-accent" />
-                    <span className="break-words font-body text-sm text-primary">{event.eventTitle}</span>
+                    <span className="break-words font-body text-sm text-label">{event.eventTitle}</span>
                   </div>
-                  <span className="flex-shrink-0 font-body text-sm text-slate-600">{formatEventDate(event.startDateTime)}</span>
+                  <span className="flex-shrink-0 font-body text-sm text-label-2">{formatEventDate(event.startDateTime)}</span>
                 </div>
               ))}
             </FFCard>

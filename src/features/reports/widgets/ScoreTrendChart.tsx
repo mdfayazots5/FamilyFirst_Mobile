@@ -19,11 +19,11 @@ interface ScoreTrendChartProps {
 
 // Recharts SVG stroke requires hex strings — CSS tokens don't apply here
 const PILLAR_STROKES = {
-  study: '#1A2E4A',
-  cleanliness: '#2D6A4F',
-  discipline: '#C8922A',
-  screenControl: '#C1121F',
-  responsibility: '#6366f1',
+  study: 'var(--color-tint-text)',
+  cleanliness: 'var(--color-success-text)',
+  discipline: 'var(--color-accent)',
+  screenControl: 'var(--color-alert-text)',
+  responsibility: 'var(--color-indigo-600, #6366f1)',
 } as const;
 
 const ScoreTrendChart: React.FC<ScoreTrendChartProps> = ({ data }) => {
@@ -40,10 +40,10 @@ const ScoreTrendChart: React.FC<ScoreTrendChartProps> = ({ data }) => {
     <div className="w-full h-80">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={chartData}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-separator)" />
           <XAxis
             dataKey="date"
-            tick={{ fontSize: 10, fill: '#9ca3af' }}
+            tick={{ fontSize: 10, fill: 'var(--color-label-3)' }}
             axisLine={false}
             tickLine={false}
           />

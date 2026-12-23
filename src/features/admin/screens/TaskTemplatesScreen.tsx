@@ -22,7 +22,7 @@ const timeBlocks = [
   { value: 4, label: 'Night' },
 ] as const;
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const inputClass = 'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 text-sm text-primary';
+const inputClass = 'mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 text-sm text-label';
 
 export default function TaskTemplatesScreen() {
   const navigate = useNavigate();
@@ -39,10 +39,10 @@ export default function TaskTemplatesScreen() {
 
       <main className="page-enter space-y-3">
         {templates.data?.length ? (
-          <label className="flex items-center gap-2 rounded-xl border border-primary/20 bg-white px-3">
-            <Search className="h-4 w-4 text-gray-500" aria-hidden="true" />
+          <label className="flex items-center gap-2 rounded-xl border border-tint-text/20 bg-surface px-3">
+            <Search className="h-4 w-4 text-label-2" aria-hidden="true" />
             <input type="search" aria-label="Search templates" placeholder="Search by name, category, or age group"
-              className="ff-field-free h-11 w-full bg-transparent text-sm text-primary outline-none"
+              className="ff-field-free h-11 w-full bg-transparent text-sm text-label outline-none"
               value={search} onChange={event => setSearch(event.target.value)} />
           </label>
         ) : null}
@@ -56,7 +56,7 @@ export default function TaskTemplatesScreen() {
             {matchingTemplates.map(template => (
               <FFListRow
                 key={template.templateId}
-                leading={<span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><ClipboardList className="h-4 w-4" aria-hidden="true" /></span>}
+                leading={<span className="flex size-9 items-center justify-center rounded-xl bg-tint-text/10 text-label"><ClipboardList className="h-4 w-4" aria-hidden="true" /></span>}
                 title={template.taskName}
                 subtitle={[template.category, template.ageGroup ? `Age ${template.ageGroup}` : 'All ages', `${template.durationMinutes} min`, `${template.coinValue} coins`].join(' · ')}
                 onClick={() => navigate(`/admin/task-templates/${template.templateId}`)}
@@ -64,7 +64,7 @@ export default function TaskTemplatesScreen() {
             ))}
           </FFListCard>
         ) : (
-          <FFEmptyState icon={<ClipboardList className="h-8 w-8 text-gray-400" />}
+          <FFEmptyState icon={<ClipboardList className="h-8 w-8 text-label-3" />}
             title={query ? 'No matching templates' : 'No templates'}
             message={query ? 'Try a different search.' : 'Add a task template to start the catalog.'}
             actionLabel={!query ? 'Add Template' : undefined}
@@ -189,33 +189,33 @@ function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated
           },
           content: (
             <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-              <label className="col-span-2 text-[13px] font-semibold text-primary">
+              <label className="col-span-2 text-[13px] font-semibold text-label">
                 Task name
                 <input value={draft.taskName} onChange={(e) => set('taskName', e.target.value)} className={inputClass} maxLength={200} autoFocus />
               </label>
-              <label className="text-[13px] font-semibold text-primary">
+              <label className="text-[13px] font-semibold text-label">
                 Category
                 <input value={draft.category} onChange={(e) => set('category', e.target.value)} className={inputClass} maxLength={50} placeholder="e.g. Study" />
               </label>
-              <label className="text-[13px] font-semibold text-primary">
+              <label className="text-[13px] font-semibold text-label">
                 Age group
                 <input value={draft.ageGroup} onChange={(e) => set('ageGroup', e.target.value)} className={inputClass} placeholder="e.g. 8–12 (optional)" maxLength={50} />
               </label>
-              <label className="text-[13px] font-semibold text-primary">
+              <label className="text-[13px] font-semibold text-label">
                 Time of day
                 <select value={draft.timeBlock} onChange={(e) => set('timeBlock', Number(e.target.value))} className={inputClass}>
                   {timeBlocks.map(block => <option key={block.value} value={block.value}>{block.label}</option>)}
                 </select>
               </label>
-              <label className="text-[13px] font-semibold text-primary">
+              <label className="text-[13px] font-semibold text-label">
                 Minutes
                 <input type="number" inputMode="numeric" value={draft.duration} onChange={(e) => set('duration', e.target.value)} className={inputClass} min={5} max={120} />
               </label>
-              <label className="text-[13px] font-semibold text-primary">
+              <label className="text-[13px] font-semibold text-label">
                 Coins
                 <input type="number" inputMode="numeric" value={draft.coins} onChange={(e) => set('coins', e.target.value)} className={inputClass} min={5} max={200} />
               </label>
-              <label className="text-[13px] font-semibold text-primary">
+              <label className="text-[13px] font-semibold text-label">
                 Focus area
                 <select value={draft.pillar} onChange={(e) => set('pillar', e.target.value)} className={inputClass}>
                   <option value="">None</option>
@@ -234,21 +234,21 @@ function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated
           },
           content: (
             <div className="space-y-3">
-              <label className="block text-[13px] font-semibold text-primary">
+              <label className="block text-[13px] font-semibold text-label">
                 Active from
                 <input type="date" value={draft.activeFrom} onChange={(e) => set('activeFrom', e.target.value)} className={inputClass} />
               </label>
-              <label className="flex min-h-11 items-center gap-2 text-[13px] font-semibold text-primary">
+              <label className="flex min-h-11 items-center gap-2 text-[13px] font-semibold text-label">
                 <input type="checkbox" className="accent-primary" checked={draft.isRecurring} onChange={event => set('isRecurring', event.target.checked)} /> Repeat weekly
               </label>
               {draft.isRecurring && (
                 <fieldset>
-                  <legend className="mb-2 text-sm font-semibold text-primary">Repeat on</legend>
+                  <legend className="mb-2 text-sm font-semibold text-label">Repeat on</legend>
                   <div className="flex flex-wrap gap-2">
                     {weekdays.map((day, index) => {
                       const id = index + 1;
                       return (
-                        <label key={day} className="flex items-center gap-2 rounded-xl border border-primary/15 px-3 py-2 text-sm text-primary">
+                        <label key={day} className="flex items-center gap-2 rounded-xl border border-tint-text/15 px-3 py-2 text-sm text-label">
                           <input type="checkbox" className="accent-primary" checked={recurringDays.includes(id)}
                             onChange={event => setRecurringDays(event.target.checked ? [...recurringDays, id] : recurringDays.filter(item => item !== id))} />
                           {day}
@@ -258,10 +258,10 @@ function TemplateForm({ onCancel, onCreated }: { onCancel: () => void; onCreated
                   </div>
                 </fieldset>
               )}
-              <label className="flex min-h-11 items-center gap-2 text-[13px] font-semibold text-primary">
+              <label className="flex min-h-11 items-center gap-2 text-[13px] font-semibold text-label">
                 <input type="checkbox" className="accent-primary" checked={draft.photo} onChange={(e) => set('photo', e.target.checked)} /> Require photo evidence
               </label>
-              <label className="block text-[13px] font-semibold text-primary">
+              <label className="block text-[13px] font-semibold text-label">
                 Instructions
                 <textarea value={draft.instructions} onChange={(e) => set('instructions', e.target.value)} rows={3} maxLength={1000} className={`${inputClass} py-2`} placeholder="Optional" />
               </label>

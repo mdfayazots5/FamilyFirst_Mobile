@@ -210,7 +210,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
         )}
         <FFFormCard>
           <div>
-            <label className={labelClass}>Zone name <span className="font-normal text-slate-600">({form.zoneName.length}/40)</span>
+            <label className={labelClass}>Zone name <span className="font-normal text-label-2">({form.zoneName.length}/40)</span>
               <input
                 type="text"
                 maxLength={40}
@@ -220,11 +220,11 @@ const AddEditSafeZoneScreen: React.FC = () => {
                 className={stackedFieldClass}
               />
             </label>
-            {errors.zoneName && <p className="mt-1 font-body text-xs text-alert">{errors.zoneName}</p>}
+            {errors.zoneName && <p className="mt-1 font-body text-xs text-alert-text">{errors.zoneName}</p>}
           </div>
 
           <FFFormSection title="Zone type">
-            {zoneTypesError ? <p className="mb-1 text-sm text-alert">{zoneTypesError}</p> : null}
+            {zoneTypesError ? <p className="mb-1 text-sm text-alert-text">{zoneTypesError}</p> : null}
             <FFPillGrid>
               {zoneTypes.map(option => (
                 <FFPill key={option.id} selected={form.zoneType === option.code} onClick={() => handleZoneTypeChange(option.code)}>
@@ -252,17 +252,17 @@ const AddEditSafeZoneScreen: React.FC = () => {
                         memberIds: selected ? current.memberIds.filter((id) => id !== key) : [...current.memberIds, key],
                       }))}
                       className={`min-h-11 rounded-full px-3 font-body text-[13px] font-semibold transition-colors ${
-                        selected ? 'bg-primary text-white' : 'border border-black/10 bg-white text-slate-600'
+                        selected ? 'bg-tint text-white' : 'border border-separator bg-surface text-label-2'
                       }`}
                     >
                       {member.displayName || member.name}
                     </button>
                   );
                 })}
-                {membersResource.isLoading && <p className="font-body text-sm text-slate-600">Loading family…</p>}
+                {membersResource.isLoading && <p className="font-body text-sm text-label-2">Loading family…</p>}
               </div>
             )}
-            {errors.memberIds && <p className="mt-1 font-body text-xs text-alert">{errors.memberIds}</p>}
+            {errors.memberIds && <p className="mt-1 font-body text-xs text-alert-text">{errors.memberIds}</p>}
           </FFFormSection>
 
           <div>
@@ -272,31 +272,31 @@ const AddEditSafeZoneScreen: React.FC = () => {
                 type="button"
                 onClick={useCurrentLocation}
                 disabled={isLoadingGps}
-                className="flex min-h-11 items-center gap-1.5 px-1 font-body text-xs font-semibold text-accent"
+                className="flex min-h-11 items-center gap-1.5 px-1 font-body text-xs font-semibold text-gold-text"
               >
                 <MapPin className="h-3.5 w-3.5" />
                 {isLoadingGps ? 'Locating…' : 'Use current'}
               </button>
             </div>
-            {gpsError && <p role="alert" className="mb-1 font-body text-sm text-alert">{gpsError}</p>}
+            {gpsError && <p role="alert" className="mb-1 font-body text-sm text-alert-text">{gpsError}</p>}
             <FFFieldGrid>
               <div>
                 <label className={labelClass}>Latitude
                   <input type="number" inputMode="decimal" value={form.latitude} onChange={e => set('latitude', e.target.value)} placeholder="28.6139" className={stackedFieldClass} />
                 </label>
-                {errors.latitude && <p className="mt-1 font-body text-xs text-alert">{errors.latitude}</p>}
+                {errors.latitude && <p className="mt-1 font-body text-xs text-alert-text">{errors.latitude}</p>}
               </div>
               <div>
                 <label className={labelClass}>Longitude
                   <input type="number" inputMode="decimal" value={form.longitude} onChange={e => set('longitude', e.target.value)} placeholder="77.2090" className={stackedFieldClass} />
                 </label>
-                {errors.longitude && <p className="mt-1 font-body text-xs text-alert">{errors.longitude}</p>}
+                {errors.longitude && <p className="mt-1 font-body text-xs text-alert-text">{errors.longitude}</p>}
               </div>
             </FFFieldGrid>
           </div>
 
           <div>
-            <label className={labelClass}>Radius <span className="font-normal text-slate-600">— {form.radiusMetres} m (50–500)</span>
+            <label className={labelClass}>Radius <span className="font-normal text-label-2">— {form.radiusMetres} m (50–500)</span>
               <input
                 type="range" min={50} max={500} step={10}
                 value={form.radiusMetres}
@@ -304,7 +304,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
                 className="ff-field-free mt-1 h-8 w-full accent-primary"
               />
             </label>
-            {errors.radiusMetres && <p className="font-body text-xs text-alert">{errors.radiusMetres}</p>}
+            {errors.radiusMetres && <p className="font-body text-xs text-alert-text">{errors.radiusMetres}</p>}
           </div>
 
           <FFSwitchField label="Alert on arrival" hint="(member enters the zone)" checked={form.alertOnArrival}
@@ -326,7 +326,7 @@ const AddEditSafeZoneScreen: React.FC = () => {
                   className={`${inlineFieldClass} w-36`}
                 />
               </FFInlineField>
-              {errors.lateAlertTime && <p className="font-body text-xs text-alert">{errors.lateAlertTime}</p>}
+              {errors.lateAlertTime && <p className="font-body text-xs text-alert-text">{errors.lateAlertTime}</p>}
             </div>
           )}
         </FFFormCard>

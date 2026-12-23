@@ -10,14 +10,17 @@ import ShareDocumentViewScreen from './features/vault/screens/ShareDocumentViewS
 import FFErrorState from './shared/components/FFErrorState';
 import FFButton from './shared/components/FFButton';
 import FFShimmer from './shared/components/FFShimmer';
+import { startAppearance } from './core/theme/appearance';
 import './index.css';
+
+startAppearance();
 
 function PrivateEmergency({ children }: { children: ReactNode }) {
   const { isAuthReady, isAuthenticated, user, logout } = useAuth();
   if (!isAuthReady) return <FFShimmer className="m-4 h-24 rounded-ff" />;
   if (!isAuthenticated || !user?.familyId || user.role === UserRole.SUPER_ADMIN) {
     return (
-      <main className="mx-auto max-w-lg space-y-3 p-8 text-primary">
+      <main className="mx-auto max-w-lg space-y-3 p-8 text-label">
         <h1 className="font-display text-xl font-bold">Emergency access unavailable</h1>
         <p>Reconnect and sign in to your family account.</p>
       </main>
@@ -25,7 +28,7 @@ function PrivateEmergency({ children }: { children: ReactNode }) {
   }
   return (
     <>
-      <header className="flex items-center justify-between bg-white px-4 py-2 text-primary">
+      <header className="flex items-center justify-between bg-surface px-4 py-2 text-label">
         <span className="font-display font-bold">FamilyFirst</span>
         <FFButton variant="outline" onClick={logout}>Log out</FFButton>
       </header>

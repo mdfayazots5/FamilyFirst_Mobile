@@ -12,8 +12,8 @@ const familyModules = [
     desc: 'Control what each role can see',
     Icon: Eye,
     path: '/family-admin/modules',
-    bg: 'bg-primary/10',
-    iconColor: 'text-primary',
+    bg: 'bg-tint-text/10',
+    iconColor: 'text-label',
   },
   {
     id: 'notifications',
@@ -22,7 +22,7 @@ const familyModules = [
     Icon: Bell,
     path: '/family-admin/notifications',
     bg: 'bg-accent/10',
-    iconColor: 'text-accent',
+    iconColor: 'text-gold-text',
   },
   {
     id: 'members',
@@ -31,7 +31,7 @@ const familyModules = [
     Icon: Users,
     path: '/parent/members',
     bg: 'bg-success/10',
-    iconColor: 'text-success',
+    iconColor: 'text-success-text',
   },
 ];
 
@@ -84,22 +84,22 @@ const FamilyAdminPanelScreen: React.FC = () => {
         {/* Quick Actions */}
         <div className="space-y-2">
           <FFSectionHeader icon={<Settings />} title="Configuration" />
-          <FFCard className="divide-y divide-black/5">
+          <FFCard className="divide-y divide-separator">
             {familyModules.map(({ id, label, desc, Icon, path, bg, iconColor }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => navigate(path)}
-                className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-primary/5"
+                className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-tint-text/5"
               >
                 <span className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm ${bg}`}>
                   <Icon className={`h-[18px] w-[18px] ${iconColor}`} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-sm font-semibold text-primary">{label}</span>
-                  <span className="block font-body text-xs text-slate-600">{desc}</span>
+                  <span className="block font-display text-sm font-semibold text-label">{label}</span>
+                  <span className="block font-body text-xs text-label-2">{desc}</span>
                 </span>
-                <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-400" />
+                <ChevronRight className="h-4 w-4 flex-shrink-0 text-label-3" />
               </button>
             ))}
           </FFCard>
@@ -109,22 +109,22 @@ const FamilyAdminPanelScreen: React.FC = () => {
         <div className="space-y-2">
           <FFSectionHeader icon={<Shield />} title="Advanced settings" />
           {/* Status badges ("Active", "App Managed") were fixed labels, not read from the settings: removed. */}
-          <FFCard className="divide-y divide-black/5">
+          <FFCard className="divide-y divide-separator">
             {advancedModules.map(({ id, label, desc, Icon, path }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => navigate(path)}
-                className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-primary/5"
+                className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-tint-text/5"
               >
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-black/5 text-slate-600">
+                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-fill text-label-2">
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-sm font-semibold text-primary">{label}</span>
-                  <span className="block font-body text-xs text-slate-600">{desc}</span>
+                  <span className="block font-display text-sm font-semibold text-label">{label}</span>
+                  <span className="block font-body text-xs text-label-2">{desc}</span>
                 </span>
-                <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-400" />
+                <ChevronRight className="h-4 w-4 flex-shrink-0 text-label-3" />
               </button>
             ))}
           </FFCard>

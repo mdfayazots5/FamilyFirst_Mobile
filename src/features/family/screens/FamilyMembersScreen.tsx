@@ -37,10 +37,10 @@ const FamilyMembersScreen: React.FC = () => {
 
       <main className="space-y-3">
         {!resource.isLoading && !loadError && members.length > 0 ? (
-          <FFCard className="grid grid-cols-3 divide-x divide-black/5 py-2 text-center">
-            <div><p className="font-numbers text-lg text-primary">{members.length}</p><p className="text-xs text-slate-600">Members</p></div>
-            <div><p className="font-numbers text-lg text-primary">{childCount}</p><p className="text-xs text-slate-600">Children</p></div>
-            <div><p className="font-numbers text-lg text-primary">{members.length - childCount}</p><p className="text-xs text-slate-600">Adults</p></div>
+          <FFCard className="grid grid-cols-3 divide-x divide-separator py-2 text-center">
+            <div><p className="font-numbers text-lg text-label">{members.length}</p><p className="text-xs text-label-2">Members</p></div>
+            <div><p className="font-numbers text-lg text-label">{childCount}</p><p className="text-xs text-label-2">Children</p></div>
+            <div><p className="font-numbers text-lg text-label">{members.length - childCount}</p><p className="text-xs text-label-2">Adults</p></div>
           </FFCard>
         ) : null}
 

@@ -17,9 +17,9 @@ import { FFFormCard, FFFormMessage, FFFormSection } from '../../../shared/compon
 
 // Presentation only — option data comes from the repository.
 const STORAGE_MODE_ICONS: Record<string, React.ReactNode> = {
-  AppManaged:  <HardDrive className="w-4 h-4 text-primary" />,
-  GoogleDrive: <Cloud className="w-4 h-4 text-primary" />,
-  Hybrid:      <Cloud className="w-4 h-4 text-primary" />,
+  AppManaged:  <HardDrive className="w-4 h-4 text-label" />,
+  GoogleDrive: <Cloud className="w-4 h-4 text-label" />,
+  Hybrid:      <Cloud className="w-4 h-4 text-label" />,
 };
 const STORAGE_MODES = STORAGE_MODE_OPTIONS.map(m => ({ ...m, icon: STORAGE_MODE_ICONS[m.id] }));
 const QUOTA_OPTIONS = STORAGE_QUOTA_ALERT_OPTIONS;
@@ -27,7 +27,7 @@ const CACHE_OPTIONS = OFFLINE_CACHE_SIZE_OPTIONS;
 
 const pill = (selected: boolean) =>
   `min-h-11 flex-1 rounded-xl border font-body text-sm font-semibold transition-colors ${
-    selected ? 'border-primary bg-primary text-white' : 'border-black/10 bg-white text-gray-600'
+    selected ? 'border-tint-text bg-tint text-white' : 'border-separator bg-surface text-label-2'
   }`;
 
 // Layout (FF-170): one compact card — usage, provider, alert threshold, offline cache — and Save inline below.
@@ -99,12 +99,12 @@ const StorageConfigScreen: React.FC = () => {
               {config && (
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <p className="font-body text-[13px] font-semibold text-primary">Storage used · {usedPct}%</p>
-                    <p className="font-numbers text-xs text-gray-500">
+                    <p className="font-body text-[13px] font-semibold text-label">Storage used · {usedPct}%</p>
+                    <p className="font-numbers text-xs text-label-2">
                       {(config.storageUsedBytes / 1024 / 1024).toFixed(0)} MB / {(config.storageQuotaBytes / 1024 / 1024 / 1024).toFixed(0)} GB
                     </p>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-black/5">
+                  <div className="h-2 overflow-hidden rounded-full bg-fill">
                     <div
                       className={`h-2 rounded-full transition-all ${
                         usedPct > 90 ? 'bg-alert' : usedPct > 75 ? 'bg-accent' : 'bg-success'
@@ -126,14 +126,14 @@ const StorageConfigScreen: React.FC = () => {
                       aria-pressed={form.storageMode === mode.id}
                       className={`flex min-h-11 w-full items-start gap-2.5 rounded-xl border p-2.5 text-left transition-colors ${
                         form.storageMode === mode.id
-                          ? 'border-primary bg-primary/5'
-                          : 'border-black/10 hover:bg-black/[0.02]'
+                          ? 'border-tint-text bg-tint-text/5'
+                          : 'border-separator hover:bg-fill'
                       }`}
                     >
                       <div className="mt-0.5 shrink-0">{mode.icon}</div>
                       <div>
-                        <p className="font-body text-[13px] font-semibold leading-tight text-primary">{mode.label}</p>
-                        <p className="font-body text-xs leading-tight text-gray-500">{mode.desc}</p>
+                        <p className="font-body text-[13px] font-semibold leading-tight text-label">{mode.label}</p>
+                        <p className="font-body text-xs leading-tight text-label-2">{mode.desc}</p>
                       </div>
                     </button>
                   ))}

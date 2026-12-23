@@ -222,7 +222,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
 
         {submitError ? (
           <FFCard variant="warm" className="p-4">
-            <p className="text-sm text-alert">{submitError}</p>
+            <p className="text-sm text-alert-text">{submitError}</p>
           </FFCard>
         ) : null}
 
@@ -257,20 +257,20 @@ const FeedbackSubmissionScreen: React.FC = () => {
                     aria-pressed={selected}
                     onClick={() => setSelectedType(item.type)}
                     className={`flex min-h-14 items-center gap-2 rounded-ff border px-3 py-2 text-left transition-colors disabled:opacity-50 ${
-                      selected ? 'border-primary bg-primary text-white' : 'border-black/10 bg-white text-primary hover:border-primary/20'
+                      selected ? 'border-tint-text bg-tint text-white' : 'border-separator bg-surface text-label hover:border-tint-text/20'
                     }`}
                   >
-                    <span className={`flex-shrink-0 [&_svg]:h-4 [&_svg]:w-4 ${selected ? 'text-accent' : 'text-accent'}`}>{item.icon}</span>
+                    <span className={`flex-shrink-0 [&_svg]:h-4 [&_svg]:w-4 ${selected ? 'text-gold-text' : 'text-gold-text'}`}>{item.icon}</span>
                     <span className="min-w-0">
                       <span className="block font-display text-sm font-semibold">{item.label}</span>
-                      {disabled ? <span className="block text-xs text-alert">Fridays only</span> : null}
+                      {disabled ? <span className="block text-xs text-alert-text">Fridays only</span> : null}
                     </span>
                   </button>
                 );
               })}
             </div>
             {feedbackTypeMeta.find((item) => item.type === selectedType)?.description ? (
-              <p className="font-body text-sm text-slate-600">
+              <p className="font-body text-sm text-label-2">
                 {feedbackTypeMeta.find((item) => item.type === selectedType)?.description}
               </p>
             ) : null}
@@ -310,12 +310,12 @@ const FeedbackSubmissionScreen: React.FC = () => {
                     key={child.id}
                     hoverable
                     onClick={() => setSelectedChildId(child.id)}
-                    className={`p-2.5 ${selected ? 'ring-2 ring-primary/20 bg-[#FDF9F4]' : ''}`}
+                    className={`p-2.5 ${selected ? 'ring-2 ring-tint-text/20 bg-fill' : ''}`}
                   >
                     <div className="flex min-h-11 items-center gap-2">
                       <FFAvatar name={child.name} size="sm" />
-                      <p className="min-w-0 flex-1 font-display text-sm font-semibold leading-tight text-primary">{child.name}</p>
-                      {selected ? <CheckCircle2 className="h-5 w-5 shrink-0 text-success" /> : null}
+                      <p className="min-w-0 flex-1 font-display text-sm font-semibold leading-tight text-label">{child.name}</p>
+                      {selected ? <CheckCircle2 className="h-5 w-5 shrink-0 text-success-text" /> : null}
                     </div>
                   </FFCard>
                 );
@@ -326,7 +326,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
 
         {selectedChild && selectedType ? (
           <FFCard variant="warm" className="p-3">
-            <p className="font-body text-[13px] font-semibold text-primary">
+            <p className="font-body text-[13px] font-semibold text-label">
               Sending to{' '}
               {selectedChild.name} · {feedbackTypeMeta.find((item) => item.type === selectedType)?.label}
             </p>
@@ -368,7 +368,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
             <FFCard className="space-y-2 p-3">
               <div className="grid grid-cols-2 gap-3">
                 <label className="block space-y-2">
-                  <span className="font-body text-[13px] font-semibold text-primary">
+                  <span className="font-body text-[13px] font-semibold text-label">
                     Attendance rate
                   </span>
                   <input
@@ -376,12 +376,12 @@ const FeedbackSubmissionScreen: React.FC = () => {
                     onChange={(event) =>
                       setWeeklyData((current) => ({ ...current, attendanceRate: event.target.value }))
                     }
-                    className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
+                    className="mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label outline-none transition-colors focus:border-tint-text"
                     placeholder="100%"
                   />
                 </label>
                 <label className="block space-y-2">
-                  <span className="font-body text-[13px] font-semibold text-primary">
+                  <span className="font-body text-[13px] font-semibold text-label">
                     Homework rate
                   </span>
                   <input
@@ -389,13 +389,13 @@ const FeedbackSubmissionScreen: React.FC = () => {
                     onChange={(event) =>
                       setWeeklyData((current) => ({ ...current, homeworkRate: event.target.value }))
                     }
-                    className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
+                    className="mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label outline-none transition-colors focus:border-tint-text"
                     placeholder="95%"
                   />
                 </label>
               </div>
               <label className="block space-y-2">
-                <span className="font-body text-[13px] font-semibold text-primary">
+                <span className="font-body text-[13px] font-semibold text-label">
                   Standout moment
                 </span>
                 <textarea
@@ -403,12 +403,12 @@ const FeedbackSubmissionScreen: React.FC = () => {
                   onChange={(event) =>
                     setWeeklyData((current) => ({ ...current, standout: event.target.value }))
                   }
-                  className="mt-1 min-h-[88px] w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
+                  className="mt-1 min-h-[88px] w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label outline-none transition-colors focus:border-tint-text"
                   placeholder="Highlight one strong effort from the week."
                 />
               </label>
               <label className="block space-y-2">
-                <span className="font-body text-[13px] font-semibold text-primary">
+                <span className="font-body text-[13px] font-semibold text-label">
                   Focus area
                 </span>
                 <textarea
@@ -416,7 +416,7 @@ const FeedbackSubmissionScreen: React.FC = () => {
                   onChange={(event) =>
                     setWeeklyData((current) => ({ ...current, focusArea: event.target.value }))
                   }
-                  className="mt-1 min-h-[88px] w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
+                  className="mt-1 min-h-[88px] w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label outline-none transition-colors focus:border-tint-text"
                   placeholder="Explain what the family should support next week."
                 />
               </label>
@@ -431,10 +431,10 @@ const FeedbackSubmissionScreen: React.FC = () => {
                 onChange={(event) => setMessage(event.target.value)}
                 aria-label="Message"
                 maxLength={2000}
-                className="min-h-[120px] w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
+                className="min-h-[120px] w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label outline-none transition-colors focus:border-tint-text"
                 placeholder="Write a short, clear message for the family."
               />
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-label-2">
                 {message.trim().length > 0 && message.trim().length < MIN_MESSAGE_LENGTH
                   ? `Write at least ${MIN_MESSAGE_LENGTH} characters.`
                   : 'Keep the note practical and easy to act on in under a minute.'}

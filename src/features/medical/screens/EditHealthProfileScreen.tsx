@@ -15,7 +15,7 @@ import FFShimmer from '../../../shared/components/FFShimmer';
 import { useApiResource } from '../../../core/hooks/useApiResource';
 import { INDIA_COUNTRY_CODE, INDIAN_MOBILE_ERROR, INDIAN_MOBILE_LENGTH, isValidIndianMobile, toIndianE164, toIndianMobileDigits } from '../../../core/utils/indianPhone';
 
-const fieldClass = 'w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary';
+const fieldClass = 'w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label';
 
 type LoadState =
   | { status: 'loading' }
@@ -149,7 +149,7 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
             <FFErrorState message="Unable to load health profile details." onRetry={() => setLoadAttempt(attempt => attempt + 1)} />
           )}
           {loadState.status === 'ready' && (
-            <p className="font-body text-sm text-primary">All family members already have a health profile.</p>
+            <p className="font-body text-sm text-label">All family members already have a health profile.</p>
           )}
         </div>
       </div>
@@ -184,7 +184,7 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
                   className={`min-h-11 rounded-xl border font-numbers text-sm font-bold transition-colors ${
                     bloodGroup === bg
                       ? 'border-alert bg-alert text-white'
-                      : 'border-black/10 bg-white text-gray-600'
+                      : 'border-separator bg-surface text-label-2'
                   }`}
                 >
                   {bg}
@@ -198,11 +198,11 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
             {allergies.length > 0 && (
               <div className="mb-1.5 space-y-1">
                 {allergies.map((a, i) => (
-                  <div key={i} className="flex min-h-11 items-center gap-2 rounded-xl border border-black/10 bg-white px-3">
-                    <span className="flex-1 font-body text-[13px] text-primary">{a.text}</span>
-                    <span className="rounded-full bg-accent/10 px-2 py-0.5 font-body text-xs text-accent">{a.category}</span>
+                  <div key={i} className="flex min-h-11 items-center gap-2 rounded-xl border border-separator bg-surface px-3">
+                    <span className="flex-1 font-body text-[13px] text-label">{a.text}</span>
+                    <span className="rounded-full bg-accent/10 px-2 py-0.5 font-body text-xs text-gold-text">{a.category}</span>
                     <button type="button" onClick={() => removeAllergy(i)} aria-label="Remove allergy" className="flex size-11 items-center justify-center">
-                      <Trash2 className="h-4 w-4 text-alert" />
+                      <Trash2 className="h-4 w-4 text-alert-text" />
                     </button>
                   </div>
                 ))}
@@ -214,19 +214,19 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
                 onChange={e => setNewAllergyText(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addAllergy()}
                 placeholder="Add allergy…"
-                className="min-w-0 flex-1 rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary"
+                className="min-w-0 flex-1 rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label"
               />
               <select
                 value={newAllergyCategory}
                 onChange={e => setNewAllergyCategory(e.target.value)}
-                className="w-28 rounded-xl border border-primary/20 bg-white px-2 font-body text-xs text-primary"
+                className="w-28 rounded-xl border border-tint-text/20 bg-surface px-2 font-body text-xs text-label"
               >
                 {allergyCategories.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
               </select>
               <button
                 type="button"
                 onClick={addAllergy}
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-tint text-white"
                 aria-label="Add allergy"
               >
                 <Plus className="h-4 w-4" />
@@ -245,8 +245,8 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
                   onClick={() => toggleCondition(c)}
                   className={`min-h-11 rounded-full px-3 font-body text-[13px] font-semibold transition-colors ${
                     chronicConditions.includes(c)
-                      ? 'bg-primary text-white'
-                      : 'border border-black/10 bg-white text-gray-600'
+                      ? 'bg-tint text-white'
+                      : 'border border-separator bg-surface text-label-2'
                   }`}
                 >
                   {c}
@@ -260,7 +260,7 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
             <FFFieldGrid>
               <input value={doctorName} onChange={e => setDoctorName(e.target.value)} placeholder="Doctor name" aria-label="Doctor name" className={fieldClass} />
               <div className="flex items-center gap-1.5">
-                <span className="font-body text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
+                <span className="font-body text-sm font-semibold text-label">{INDIA_COUNTRY_CODE}</span>
                 <input value={doctorPhone} onChange={e => { setDoctorPhone(toIndianMobileDigits(e.target.value)); setPhoneError(null); }} placeholder="Mobile" type="tel" inputMode="numeric" maxLength={INDIAN_MOBILE_LENGTH} aria-label="Doctor mobile number" className={`${fieldClass} min-w-0`} />
               </div>
             </FFFieldGrid>
@@ -273,10 +273,10 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
               <input value={contactRelationship} onChange={e => setContactRelationship(e.target.value)} placeholder="Relationship" aria-label="Relationship" className={fieldClass} />
             </FFFieldGrid>
             <div className="mt-1.5 flex items-center gap-1.5">
-              <span className="font-body text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
+              <span className="font-body text-sm font-semibold text-label">{INDIA_COUNTRY_CODE}</span>
               <input value={contactPhone} onChange={e => { setContactPhone(toIndianMobileDigits(e.target.value)); setPhoneError(null); }} placeholder="10-digit mobile number" type="tel" inputMode="numeric" maxLength={INDIAN_MOBILE_LENGTH} aria-label="Emergency contact mobile number" className={`${fieldClass} min-w-0 flex-1`} />
             </div>
-            {phoneError ? <p role="alert" className="mt-1 font-body text-xs text-alert">{phoneError}</p> : null}
+            {phoneError ? <p role="alert" className="mt-1 font-body text-xs text-alert-text">{phoneError}</p> : null}
           </FFFormSection>
 
           {/* Organ Donor */}
@@ -286,15 +286,15 @@ const EditHealthProfileScreen: React.FC<{ createMode?: boolean }> = ({ createMod
 
         {isSaved ? (
           <div className="flex items-center justify-center gap-2 rounded-ff bg-success/10 py-3">
-            <CheckCircle className="h-5 w-5 text-success" />
-            <span className="font-body text-sm font-medium text-success">Profile saved!</span>
+            <CheckCircle className="h-5 w-5 text-success-text" />
+            <span className="font-body text-sm font-medium text-success-text">Profile saved!</span>
           </div>
         ) : (
           <FFButton onClick={handleSave} disabled={!memberId || !bloodGroup || isSaving} isLoading={isSaving} className="w-full">
             Save Profile
           </FFButton>
         )}
-        {saveFailed && <p role="alert" className="font-body text-sm text-alert">Unable to save the health profile. Try again.</p>}
+        {saveFailed && <p role="alert" className="font-body text-sm text-alert-text">Unable to save the health profile. Try again.</p>}
       </div>
     </div>
   );

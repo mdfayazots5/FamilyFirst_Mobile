@@ -88,9 +88,9 @@ const LocationSettingsScreen: React.FC = () => {
 
       <div className="space-y-4">
         {/* Privacy notice */}
-        <div className="bg-primary/5 border border-primary/20 rounded-ff p-4">
-          <p className="font-body text-xs font-semibold text-primary">Privacy First</p>
-          <p className="font-body text-xs text-primary/70 mt-1">
+        <div className="bg-tint-text/5 border border-tint-text/20 rounded-ff p-4">
+          <p className="font-body text-xs font-semibold text-label">Privacy First</p>
+          <p className="font-body text-xs text-label-2 mt-1">
             Adults must give their own consent to share location.
             Children are always shareable by family admin.
             Location data is auto-purged after 30 days (DPDP Act 2023).
@@ -99,13 +99,13 @@ const LocationSettingsScreen: React.FC = () => {
 
         {error && (
           <div className="bg-alert/5 border border-alert/20 rounded-ff p-4">
-            <p className="font-body text-xs text-alert">{error}</p>
+            <p className="font-body text-xs text-alert-text">{error}</p>
           </div>
         )}
 
         {saved && (
           <div className="bg-success/5 border border-success/20 rounded-ff p-4">
-            <p className="font-body text-xs font-semibold text-success">Settings saved.</p>
+            <p className="font-body text-xs font-semibold text-success-text">Settings saved.</p>
           </div>
         )}
 
@@ -124,17 +124,17 @@ const LocationSettingsScreen: React.FC = () => {
               return (
                 <div
                   key={member.memberId}
-                  className={`p-3 ${index !== 0 ? 'border-t border-black/5' : ''}`}
+                  className={`p-3 ${index !== 0 ? 'border-t border-separator' : ''}`}
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-tint flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                       {member.memberName.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="font-body text-sm font-semibold text-primary">{member.memberName}</p>
+                        <p className="font-body text-sm font-semibold text-label">{member.memberName}</p>
                         {isAdult && (
-                          <span className="font-body text-xs text-gray-400 bg-black/5 px-2 py-0.5 rounded-full">
+                          <span className="font-body text-xs text-label-3 bg-fill px-2 py-0.5 rounded-full">
                             Consent pending
                           </span>
                         )}
@@ -143,9 +143,9 @@ const LocationSettingsScreen: React.FC = () => {
                       <div className="mt-1">
                         <label className="flex min-h-11 items-center justify-between gap-3">
                           <span>
-                            <span className="block font-body text-[13px] font-semibold leading-tight text-primary">Share location</span>
+                            <span className="block font-body text-[13px] font-semibold leading-tight text-label">Share location</span>
                             {isAdult && !member.consentGiven && (
-                              <span className="block font-body text-xs text-accent">Requires member's consent</span>
+                              <span className="block font-body text-xs text-gold-text">Requires member's consent</span>
                             )}
                           </span>
                           <input
@@ -161,8 +161,8 @@ const LocationSettingsScreen: React.FC = () => {
                         {u?.sharingEnabled && (
                           <label className="flex min-h-11 items-center justify-between gap-3">
                             <span>
-                              <span className="block font-body text-[13px] font-semibold leading-tight text-primary">Caregiver view only</span>
-                              <span className="block font-body text-xs text-slate-600">Current assignment only — no history</span>
+                              <span className="block font-body text-[13px] font-semibold leading-tight text-label">Caregiver view only</span>
+                              <span className="block font-body text-xs text-label-2">Current assignment only — no history</span>
                             </span>
                             <input
                               type="checkbox"
@@ -184,7 +184,7 @@ const LocationSettingsScreen: React.FC = () => {
         )}
       </div>
 
-      <div className="ff-action-bar bg-white border-t border-black/5 px-4 py-4">
+      <div className="ff-action-bar bg-surface border-t border-separator px-4 py-4">
         <FFButton onClick={handleSave} disabled={!isDirty} isLoading={isSaving} className="w-full">
           Save Settings
         </FFButton>

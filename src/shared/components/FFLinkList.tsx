@@ -14,24 +14,24 @@ export interface FFLinkItem {
  * destination, with an optional icon and one-line description.
  */
 const FFLinkList: React.FC<{ items: FFLinkItem[] }> = ({ items }) => (
-  <FFCard className="divide-y divide-black/5">
+  <FFCard className="divide-y divide-separator">
     {items.map((item) => (
       <button
         key={item.label}
         type="button"
         onClick={item.onClick}
-        className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-primary/5"
+        className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-tint-text/5"
       >
         {item.icon ? (
-          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-accent/10 text-accent [&_svg]:h-[18px] [&_svg]:w-[18px]">
+          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-ff-sm bg-accent/10 text-gold-text [&_svg]:h-[18px] [&_svg]:w-[18px]">
             {item.icon}
           </span>
         ) : null}
         <span className="min-w-0 flex-1">
-          <span className="block font-display text-sm font-semibold text-primary">{item.label}</span>
-          {item.description ? <span className="block font-body text-xs text-slate-600">{item.description}</span> : null}
+          <span className="block font-display text-sm font-semibold text-label">{item.label}</span>
+          {item.description ? <span className="block font-body text-xs text-label-2">{item.description}</span> : null}
         </span>
-        <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-400" />
+        <ChevronRight className="h-4 w-4 flex-shrink-0 text-label-3" />
       </button>
     ))}
   </FFCard>

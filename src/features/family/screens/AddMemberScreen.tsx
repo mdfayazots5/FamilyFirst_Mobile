@@ -147,12 +147,12 @@ const AddMemberScreen: React.FC = () => {
         <FFPageHeader title="Member added" subtitle="Share their PIN with them" />
         <main>
           <FFCard className="space-y-3 p-4 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-ff bg-success/10 text-success">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-ff bg-success/10 text-success-text">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <div>
-              <p className="font-display text-lg font-bold text-primary">{state.name} has been added</p>
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="font-display text-lg font-bold text-label">{state.name} has been added</p>
+              <p className="mt-2 text-sm text-label-2">
                 Share the {PIN_LENGTH}-digit PIN you set with {state.name}. They sign in with their mobile number and that PIN, and can change it in Profile.
               </p>
             </div>
@@ -216,8 +216,8 @@ const AddMemberScreen: React.FC = () => {
                     <label htmlFor="memberPhone" className={labelClass}>
                       Phone number
                     </label>
-                    <div className="ff-field-wrap mt-1 flex w-full items-center rounded-xl border border-primary/20 bg-white transition focus-within:border-accent">
-                      <span className="border-r border-black/10 px-3 text-sm font-semibold text-primary">{INDIA_COUNTRY_CODE}</span>
+                    <div className="ff-field-wrap mt-1 flex w-full items-center rounded-xl border border-tint-text/20 bg-surface transition focus-within:border-accent">
+                      <span className="border-r border-separator px-3 text-sm font-semibold text-label">{INDIA_COUNTRY_CODE}</span>
                       <input
                         id="memberPhone"
                         type="tel"
@@ -229,10 +229,10 @@ const AddMemberScreen: React.FC = () => {
                         value={state.phone}
                         onChange={(event) => dispatch({ type: 'SET_FIELD', field: 'phone', value: toIndianMobileDigits(event.target.value) })}
                         placeholder="98765 43210"
-                        className="ff-field-free h-11 w-full rounded-r-xl bg-transparent px-3 text-sm text-primary outline-none"
+                        className="ff-field-free h-11 w-full rounded-r-xl bg-transparent px-3 text-sm text-label outline-none"
                       />
                     </div>
-                    <p id="memberPhoneHint" className="mt-0.5 text-xs text-gray-500">
+                    <p id="memberPhoneHint" className="mt-0.5 text-xs text-label-2">
                       10-digit Indian mobile number.
                     </p>
                   </div>
@@ -252,7 +252,7 @@ const AddMemberScreen: React.FC = () => {
                       placeholder="e.g. 482913"
                       className={stackedFieldClass}
                     />
-                    <p id="memberPinHint" className="mt-0.5 text-xs text-gray-500">
+                    <p id="memberPinHint" className="mt-0.5 text-xs text-label-2">
                       Share this PIN with them. They can change it after they sign in.
                     </p>
                   </div>

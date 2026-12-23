@@ -24,10 +24,10 @@ const FFButton: React.FC<FFButtonProps> = ({
   ...props
 }) => {
   const variants = {
-    primary: 'bg-primary text-white hover:bg-primary/90 shadow-sm',
-    accent: 'bg-accent text-primary hover:bg-accent/90 shadow-sm',
-    outline: 'bg-transparent border-2 border-primary/10 text-primary hover:bg-primary/5',
-    ghost: 'bg-transparent text-primary hover:bg-primary/5',
+    primary: 'bg-tint text-white hover:bg-tint/90 shadow-sm',
+    accent: 'bg-tint text-white hover:bg-tint/90',
+    outline: 'bg-transparent border-2 border-tint-text/10 text-label hover:bg-tint-text/5',
+    ghost: 'bg-transparent text-label hover:bg-tint-text/5',
     alert: 'bg-alert text-white hover:bg-alert/90 shadow-sm',
   };
 

@@ -87,10 +87,10 @@ const attendanceReducer = (
 const FALLBACK_STATUSES: AttendanceStatus[] = ['Present', 'Absent', 'Late', 'LeftEarly'];
 
 const statusTone: Record<AttendanceStatus, string> = {
-  Present: 'bg-success/10 text-success',
-  Absent: 'bg-alert/10 text-alert',
-  Late: 'bg-accent/10 text-accent',
-  LeftEarly: 'bg-primary/10 text-primary',
+  Present: 'bg-success/10 text-success-text',
+  Absent: 'bg-alert/10 text-alert-text',
+  Late: 'bg-accent/10 text-gold-text',
+  LeftEarly: 'bg-tint-text/10 text-label',
 };
 
 /** Short labels for the status buttons. */
@@ -264,10 +264,10 @@ const AttendanceMarkingScreen: React.FC = () => {
         {isOffline ? (
           <FFCard variant="warm" className="p-3">
             <div className="flex items-start gap-3">
-              <WifiOff className="mt-0.5 h-5 w-5 flex-shrink-0 text-alert" />
+              <WifiOff className="mt-0.5 h-5 w-5 flex-shrink-0 text-alert-text" />
               <div>
-                <p className="font-display text-sm font-semibold text-primary">Offline mode</p>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="font-display text-sm font-semibold text-label">Offline mode</p>
+                <p className="mt-1 text-sm text-label-2">
                   You can keep editing the list, but online submission is required to sync with the family.
                 </p>
               </div>
@@ -277,13 +277,13 @@ const AttendanceMarkingScreen: React.FC = () => {
 
         {submitMessage ? (
           <FFCard variant="warm" className="p-3">
-            <p className="text-sm text-success">{submitMessage}</p>
+            <p className="text-sm text-success-text">{submitMessage}</p>
           </FFCard>
         ) : null}
 
         {submitError ? (
           <FFCard variant="warm" className="p-3">
-            <p className="text-sm text-alert">{submitError}</p>
+            <p className="text-sm text-alert-text">{submitError}</p>
           </FFCard>
         ) : null}
 
@@ -291,16 +291,16 @@ const AttendanceMarkingScreen: React.FC = () => {
           <FFSectionHeader icon={<Users />} title="Summary" />
           <div className="grid grid-cols-4 gap-2">
             {[
-              { label: 'Present', value: stats.present, tone: 'bg-success/10 text-success' },
-              { label: 'Absent', value: stats.absent, tone: 'bg-alert/10 text-alert' },
-              { label: 'Late', value: stats.late, tone: 'bg-accent/10 text-accent' },
-              { label: 'Left early', value: stats.leftEarly, tone: 'bg-primary/10 text-primary' },
+              { label: 'Present', value: stats.present, tone: 'bg-success/10 text-success-text' },
+              { label: 'Absent', value: stats.absent, tone: 'bg-alert/10 text-alert-text' },
+              { label: 'Late', value: stats.late, tone: 'bg-accent/10 text-gold-text' },
+              { label: 'Left early', value: stats.leftEarly, tone: 'bg-tint-text/10 text-label' },
             ].map((item) => (
               <FFCard key={item.label} className="p-2 text-center">
                 <span className={`inline-flex rounded-full px-1.5 py-0.5 text-[11px] font-body font-bold ${item.tone}`}>
                   {item.label}
                 </span>
-                <p className="mt-1 font-numbers text-xl text-primary">{item.value}</p>
+                <p className="mt-1 font-numbers text-xl text-label">{item.value}</p>
               </FFCard>
             ))}
           </div>
@@ -313,7 +313,7 @@ const AttendanceMarkingScreen: React.FC = () => {
               {loadState.customStatuses.map((status) => (
                 <span
                   key={status.id}
-                  className="rounded-full border border-black/5 bg-white px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-primary"
+                  className="rounded-full border border-separator bg-surface px-3 py-1 text-xs font-body font-bold uppercase tracking-wider text-label"
                 >
                   {status.name}
                 </span>
@@ -353,10 +353,10 @@ const AttendanceMarkingScreen: React.FC = () => {
                 <FFCard key={record.id} className="p-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="font-display text-sm font-semibold text-primary">
+                      <p className="font-display text-sm font-semibold text-label">
                         {record.childName}
                       </p>
-                      <p className="mt-1 text-sm text-gray-500">
+                      <p className="mt-1 text-sm text-label-2">
                         {record.comment ? record.comment : 'No note added yet'}
                       </p>
                     </div>
@@ -376,7 +376,7 @@ const AttendanceMarkingScreen: React.FC = () => {
                           aria-checked={record.status === option}
                           onClick={() => updateRecord(record.id, (item) => ({ ...item, status: option }))}
                           className={`min-h-11 rounded-xl border px-1 font-body text-xs font-semibold transition-colors ${
-                            record.status === option ? 'border-primary bg-primary text-white' : 'border-black/10 bg-white text-primary'
+                            record.status === option ? 'border-tint-text bg-tint text-white' : 'border-separator bg-surface text-label'
                           }`}
                         >
                           {STATUS_LABEL[option]}
@@ -401,13 +401,13 @@ const AttendanceMarkingScreen: React.FC = () => {
       </main>
 
       {loadState.records.length > 0 ? (
-        <div className="ff-action-bar border-t border-black/5 bg-white/95 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
+        <div className="ff-action-bar border-t border-separator bg-surface px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="font-display text-sm font-semibold text-primary">
+              <p className="font-display text-sm font-semibold text-label">
                 {loadState.records.length} students ready
               </p>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-label-2">
                 Review the list before sending attendance for this session.
               </p>
             </div>
@@ -427,11 +427,11 @@ const AttendanceMarkingScreen: React.FC = () => {
         <>
           <button
             type="button"
-            className="fixed inset-0 ff-overlay bg-primary/40"
+            className="fixed inset-0 ff-overlay bg-black/40"
             onClick={() => setCommentRecordId(null)}
             aria-label="Close note editor"
           />
-          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
+          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-surface px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
             <div className="mx-auto max-w-3xl space-y-4">
               <FFSectionHeader icon={<MessageSquare />} title={`Note for ${selectedRecord.childName}`} />
               <div className="space-y-2">
@@ -440,7 +440,7 @@ const AttendanceMarkingScreen: React.FC = () => {
                     key={template.id}
                     type="button"
                     onClick={() => setCommentDraft(template.text)}
-                    className="min-h-11 w-full rounded-xl border border-black/5 bg-[#FDF9F4] px-3 text-left text-[13px] text-primary transition-colors hover:border-primary/10"
+                    className="min-h-11 w-full rounded-xl border border-separator bg-fill px-3 text-left text-[13px] text-label transition-colors hover:border-tint-text/10"
                   >
                     {template.text}
                   </button>
@@ -450,7 +450,7 @@ const AttendanceMarkingScreen: React.FC = () => {
                 value={commentDraft}
                 onChange={(event) => setCommentDraft(event.target.value)}
                 placeholder="Add a short note for the family."
-                className="min-h-[88px] w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
+                className="min-h-[88px] w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label outline-none transition-colors focus:border-tint-text"
               />
               <div className="flex gap-3">
                 <FFButton variant="outline" className="flex-1" onClick={() => setCommentRecordId(null)}>
@@ -469,19 +469,19 @@ const AttendanceMarkingScreen: React.FC = () => {
         <>
           <button
             type="button"
-            className="fixed inset-0 ff-overlay bg-primary/40"
+            className="fixed inset-0 ff-overlay bg-black/40"
             onClick={() => setShowConfirmSheet(false)}
             aria-label="Close attendance confirmation"
           />
-          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-white px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
+          <div className="ff-sheet fixed inset-x-0 bottom-0 rounded-t-3xl bg-surface px-4 pt-4 shadow-elevated sm:px-6 sm:pt-6">
             <div className="mx-auto max-w-3xl space-y-4">
               <FFSectionHeader icon={<AlertCircle />} title="Ready to submit" />
               <FFCard variant="warm" className="space-y-3 p-4">
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-label-2">
                   Present: {stats.present} · Absent: {stats.absent} · Late: {stats.late} · Left early: {stats.leftEarly}
                 </p>
                 {isOffline ? (
-                  <p className="text-sm text-alert">
+                  <p className="text-sm text-alert-text">
                     You are offline. Saving here will store the attendance locally only.
                   </p>
                 ) : null}

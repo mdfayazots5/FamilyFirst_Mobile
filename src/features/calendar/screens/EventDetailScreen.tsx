@@ -222,7 +222,7 @@ const EventDetailScreen: React.FC = () => {
 
         {deleteError ? (
           <FFCard variant="warm" className="p-4 shadow-card">
-            <p className="text-sm text-alert">{deleteError}</p>
+            <p className="text-sm text-alert-text">{deleteError}</p>
           </FFCard>
         ) : null}
 

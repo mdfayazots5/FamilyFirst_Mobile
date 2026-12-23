@@ -93,7 +93,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
 
   if (cardState.status === 'loading') {
     return (
-      <div className="min-h-screen bg-bg-cream">
+      <div className="min-h-screen bg-canvas">
         <div className="bg-alert px-4 pt-12 pb-5">
           <div className="h-6 w-48 bg-white/20 rounded-full" />
         </div>
@@ -108,16 +108,16 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
 
   if (cardState.status === 'error') {
     return (
-      <div className="min-h-screen bg-bg-cream flex flex-col items-center justify-center px-8 gap-3">
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-8 gap-3">
         <FFErrorState
           title="Emergency card unavailable"
           message={cardState.message}
           onRetry={() => setLoadAttempt(attempt => attempt + 1)}
         />
         {isPublicView && (
-        <div className="flex items-center gap-2 bg-black/[0.03] border border-black/5 rounded-xl px-4 py-3">
-          <Lock className="w-4 h-4 text-gray-400 flex-shrink-0" />
-          <p className="font-body text-xs text-gray-500">Emergency card links expire after 72 hours.</p>
+        <div className="flex items-center gap-2 bg-fill border border-separator rounded-xl px-4 py-3">
+          <Lock className="w-4 h-4 text-label-3 flex-shrink-0" />
+          <p className="font-body text-xs text-label-2">Emergency card links expire after 72 hours.</p>
         </div>
         )}
       </div>
@@ -127,7 +127,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
   const { card, fromCache } = cardState;
   const showShareActions = canShare && !fromCache;
   return (
-    <div className="min-h-screen bg-bg-cream">
+    <div className="min-h-screen bg-canvas">
       {fromCache && <EmergencyCacheBanner />}
       {/* Header — alert red intentional for emergency card */}
       <div className="bg-alert px-4 pt-12 pb-5">
@@ -145,9 +145,9 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
       <div className="px-4 pt-4 space-y-4">
         {/* Blood Group — prominent */}
         <div className="bg-alert rounded-ff p-4 flex items-center gap-3">
-          <div className="w-20 h-20 bg-white rounded-ff flex flex-col items-center justify-center">
-            <Heart className="w-6 h-6 text-alert mb-1" fill="currentColor" />
-            <span className="font-numbers font-bold text-xl text-alert">
+          <div className="w-20 h-20 bg-surface rounded-ff flex flex-col items-center justify-center">
+            <Heart className="w-6 h-6 text-alert-text mb-1" fill="currentColor" />
+            <span className="font-numbers font-bold text-xl text-alert-text">
               {card.bloodGroup || '?'}
             </span>
           </div>
@@ -171,13 +171,13 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
         {card.currentMedications.length > 0 && (
           <FFCard className="p-4 space-y-2">
             <div className="flex items-center gap-2">
-              <Pill className="w-4 h-4 text-primary" />
-              <p className="font-body text-xs font-medium text-gray-400 uppercase tracking-wider">Current Medications</p>
+              <Pill className="w-4 h-4 text-label" />
+              <p className="font-body text-xs font-medium text-label-3 uppercase tracking-wider">Current Medications</p>
             </div>
             {card.currentMedications.map((m, i) => (
               <div key={i} className="flex items-center justify-between">
-                <span className="font-body text-sm font-medium text-primary">{m.medicationName}</span>
-                <span className="font-body text-xs text-gray-500">{m.dosage}</span>
+                <span className="font-body text-sm font-medium text-label">{m.medicationName}</span>
+                <span className="font-body text-xs text-label-2">{m.dosage}</span>
               </div>
             ))}
           </FFCard>
@@ -188,26 +188,26 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
           {card.primaryDoctorName && (
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-body text-xs text-gray-400">Primary Doctor</p>
-                <p className="font-body text-sm font-medium text-primary">{card.primaryDoctorName}</p>
+                <p className="font-body text-xs text-label-3">Primary Doctor</p>
+                <p className="font-body text-sm font-medium text-label">{card.primaryDoctorName}</p>
               </div>
               {card.primaryDoctorPhone && (
                 <a href={`tel:${card.primaryDoctorPhone}`}
-                  className="flex items-center gap-1 font-body text-xs text-success bg-success/10 px-3 py-1.5 rounded-xl">
+                  className="flex items-center gap-1 font-body text-xs text-success-text bg-success/10 px-3 py-1.5 rounded-xl">
                   <Phone className="w-3 h-3" />Call
                 </a>
               )}
             </div>
           )}
           {card.emergencyContactName && (
-            <div className="flex items-center justify-between pt-2 border-t border-black/5">
+            <div className="flex items-center justify-between pt-2 border-t border-separator">
               <div>
-                <p className="font-body text-xs text-gray-400">Emergency Contact</p>
-                <p className="font-body text-sm font-medium text-primary">{card.emergencyContactName}</p>
+                <p className="font-body text-xs text-label-3">Emergency Contact</p>
+                <p className="font-body text-sm font-medium text-label">{card.emergencyContactName}</p>
               </div>
               {card.emergencyContactPhone && (
                 <a href={`tel:${card.emergencyContactPhone}`}
-                  className="flex items-center gap-1 font-body text-xs font-bold text-alert bg-alert/10 px-3 py-1.5 rounded-xl border border-alert/20">
+                  className="flex items-center gap-1 font-body text-xs font-bold text-alert-text bg-alert/10 px-3 py-1.5 rounded-xl border border-alert/20">
                   <Phone className="w-3 h-3" fill="currentColor" />Call Now
                 </a>
               )}
@@ -229,7 +229,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
         )}
 
         {!card.isProfileComplete && showShareActions && (
-          <p className="font-body text-xs text-center text-accent">
+          <p className="font-body text-xs text-center text-gold-text">
             Add Blood Group and Allergies to enable sharing.
           </p>
         )}
@@ -237,7 +237,7 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
         {/* Share panel */}
         {showShareActions && showSharePanel && shareData && (
           <FFCard className="p-4 space-y-3">
-            <p className="font-display font-semibold text-sm text-primary">Share Options</p>
+            <p className="font-display font-semibold text-sm text-label">Share Options</p>
 
             <div className="flex justify-center">
               <QRCodeSVG
@@ -247,24 +247,24 @@ const EmergencyCardScreen: React.FC<EmergencyCardScreenProps> = ({ shareToken })
               />
             </div>
 
-            <p className="font-body text-xs text-center text-gray-400">
+            <p className="font-body text-xs text-center text-label-3">
               Scan at OPD — no app or account required
             </p>
 
             <div className="flex gap-2">
-              <div className="flex-1 px-3 py-2 bg-black/5 rounded-xl font-body text-xs text-gray-500 truncate">
+              <div className="flex-1 px-3 py-2 bg-fill rounded-xl font-body text-xs text-label-2 truncate">
                 {`${window.location.origin}${shareData.shareLink}`}
               </div>
               <button
                 onClick={handleCopy}
-                className="flex items-center gap-1 px-3 py-2 bg-primary text-white rounded-xl font-body text-sm font-medium"
+                className="flex items-center gap-1 px-3 py-2 bg-tint text-white rounded-xl font-body text-sm font-medium"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copied ? 'Copied' : 'Copy'}
               </button>
             </div>
 
-            <p className="font-body text-xs text-center text-gray-400">
+            <p className="font-body text-xs text-center text-label-3">
               Link expires {new Date(shareData.expiresAt).toLocaleString('en-IN', {
                 day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
               })}

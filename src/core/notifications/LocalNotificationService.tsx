@@ -68,22 +68,22 @@ export const LocalNotificationProvider: React.FC<{ children: React.ReactNode }> 
               <div 
                 onClick={() => handleTap(notification)}
                 className={`
-                  relative overflow-hidden rounded-3xl shadow-2xl border border-black/5 p-4 flex items-center gap-4 cursor-pointer
+                  relative overflow-hidden rounded-3xl shadow-2xl border border-separator p-4 flex items-center gap-4 cursor-pointer
                   ${notification.priority === 'urgent' ? 'bg-alert text-white' : 
-                    notification.priority === 'birthday' ? 'bg-amber-400 text-white' : 'bg-white text-primary'}
+                    notification.priority === 'birthday' ? 'bg-amber-400 text-white' : 'bg-surface text-label'}
                 `}
               >
                 <div className={`
                   w-12 h-12 rounded-2xl flex items-center justify-center shrink-0
                   ${notification.priority === 'urgent' ? 'bg-white/20' : 
-                    notification.priority === 'birthday' ? 'bg-white/20' : 'bg-primary/5 text-primary'}
+                    notification.priority === 'birthday' ? 'bg-white/20' : 'bg-tint-text/5 text-label'}
                 `}>
                   {getIcon(notification.payload.type, notification.priority)}
                 </div>
                 
                 <div className="flex-1 min-w-0">
                   <h4 className="font-bold text-sm truncate">{notification.title}</h4>
-                  <p className={`text-xs truncate opacity-80 ${notification.priority === 'normal' ? 'text-gray-500' : 'text-white'}`}>
+                  <p className={`text-xs truncate opacity-80 ${notification.priority === 'normal' ? 'text-label-2' : 'text-white'}`}>
                     {notification.body}
                   </p>
                 </div>
@@ -95,7 +95,7 @@ export const LocalNotificationProvider: React.FC<{ children: React.ReactNode }> 
                       e.stopPropagation();
                       removeNotification(notification.id);
                     }}
-                    className="p-1 hover:bg-black/5 rounded-full"
+                    className="p-1 hover:bg-fill rounded-full"
                   >
                     <X size={16} className="opacity-40" />
                   </button>
@@ -107,7 +107,7 @@ export const LocalNotificationProvider: React.FC<{ children: React.ReactNode }> 
                     initial={{ width: '100%' }}
                     animate={{ width: '0%' }}
                     transition={{ duration: 5, ease: 'linear' }}
-                    className={`absolute bottom-0 left-0 h-1 ${notification.priority === 'birthday' ? 'bg-white/40' : 'bg-primary/20'}`}
+                    className={`absolute bottom-0 left-0 h-1 ${notification.priority === 'birthday' ? 'bg-white/40' : 'bg-tint-text/20'}`}
                   />
                 )}
               </div>

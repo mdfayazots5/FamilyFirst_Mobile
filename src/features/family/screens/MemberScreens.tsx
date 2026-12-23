@@ -103,8 +103,8 @@ export const MemberDetailScreen: React.FC = () => {
           <FFCard className="flex items-center gap-3 p-3">
             <FFAvatar name={member.name} size="md" src={member.avatarUrl} />
             <div className="min-w-0">
-              <p className="break-words font-display text-base font-semibold leading-tight text-primary">{member.displayName || member.name}</p>
-              <p className="font-body text-xs text-slate-600">{roleLabel(member.role)}</p>
+              <p className="break-words font-display text-base font-semibold leading-tight text-label">{member.displayName || member.name}</p>
+              <p className="font-body text-xs text-label-2">{roleLabel(member.role)}</p>
             </div>
           </FFCard>
           <FFDetailRows rows={[
@@ -120,7 +120,7 @@ export const MemberDetailScreen: React.FC = () => {
 
           {confirmRemove ? (
             <FFCard className="space-y-2 border border-alert/20 bg-alert/5 p-3">
-              <p className="font-body text-sm text-primary">Remove {member.displayName || member.name} from this family?</p>
+              <p className="font-body text-sm text-label">Remove {member.displayName || member.name} from this family?</p>
               <div className="grid grid-cols-2 gap-2">
                 <FFButton variant="outline" disabled={removing} onClick={() => setConfirmRemove(false)}>Keep member</FFButton>
                 <FFButton variant="alert" isLoading={removing} onClick={() => void remove()}>Remove</FFButton>
@@ -145,7 +145,7 @@ export const MemberDetailScreen: React.FC = () => {
                 </FFButton>
               ) : null}
               {isFamilyAdmin && canChangeAccess ? (
-                <FFButton className="w-full text-alert" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmRemove(true); }}>
+                <FFButton className="w-full text-alert-text" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmRemove(true); }}>
                   Remove member
                 </FFButton>
               ) : null}

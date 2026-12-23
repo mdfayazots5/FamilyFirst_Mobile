@@ -78,10 +78,10 @@ const SosAlertScreen: React.FC = () => {
   if (resolved) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 px-4">
-        <div className="bg-white rounded-ff p-4 text-center shadow-card w-full max-w-sm">
-          <CheckCircle className="w-16 h-16 text-success mx-auto mb-4" />
-          <h1 className="font-display font-bold text-xl text-primary">Alert Resolved</h1>
-          <p className="font-body text-sm text-gray-500 mt-2">
+        <div className="bg-surface rounded-ff p-4 text-center shadow-card w-full max-w-sm">
+          <CheckCircle className="w-16 h-16 text-success-text mx-auto mb-4" />
+          <h1 className="font-display font-bold text-xl text-label">Alert Resolved</h1>
+          <p className="font-body text-sm text-label-2 mt-2">
             SOS marked as resolved. Stay with your child until they are confirmed safe.
           </p>
           <FFButton onClick={() => navigate('/safety')} className="mt-4 w-full">
@@ -95,9 +95,9 @@ const SosAlertScreen: React.FC = () => {
   if (!alert) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 px-4">
-        <AlertTriangle className="w-12 h-12 text-gray-300" />
-        <p className="font-body text-gray-500 text-sm text-center">Alert not found or already resolved.</p>
-        <button onClick={() => navigate('/safety/alerts')} className="font-body text-accent text-sm font-medium">
+        <AlertTriangle className="w-12 h-12 text-label-3" />
+        <p className="font-body text-label-2 text-sm text-center">Alert not found or already resolved.</p>
+        <button onClick={() => navigate('/safety/alerts')} className="font-body text-gold-text text-sm font-medium">
           View all alerts
         </button>
       </div>
@@ -122,17 +122,17 @@ const SosAlertScreen: React.FC = () => {
       </div>
 
       {/* Content card */}
-      <div className="flex-1 bg-bg-cream rounded-t-ff px-5 pt-6 space-y-4">
+      <div className="flex-1 bg-canvas rounded-t-ff px-5 pt-6 space-y-4">
         {/* Location */}
         {alert.latitude != null && (
           <FFCard className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-alert/10 rounded-xl">
-                <MapPin className="w-5 h-5 text-alert" />
+                <MapPin className="w-5 h-5 text-alert-text" />
               </div>
               <div className="flex-1">
-                <p className="font-body text-sm font-semibold text-primary">Last Known Location</p>
-                <p className="font-numbers text-xs text-gray-500 mt-0.5">
+                <p className="font-body text-sm font-semibold text-label">Last Known Location</p>
+                <p className="font-numbers text-xs text-label-2 mt-0.5">
                   {alert.latitude.toFixed(6)}, {alert.longitude?.toFixed(6)}
                 </p>
               </div>
@@ -141,7 +141,7 @@ const SosAlertScreen: React.FC = () => {
                   href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-body text-xs font-semibold text-accent bg-accent/10 px-3 py-1.5 rounded-xl"
+                  className="font-body text-xs font-semibold text-gold-text bg-accent/10 px-3 py-1.5 rounded-xl"
                 >
                   Open Map
                 </a>
@@ -161,8 +161,8 @@ const SosAlertScreen: React.FC = () => {
 
         {/* Resolve */}
         <FFCard className="p-4 space-y-3">
-          <p className="font-display font-semibold text-sm text-primary">Resolve Alert</p>
-          <p className="font-body text-xs text-gray-400">
+          <p className="font-display font-semibold text-sm text-label">Resolve Alert</p>
+          <p className="font-body text-xs text-label-3">
             Only mark resolved once you've confirmed {alert.memberName} is safe.
           </p>
           <textarea
@@ -170,15 +170,15 @@ const SosAlertScreen: React.FC = () => {
             value={note}
             onChange={e => setNote(e.target.value)}
             placeholder={`Optional note — e.g. "False alarm" or "Child confirmed safe"`}
-            className="w-full border border-black/5 rounded-xl px-3 py-2.5 font-body text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary/20"
+            className="w-full border border-separator rounded-xl px-3 py-2.5 font-body text-sm resize-none focus:outline-none focus:ring-1 focus:ring-tint-text/20"
           />
-          {actionError && <p role="alert" className="font-body text-sm text-alert mb-2">{actionError}</p>}
+          {actionError && <p role="alert" className="font-body text-sm text-alert-text mb-2">{actionError}</p>}
           <FFButton onClick={handleResolve} isLoading={resolving} icon={<CheckCircle className="w-4 h-4" />} className="w-full">
             Mark as Resolved
           </FFButton>
         </FFCard>
 
-        <button onClick={() => navigate('/safety/alerts')} className="w-full text-center font-body text-sm text-gray-400 py-2">
+        <button onClick={() => navigate('/safety/alerts')} className="w-full text-center font-body text-sm text-label-3 py-2">
           View all alerts
         </button>
       </div>

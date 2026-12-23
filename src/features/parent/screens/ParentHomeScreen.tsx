@@ -130,7 +130,7 @@ const ParentHomeScreen: React.FC = () => {
           <>
             {state.status === 'error' ? (
               <FFCard className="shadow-card border-alert/20 bg-alert/5 p-4">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
 
@@ -154,7 +154,7 @@ const ParentHomeScreen: React.FC = () => {
               <div className="grid gap-3 md:grid-cols-2">
                 {dashboard.children.length === 0 ? (
                   <FFCard className="shadow-card p-4">
-                    <p className="font-body text-sm text-slate-500">No children added to this family yet.</p>
+                    <p className="font-body text-sm text-label-2">No children added to this family yet.</p>
                   </FFCard>
                 ) : null}
                 {dashboard.children.map((child) => {
@@ -171,22 +171,22 @@ const ParentHomeScreen: React.FC = () => {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="break-words font-display text-base font-semibold text-primary">{child.name}</p>
-                          <p className="mt-1 font-body text-sm text-slate-500">
+                          <p className="break-words font-display text-base font-semibold text-label">{child.name}</p>
+                          <p className="mt-1 font-body text-sm text-label-2">
                             {child.tasksCompleted} of {child.totalTasks} tasks completed
                           </p>
                         </div>
-                        <span className="font-body text-xs text-slate-500">{child.lastActive}</span>
+                        <span className="font-body text-xs text-label-2">{child.lastActive}</span>
                       </div>
-                      <div className="mt-3 h-2 rounded-full bg-slate-100">
+                      <div className="mt-3 h-2 rounded-full bg-fill">
                         <div
                           className="h-2 rounded-full bg-accent"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
-                      <div className="mt-3 flex items-center justify-between font-body text-sm text-slate-600">
+                      <div className="mt-3 flex items-center justify-between font-body text-sm text-label-2">
                         <span>{progress}% complete</span>
-                        <span className="inline-flex items-center gap-1 text-primary">
+                        <span className="inline-flex items-center gap-1 text-label">
                           Open details
                           <ChevronRight size={16} />
                         </span>
@@ -203,19 +203,19 @@ const ParentHomeScreen: React.FC = () => {
                 <div className="space-y-3">
                   {dashboard.alerts.length === 0 ? (
                     <FFCard className="shadow-card p-4">
-                      <p className="font-body text-sm text-slate-500">All caught up — no alerts right now.</p>
+                      <p className="font-body text-sm text-label-2">All caught up — no alerts right now.</p>
                     </FFCard>
                   ) : null}
                   {dashboard.alerts.map((alert) => (
                     <FFCard key={alert.id} className="shadow-card p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-display text-base font-semibold text-primary">
+                          <p className="font-display text-base font-semibold text-label">
                             {alert.type.replace('_', ' ')}
                           </p>
-                          <p className="mt-1 font-body text-sm text-slate-500">{alert.message}</p>
+                          <p className="mt-1 font-body text-sm text-label-2">{alert.message}</p>
                         </div>
-                        <span className="rounded-full bg-primary/5 px-3 py-1 font-body text-xs text-primary">
+                        <span className="rounded-full bg-tint-text/5 px-3 py-1 font-body text-xs text-label">
                           Priority {alert.priority}
                         </span>
                       </div>
@@ -229,17 +229,17 @@ const ParentHomeScreen: React.FC = () => {
                 <div className="space-y-3">
                   {dashboard.upcomingEvents.length === 0 ? (
                     <FFCard className="shadow-card p-4">
-                      <p className="font-body text-sm text-slate-500">No events in the next 7 days.</p>
+                      <p className="font-body text-sm text-label-2">No events in the next 7 days.</p>
                     </FFCard>
                   ) : null}
                   {dashboard.upcomingEvents.map((event) => (
                     <FFCard key={event.id} className="shadow-card p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-display text-base font-semibold text-primary">{event.title}</p>
-                          <p className="mt-1 font-body text-sm text-slate-500">{formatEventTypeLabel(event.type)}</p>
+                          <p className="font-display text-base font-semibold text-label">{event.title}</p>
+                          <p className="mt-1 font-body text-sm text-label-2">{formatEventTypeLabel(event.type)}</p>
                         </div>
-                        <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-primary">
+                        <span className="rounded-full bg-accent/15 px-3 py-1 font-body text-xs text-label">
                           {event.time}
                         </span>
                       </div>

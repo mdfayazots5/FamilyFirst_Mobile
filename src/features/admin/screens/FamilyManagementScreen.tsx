@@ -45,13 +45,13 @@ const FamilyManagementScreen: React.FC = () => {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 w-4 h-4" />
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-label-3 w-4 h-4" />
         <input
           type="search"
           aria-label="Search families"
           maxLength={100}
           placeholder="Search families..."
-          className="w-full h-12 pl-11 pr-4 bg-white border border-black/5 rounded-xl font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20 placeholder:text-gray-300"
+          className="w-full h-12 pl-11 pr-4 bg-surface border border-separator rounded-xl font-body text-sm text-label focus:outline-none focus:ring-1 focus:ring-tint-text/20 placeholder:text-label-3"
           value={searchQuery}
           onChange={(e) => updateFilter('query', e.target.value)}
         />
@@ -67,8 +67,8 @@ const FamilyManagementScreen: React.FC = () => {
             onClick={() => updateFilter('status', s === 'All' ? '' : s)}
             className={`flex-shrink-0 h-8 px-4 rounded-full font-body font-semibold text-xs transition-all ${
               filterStatus === s
-                ? 'bg-primary text-white'
-                : 'bg-white text-gray-400 border border-black/5'
+                ? 'bg-tint text-white'
+                : 'bg-surface text-label-3 border border-separator'
             }`}
           >
             {s}
@@ -131,7 +131,7 @@ const FamilyResults: React.FC<{ query: string; filterStatus: AdminFamilyFilter }
     <FFErrorState message={error} onRetry={reload} />
   ) : !data?.items.length ? (
     <FFEmptyState
-      icon={<Users className="w-8 h-8 text-gray-300" />}
+      icon={<Users className="w-8 h-8 text-label-3" />}
       title="No Families Found"
       message={query ? 'Try a different search term.' : 'No families match the selected filters.'}
     />
@@ -141,7 +141,7 @@ const FamilyResults: React.FC<{ query: string; filterStatus: AdminFamilyFilter }
         icon={<Users className="w-[18px] h-[18px]" />}
         title="Families"
         rightAction={
-          <span className="font-body text-xs text-accent font-semibold">
+          <span className="font-body text-xs text-gold-text font-semibold">
             {data.totalCount} total
           </span>
         }
@@ -151,7 +151,7 @@ const FamilyResults: React.FC<{ query: string; filterStatus: AdminFamilyFilter }
         {data.items.map(family => (
           <FFListRow
             key={family.id}
-            leading={<span className="flex size-9 items-center justify-center rounded-xl bg-primary/10"><Users className="h-4 w-4 text-primary" /></span>}
+            leading={<span className="flex size-9 items-center justify-center rounded-xl bg-tint-text/10"><Users className="h-4 w-4 text-label" /></span>}
             title={family.name}
             subtitle={[`${family.memberCount} members`, family.city, new Date(family.createdAt).toLocaleDateString(APP_LOCALE)].filter(Boolean).join(' · ')}
             badge={<FFBadge variant={getStatusVariant(family.status)}>{family.status}</FFBadge>}
@@ -160,7 +160,7 @@ const FamilyResults: React.FC<{ query: string; filterStatus: AdminFamilyFilter }
         ))}
       </FFListCard>
 
-      {loadMoreError && <p role="alert" className="text-center text-sm text-alert">Could not load more families. Please try again.</p>}
+      {loadMoreError && <p role="alert" className="text-center text-sm text-alert-text">Could not load more families. Please try again.</p>}
       {data.hasNextPage && (
         <FFButton variant="outline" className="w-full" isLoading={isLoadingMore} aria-label="Load More" onClick={loadMore}>
           Load More

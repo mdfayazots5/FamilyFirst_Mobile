@@ -83,7 +83,7 @@ const DocumentDetailScreen: React.FC = () => {
         showBack
         rightAction={
           doc.isEmergencyPriority ? (
-            <Star className="w-5 h-5 text-accent" fill="currentColor" />
+            <Star className="w-5 h-5 text-gold-text" fill="currentColor" />
           ) : undefined
         }
       />
@@ -92,11 +92,11 @@ const DocumentDetailScreen: React.FC = () => {
         {/* Document preview */}
         <FFCard className="overflow-hidden">
           {!doc.fileUrl ? (
-            <div className="h-56 flex flex-col items-center justify-center gap-3 bg-black/[0.02]">
-              <div className="w-16 h-16 bg-bg-cream rounded-ff flex items-center justify-center">
+            <div className="h-56 flex flex-col items-center justify-center gap-3 bg-fill">
+              <div className="w-16 h-16 bg-canvas rounded-ff flex items-center justify-center">
                 <span className="text-xl">📄</span>
               </div>
-              <p className="font-body text-xs text-gray-400">Document preview</p>
+              <p className="font-body text-xs text-label-3">Document preview</p>
             </div>
           ) : isImageFileUrl(doc.fileUrl) ? (
             <img src={doc.fileUrl} alt={doc.documentName} className="w-full h-56 object-cover" />
@@ -112,16 +112,16 @@ const DocumentDetailScreen: React.FC = () => {
           <MetaRow label="Version"  value={`v${doc.versionNumber}`} />
           {doc.expiryDate && (
             <div className="flex items-center justify-between">
-              <span className="font-body text-xs text-gray-400">Expiry</span>
+              <span className="font-body text-xs text-label-3">Expiry</span>
               <ExpiryBadge status={doc.expiryStatus} expiryDate={doc.expiryDate} />
             </div>
           )}
           {doc.tags.length > 0 && (
             <div className="flex items-start justify-between">
-              <span className="font-body text-xs text-gray-400 mt-0.5">Tags</span>
+              <span className="font-body text-xs text-label-3 mt-0.5">Tags</span>
               <div className="flex flex-wrap gap-1 justify-end max-w-[60%]">
                 {doc.tags.map(tag => (
-                  <span key={tag} className="font-body text-xs bg-black/5 text-gray-600 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <span key={tag} className="font-body text-xs bg-fill text-label-2 px-2 py-0.5 rounded-full flex items-center gap-1">
                     <Tag className="w-2.5 h-2.5" />{tag}
                   </span>
                 ))}
@@ -157,27 +157,27 @@ const DocumentDetailScreen: React.FC = () => {
               className="flex items-center justify-between w-full p-4"
             >
               <div className="flex items-center gap-2">
-                <History className="w-4 h-4 text-gray-500" />
-                <span className="font-display font-semibold text-sm text-primary">
+                <History className="w-4 h-4 text-label-2" />
+                <span className="font-display font-semibold text-sm text-label">
                   Version History ({doc.versionHistory.length})
                 </span>
               </div>
               {showVersionHistory
-                ? <ChevronUp className="w-4 h-4 text-gray-400" />
-                : <ChevronDown className="w-4 h-4 text-gray-400" />
+                ? <ChevronUp className="w-4 h-4 text-label-3" />
+                : <ChevronDown className="w-4 h-4 text-label-3" />
               }
             </button>
             {showVersionHistory && (
-              <div className="space-y-2 border-t border-black/5">
+              <div className="space-y-2 border-t border-separator">
                 {doc.versionHistory.map(v => (
                   <div key={v.versionId} className="flex items-center justify-between font-body text-xs">
-                    <span className="text-gray-500">Version {v.versionNumber}</span>
-                    <span className="text-gray-400">
+                    <span className="text-label-2">Version {v.versionNumber}</span>
+                    <span className="text-label-3">
                       {new Date(v.archivedAt).toLocaleDateString('en-IN')}
                     </span>
                     <button
                       onClick={() => window.open(v.fileUrl, '_blank')}
-                      className="text-accent font-semibold"
+                      className="text-gold-text font-semibold"
                     >
                       View
                     </button>
@@ -192,7 +192,7 @@ const DocumentDetailScreen: React.FC = () => {
         {!showDeleteConfirm ? (
           <button
             onClick={() => setShowDeleteConfirm(true)}
-            className="flex items-center gap-2 font-body text-sm font-semibold text-alert py-2"
+            className="flex items-center gap-2 font-body text-sm font-semibold text-alert-text py-2"
           >
             <Trash2 className="w-4 h-4" />
             Delete Document
@@ -200,10 +200,10 @@ const DocumentDetailScreen: React.FC = () => {
         ) : (
           <FFCard className="p-4 space-y-3 border border-alert/20">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-alert" />
-              <p className="font-display font-semibold text-sm text-alert">30-day recovery window applies</p>
+              <Clock className="w-4 h-4 text-alert-text" />
+              <p className="font-display font-semibold text-sm text-alert-text">30-day recovery window applies</p>
             </div>
-            <p className="font-body text-xs text-gray-500">Type DELETE to confirm</p>
+            <p className="font-body text-xs text-label-2">Type DELETE to confirm</p>
             <input
               value={deleteConfirmText}
               onChange={e => setDeleteConfirmText(e.target.value)}
@@ -241,8 +241,8 @@ const DocumentDetailScreen: React.FC = () => {
 
 const MetaRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div className="flex items-center justify-between">
-    <span className="font-body text-xs text-gray-400">{label}</span>
-    <span className="font-body text-sm text-primary">{value}</span>
+    <span className="font-body text-xs text-label-3">{label}</span>
+    <span className="font-body text-sm text-label">{value}</span>
   </div>
 );
 

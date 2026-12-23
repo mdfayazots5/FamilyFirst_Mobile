@@ -49,7 +49,7 @@ const HealthHomeContent: React.FC = () => {
                 <FFListRow
                   key={summary.memberId}
                   leading={
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-alert/10 font-numbers text-sm font-bold text-alert">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-alert/10 font-numbers text-sm font-bold text-alert-text">
                       {summary.bloodGroup || '?'}
                     </span>
                   }

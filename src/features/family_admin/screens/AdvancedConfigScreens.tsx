@@ -143,7 +143,7 @@ export const SafeZoneRulesScreen: React.FC = () => {
                 onChange={(event) => set({ ...draft, defaultLateAlertTime: event.target.value || null })} />
               {/* The time is optional, so it can be switched off (FF-176 F10). */}
               {draft.defaultLateAlertTime ? (
-                <button type="button" className="min-h-11 px-2 font-body text-sm font-semibold text-primary underline underline-offset-4"
+                <button type="button" className="min-h-11 px-2 font-body text-sm font-semibold text-label underline underline-offset-4"
                   onClick={() => set({ ...draft, defaultLateAlertTime: null })}>Off</button>
               ) : null}
             </span>
@@ -221,7 +221,7 @@ export const EscalationSettingsScreen: React.FC = () => {
             </label>
             <label className={labelClass}>Backup contact mobile
               <div className="mt-1 flex items-center gap-1.5">
-                <span className="font-body text-sm font-semibold text-primary">+91</span>
+                <span className="font-body text-sm font-semibold text-label">+91</span>
                 <input type="tel" inputMode="numeric" maxLength={10} className={`${stackedFieldClass} mt-0 min-w-0`}
                   value={(draft.backupContactPhone ?? '').replace(/^\+91/, '')}
                   onChange={(event) => {

@@ -8,7 +8,7 @@ interface ExpiryBadgeProps {
 }
 
 const config: Record<ExpiryStatus, { bg: string; text: string; label: string }> = {
-  None:  { bg: 'bg-gray-100',   text: 'text-gray-500',   label: 'No expiry' },
+  None:  { bg: 'bg-fill',   text: 'text-label-2',   label: 'No expiry' },
   Green: { bg: 'bg-green-100',  text: 'text-green-700',  label: 'Valid' },
   Amber: { bg: 'bg-amber-100',  text: 'text-amber-700',  label: 'Expiring soon' },
   Red:   { bg: 'bg-red-100',    text: 'text-red-700',    label: 'Expiring!' },

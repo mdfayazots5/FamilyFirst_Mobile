@@ -44,14 +44,14 @@ const FeedbackHistoryScreen: React.FC = () => {
       <FFPageHeader title="Feedback history" subtitle="Recent notes shared with families" />
 
       <main className="space-y-3">
-        <label className="flex items-center gap-2 rounded-xl border border-primary/20 bg-white px-3">
-          <Search className="h-4 w-4 text-gray-500" aria-hidden="true" />
+        <label className="flex items-center gap-2 rounded-xl border border-tint-text/20 bg-surface px-3">
+          <Search className="h-4 w-4 text-label-2" aria-hidden="true" />
           <input
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Search by child, type, or message"
             aria-label="Search feedback"
-            className="ff-field-free h-11 w-full bg-transparent text-sm text-primary outline-none"
+            className="ff-field-free h-11 w-full bg-transparent text-sm text-label outline-none"
           />
         </label>
 

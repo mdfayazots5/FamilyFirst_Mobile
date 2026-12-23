@@ -72,11 +72,11 @@ const SupportTicketsScreen: React.FC = () => {
 
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 w-4 h-4" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-label-3 w-4 h-4" />
           <input
             type="text"
             placeholder="Search tickets..."
-            className="w-full h-12 pl-11 pr-4 bg-white border border-black/5 rounded-xl font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20 placeholder:text-gray-300"
+            className="w-full h-12 pl-11 pr-4 bg-surface border border-separator rounded-xl font-body text-sm text-label focus:outline-none focus:ring-1 focus:ring-tint-text/20 placeholder:text-label-3"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -90,8 +90,8 @@ const SupportTicketsScreen: React.FC = () => {
               onClick={() => setFilter(s)}
               className={`flex-shrink-0 h-8 px-4 rounded-full font-body font-semibold text-xs transition-all capitalize ${
                 filter === s
-                  ? 'bg-primary text-white'
-                  : 'bg-white text-gray-400 border border-black/5'
+                  ? 'bg-tint text-white'
+                  : 'bg-surface text-label-3 border border-separator'
               }`}
             >
               {s}
@@ -102,7 +102,7 @@ const SupportTicketsScreen: React.FC = () => {
         {/* Ticket list */}
         {isLoading ? (
           <FFEmptyState
-            icon={<LifeBuoy className="w-8 h-8 text-gray-300" />}
+            icon={<LifeBuoy className="w-8 h-8 text-label-3" />}
             title="Loading Tickets"
             message="Please wait while support tickets are loaded."
           />
@@ -110,7 +110,7 @@ const SupportTicketsScreen: React.FC = () => {
           <FFErrorState message={error} onRetry={() => void fetchTickets()} />
         ) : filteredTickets.length === 0 ? (
           <FFEmptyState
-            icon={<LifeBuoy className="w-8 h-8 text-gray-300" />}
+            icon={<LifeBuoy className="w-8 h-8 text-label-3" />}
             title="No Tickets Found"
             message={searchQuery ? 'Try a different search.' : 'No tickets match the selected filter.'}
           />
@@ -120,7 +120,7 @@ const SupportTicketsScreen: React.FC = () => {
               icon={<MessageSquare className="w-[18px] h-[18px]" />}
               title="Tickets"
               rightAction={
-                <span className="font-body text-xs text-accent font-semibold">
+                <span className="font-body text-xs text-gold-text font-semibold">
                   {filteredTickets.length} found
                 </span>
               }
@@ -149,23 +149,23 @@ const SupportTicketsScreen: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-primary/20 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-4"
+            className="fixed inset-0 bg-tint-text/20 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-4"
           >
             <motion.div
               initial={{ y: 40, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 40, opacity: 0 }}
-              className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-ff-lg shadow-elevated overflow-hidden flex flex-col max-h-[90vh]"
+              className="bg-surface w-full max-w-lg rounded-t-3xl sm:rounded-ff-lg shadow-elevated overflow-hidden flex flex-col max-h-[90vh]"
             >
               {/* Modal header */}
-              <div className="p-4 border-b border-black/5 flex items-center gap-3">
+              <div className="p-4 border-b border-separator flex items-center gap-3">
                 <FFAvatar name={selectedTicket.user} size="sm" />
                 <div className="flex-1 min-w-0">
-                  <p className="font-display font-semibold text-sm text-primary break-words">
+                  <p className="font-display font-semibold text-sm text-label break-words">
                     {selectedTicket.subject}
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="font-body text-xs text-gray-400">{selectedTicket.id}</span>
+                    <span className="font-body text-xs text-label-3">{selectedTicket.id}</span>
                     <FFBadge variant={getStatusVariant(selectedTicket.status)} size="sm">
                       {selectedTicket.status}
                     </FFBadge>
@@ -173,7 +173,7 @@ const SupportTicketsScreen: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setSelectedTicket(null)}
-                  className="w-10 h-10 flex items-center justify-center text-gray-300 hover:text-primary transition-colors flex-shrink-0"
+                  className="w-10 h-10 flex items-center justify-center text-label-3 hover:text-label transition-colors flex-shrink-0"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
@@ -181,17 +181,17 @@ const SupportTicketsScreen: React.FC = () => {
               </div>
 
               {/* Chat area */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-bg-cream">
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-canvas">
                 {/* User message */}
                 <div className="flex gap-3 max-w-[90%]">
                   <FFAvatar name={selectedTicket.user} size="sm" />
                   <div>
-                    <div className="bg-white rounded-ff p-3 shadow-card">
-                      <p className="font-body text-sm text-primary leading-relaxed">
+                    <div className="bg-surface rounded-ff p-3 shadow-card">
+                      <p className="font-body text-sm text-label leading-relaxed">
                         {selectedTicket.lastMessage}
                       </p>
                     </div>
-                    <p className="font-body text-xs text-gray-400 mt-1">
+                    <p className="font-body text-xs text-label-3 mt-1">
                       {selectedTicket.user} · {selectedTicket.createdAt}
                     </p>
                   </div>
@@ -199,16 +199,16 @@ const SupportTicketsScreen: React.FC = () => {
 
                 {/* Support reply */}
                 <div className="flex gap-3 max-w-[90%] ml-auto flex-row-reverse">
-                  <div className="w-8 h-8 bg-primary rounded-ff-sm flex items-center justify-center text-white flex-shrink-0">
+                  <div className="w-8 h-8 bg-tint rounded-ff-sm flex items-center justify-center text-white flex-shrink-0">
                     <User className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="bg-primary rounded-ff p-3 shadow-card">
+                    <div className="bg-tint rounded-ff p-3 shadow-card">
                       <p className="font-body text-sm text-white leading-relaxed">
                         We're looking into this for you. We'll update you shortly.
                       </p>
                     </div>
-                    <p className="font-body text-xs text-gray-400 mt-1 text-right">
+                    <p className="font-body text-xs text-label-3 mt-1 text-right">
                       Support Team · 1h ago
                     </p>
                   </div>
@@ -216,11 +216,11 @@ const SupportTicketsScreen: React.FC = () => {
               </div>
 
               {/* Reply input */}
-              <div className="p-4 border-t border-black/5 bg-white">
+              <div className="p-4 border-t border-separator bg-surface">
                 <div className="flex gap-3 items-end">
                   <textarea
                     placeholder="Type your reply..."
-                    className="flex-1 p-3 bg-bg-cream border border-black/5 rounded-xl font-body text-sm text-primary focus:outline-none focus:ring-1 focus:ring-primary/20 resize-none h-20 placeholder:text-gray-300"
+                    className="flex-1 p-3 bg-canvas border border-separator rounded-xl font-body text-sm text-label focus:outline-none focus:ring-1 focus:ring-tint-text/20 resize-none h-20 placeholder:text-label-3"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                   />

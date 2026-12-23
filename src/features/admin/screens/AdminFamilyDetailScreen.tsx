@@ -42,7 +42,7 @@ export default function AdminFamilyDetailScreen() {
         <>
           <FFCard className="space-y-3 p-4">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="min-w-0 break-words font-display text-lg font-bold text-primary">{family.familyName}</h1>
+              <h1 className="min-w-0 break-words font-display text-lg font-bold text-label">{family.familyName}</h1>
               <FFBadge variant={family.isActive ? 'success' : 'alert'}>{family.isActive ? 'Active family' : 'Flagged family'}</FFBadge>
             </div>
             <dl className="grid grid-cols-2 gap-3">
@@ -51,8 +51,8 @@ export default function AdminFamilyDetailScreen() {
                 ['Created', new Date(family.createdAt).toLocaleDateString(APP_LOCALE)],
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0">
-                  <dt className="text-xs text-slate-600">{label}</dt>
-                  <dd className="break-words text-sm font-semibold text-primary">{value}</dd>
+                  <dt className="text-xs text-label-2">{label}</dt>
+                  <dd className="break-words text-sm font-semibold text-label">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -66,19 +66,19 @@ export default function AdminFamilyDetailScreen() {
             <FFSectionHeader icon={<Users className="h-[18px] w-[18px]" />} title="Family members" />
             <FFCard className="overflow-hidden">
               {family.members.length ? (
-                <ul className="divide-y divide-black/5">
+                <ul className="divide-y divide-separator">
                   {family.members.map(member => (
                     <li key={member.memberId} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
                       <div className="min-w-0">
-                        <p className="break-words text-sm font-semibold text-primary">{member.fullName}</p>
-                        <p className="text-xs text-slate-600">{member.role} · Joined {new Date(member.joinedAt).toLocaleDateString(APP_LOCALE)}</p>
+                        <p className="break-words text-sm font-semibold text-label">{member.fullName}</p>
+                        <p className="text-xs text-label-2">{member.role} · Joined {new Date(member.joinedAt).toLocaleDateString(APP_LOCALE)}</p>
                       </div>
                       <FFBadge variant={member.isActive ? 'success' : 'gray'}>{member.isActive ? 'Active' : 'Inactive'}</FFBadge>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="p-4 text-sm text-slate-600">No family members found.</p>
+                <p className="p-4 text-sm text-label-2">No family members found.</p>
               )}
             </FFCard>
           </section>

@@ -28,7 +28,7 @@ type ExportState = { key: string } & (
 );
 
 // Recharts SVG stroke/fill require hex strings — CSS tokens don't apply here
-const CHART_COLORS = { primary: '#1A2E4A', accent: '#C8922A', success: '#2D6A4F' };
+const CHART_COLORS = { primary: 'var(--color-tint-text)', accent: 'var(--color-accent)', success: 'var(--color-success-text)' };
 
 const MonthlyFamilyView: React.FC<{
   report: MonthlyFamilyReport;
@@ -61,8 +61,8 @@ const MonthlyFamilyView: React.FC<{
           >
             <FFCard className="p-4">
               <div className="flex items-center justify-between mb-3">
-                <p className="font-body text-sm font-semibold text-primary">{child.childName}</p>
-                <span className="font-body text-xs text-accent font-medium">View Details →</span>
+                <p className="font-body text-sm font-semibold text-label">{child.childName}</p>
+                <span className="font-body text-xs text-gold-text font-medium">View Details →</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {[
@@ -70,11 +70,11 @@ const MonthlyFamilyView: React.FC<{
                   { label: 'Tasks', value: child.taskRate, delta: child.taskDelta },
                 ].map(({ label, value, delta }) => (
                   <div key={label}>
-                    <p className="font-body text-xs text-gray-400 mb-1">{label}</p>
+                    <p className="font-body text-xs text-label-3 mb-1">{label}</p>
                     <div className="flex items-center gap-1.5">
-                      <p className="font-numbers text-lg font-bold text-primary">{value.toFixed(0)}%</p>
+                      <p className="font-numbers text-lg font-bold text-label">{value.toFixed(0)}%</p>
                       <span className={`flex items-center gap-0.5 font-numbers text-xs font-medium ${
-                        delta > 0 ? 'text-success' : delta < 0 ? 'text-alert' : 'text-gray-400'
+                        delta > 0 ? 'text-success-text' : delta < 0 ? 'text-alert-text' : 'text-label-3'
                       }`}>
                         {delta > 0 ? <TrendingUp className="w-3 h-3" /> : delta < 0 ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
                         {Math.abs(delta).toFixed(0)}%
@@ -83,7 +83,7 @@ const MonthlyFamilyView: React.FC<{
                   </div>
                 ))}
               </div>
-              <div className="flex gap-3 mt-3 font-body text-xs text-gray-500">
+              <div className="flex gap-3 mt-3 font-body text-xs text-label-2">
                 <span>💰 {child.coinsEarned} earned</span>
                 <span>🎁 {child.coinsSpent} spent</span>
                 <span>📝 {child.feedbackCount} note{child.feedbackCount !== 1 ? 's' : ''}</span>
@@ -97,18 +97,18 @@ const MonthlyFamilyView: React.FC<{
       {expiringDocuments.length > 0 && (
         <FFCard className="p-4">
           <div className="flex items-center gap-2 mb-3">
-            <FileText className="w-4 h-4 text-accent" />
+            <FileText className="w-4 h-4 text-gold-text" />
             <FFSectionHeader title="Documents Expiring Soon" />
           </div>
           <div className="space-y-2">
             {expiringDocuments.map(doc => (
               <div key={doc.documentId} className="flex items-center justify-between gap-2">
                 <div className="flex-1 min-w-0">
-                  <p className="font-body text-xs font-medium text-primary break-words">{doc.documentName}</p>
-                  <p className="font-body text-xs text-gray-400">{doc.category}</p>
+                  <p className="font-body text-xs font-medium text-label break-words">{doc.documentName}</p>
+                  <p className="font-body text-xs text-label-3">{doc.category}</p>
                 </div>
                 <span className={`font-numbers text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${
-                  doc.daysUntilExpiry <= 14 ? 'text-alert bg-alert/5' : 'text-accent bg-accent/10'
+                  doc.daysUntilExpiry <= 14 ? 'text-alert-text bg-alert/5' : 'text-gold-text bg-accent/10'
                 }`}>
                   {doc.daysUntilExpiry}d
                 </span>
@@ -120,19 +120,19 @@ const MonthlyFamilyView: React.FC<{
 
       {/* Finance snapshot (FF-090): only the finance manager receives it; everyone else sees why it is absent. */}
       <FFCard className="p-4">
-        <p className="mb-2 font-body text-[13px] font-semibold uppercase tracking-wide text-slate-600">Family finance</p>
+        <p className="mb-2 font-body text-[13px] font-semibold uppercase tracking-wide text-label-2">Family finance</p>
         {financeSnapshot ? (
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div><p className="ff-stat-value text-primary">{rupees(financeSnapshot.totalIncome)}</p><p className="font-body text-xs text-slate-600">Income</p></div>
-            <div><p className="ff-stat-value text-primary">{rupees(financeSnapshot.totalSpend)}</p><p className="font-body text-xs text-slate-600">Spend</p></div>
-            <div><p className="ff-stat-value text-primary">{financeSnapshot.savingsRate}%</p><p className="font-body text-xs text-slate-600">Saved</p></div>
-            <p className="col-span-3 mt-1 font-body text-xs text-slate-600">
+            <div><p className="ff-stat-value text-label">{rupees(financeSnapshot.totalIncome)}</p><p className="font-body text-xs text-label-2">Income</p></div>
+            <div><p className="ff-stat-value text-label">{rupees(financeSnapshot.totalSpend)}</p><p className="font-body text-xs text-label-2">Spend</p></div>
+            <div><p className="ff-stat-value text-label">{financeSnapshot.savingsRate}%</p><p className="font-body text-xs text-label-2">Saved</p></div>
+            <p className="col-span-3 mt-1 font-body text-xs text-label-2">
               {financeSnapshot.topCategory ? `Top spend: ${financeSnapshot.topCategory}` : 'Category breakdown is private for this family.'}
               {financeSnapshot.alertCount > 0 ? ` · ${financeSnapshot.alertCount} alert${financeSnapshot.alertCount === 1 ? '' : 's'}` : ''}
             </p>
           </div>
         ) : (
-          <p className="font-body text-sm text-slate-600">Family finances are shown only to the family member chosen as finance manager.</p>
+          <p className="font-body text-sm text-label-2">Family finances are shown only to the family member chosen as finance manager.</p>
         )}
       </FFCard>
 
@@ -140,19 +140,19 @@ const MonthlyFamilyView: React.FC<{
       {healthReminders.length > 0 && (
         <FFCard className="p-4">
           <div className="flex items-center gap-2 mb-3">
-            <Heart className="w-4 h-4 text-alert" />
+            <Heart className="w-4 h-4 text-alert-text" />
             <FFSectionHeader title="Health Reminders" />
           </div>
           <div className="space-y-2">
             {healthReminders.map((r, i) => (
               <div key={i} className="flex items-start gap-3">
-                <span className="font-body text-xs font-medium text-primary bg-primary/5 px-2 py-0.5 rounded-full flex-shrink-0">
+                <span className="font-body text-xs font-medium text-label bg-tint-text/5 px-2 py-0.5 rounded-full flex-shrink-0">
                   {r.reminderType}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="font-body text-xs font-medium text-primary">{r.memberName} — {r.description}</p>
+                  <p className="font-body text-xs font-medium text-label">{r.memberName} — {r.description}</p>
                   {r.dueDate && (
-                    <p className="font-body text-xs text-gray-400">
+                    <p className="font-body text-xs text-label-3">
                       Due {new Date(r.dueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
                     </p>
                   )}
@@ -199,11 +199,11 @@ const ChildMonthlyView: React.FC<{ summary: ChildMonthlySummary }> = ({ summary 
           { label: 'Tasks',      rate: summary.taskRate,       a: summary.taskApprovedCount,     b: summary.taskAssignedCount,  suffix: 'assigned' },
         ].map(({ label, rate, a, b, suffix }) => (
           <FFCard key={label} className="p-4">
-            <p className="font-body text-xs text-gray-400 mb-1">{label}</p>
-            <p className="font-numbers text-xl font-bold text-primary">{rate.toFixed(0)}%</p>
-            <p className="font-body text-xs text-gray-400 mt-1">{a}/{b} {suffix}</p>
-            <div className="mt-2 bg-black/5 rounded-full h-1.5">
-              <div className="h-1.5 rounded-full bg-primary" style={{ width: `${rate}%` }} />
+            <p className="font-body text-xs text-label-3 mb-1">{label}</p>
+            <p className="font-numbers text-xl font-bold text-label">{rate.toFixed(0)}%</p>
+            <p className="font-body text-xs text-label-3 mt-1">{a}/{b} {suffix}</p>
+            <div className="mt-2 bg-fill rounded-full h-1.5">
+              <div className="h-1.5 rounded-full bg-tint" style={{ width: `${rate}%` }} />
             </div>
           </FFCard>
         ))}
@@ -212,18 +212,18 @@ const ChildMonthlyView: React.FC<{ summary: ChildMonthlySummary }> = ({ summary 
       {/* Coins */}
       <FFCard className="p-4 flex items-center gap-3">
         <div>
-          <p className="font-body text-xs text-gray-400">Earned</p>
-          <p className="font-numbers text-xl font-bold text-accent">+{summary.coinsEarned}</p>
+          <p className="font-body text-xs text-label-3">Earned</p>
+          <p className="font-numbers text-xl font-bold text-gold-text">+{summary.coinsEarned}</p>
         </div>
-        <div className="w-px h-10 bg-black/5" />
+        <div className="w-px h-10 bg-fill" />
         <div>
-          <p className="font-body text-xs text-gray-400">Spent</p>
-          <p className="font-numbers text-xl font-bold text-gray-400">-{summary.coinsSpent}</p>
+          <p className="font-body text-xs text-label-3">Spent</p>
+          <p className="font-numbers text-xl font-bold text-label-3">-{summary.coinsSpent}</p>
         </div>
-        <div className="w-px h-10 bg-black/5" />
+        <div className="w-px h-10 bg-fill" />
         <div>
-          <p className="font-body text-xs text-gray-400">Balance</p>
-          <p className="font-numbers text-xl font-bold text-success">{summary.coinsEarned - summary.coinsSpent}</p>
+          <p className="font-body text-xs text-label-3">Balance</p>
+          <p className="font-numbers text-xl font-bold text-success-text">{summary.coinsEarned - summary.coinsSpent}</p>
         </div>
       </FFCard>
 
@@ -234,18 +234,18 @@ const ChildMonthlyView: React.FC<{ summary: ChildMonthlySummary }> = ({ summary 
           {/* Recharts SVG requires hex color strings, not CSS tokens */}
           <ResponsiveContainer width="100%" height={200}>
             <RadarChart data={radarData} margin={{ top: 10, right: 20, bottom: 10, left: 20 }}>
-              <PolarGrid stroke="#e5e7eb" />
-              <PolarAngleAxis dataKey="subject" tick={{ fontSize: 10, fill: '#6b7280' }} />
+              <PolarGrid stroke="var(--color-separator)" />
+              <PolarAngleAxis dataKey="subject" tick={{ fontSize: 10, fill: 'var(--color-label-2)' }} />
               <Radar dataKey="value" fill={CHART_COLORS.primary} fillOpacity={0.25} stroke={CHART_COLORS.primary} strokeWidth={2} />
             </RadarChart>
           </ResponsiveContainer>
 
           {trendData.length > 1 && (
             <>
-              <p className="font-body text-xs text-gray-400 mb-2 mt-3">3-month trend</p>
+              <p className="font-body text-xs text-label-3 mb-2 mt-3">3-month trend</p>
               <ResponsiveContainer width="100%" height={80}>
                 <LineChart data={trendData}>
-                  <XAxis dataKey="month" tick={{ fontSize: 9, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 9, fill: 'var(--color-label-3)' }} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={{ fontSize: 10 }} />
                   <Line dataKey="study"       stroke={CHART_COLORS.primary} strokeWidth={2} dot={false} />
                   <Line dataKey="discipline"  stroke={CHART_COLORS.accent}  strokeWidth={2} dot={false} />
@@ -357,7 +357,7 @@ const MonthlyReportScreen: React.FC = () => {
         <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
           <button
             onClick={() => setView('family')}
-            className="min-h-10 px-4 rounded-full font-body text-sm font-semibold bg-primary text-white flex-shrink-0"
+            className="min-h-10 px-4 rounded-full font-body text-sm font-semibold bg-tint text-white flex-shrink-0"
           >
             Family
           </button>
@@ -365,7 +365,7 @@ const MonthlyReportScreen: React.FC = () => {
             <button
               key={c.childProfileId}
               onClick={() => handleChildSelect(c.childProfileId)}
-              className="min-h-10 px-4 rounded-full font-body text-sm font-semibold border border-black/10 bg-white text-slate-600 flex-shrink-0"
+              className="min-h-10 px-4 rounded-full font-body text-sm font-semibold border border-separator bg-surface text-label-2 flex-shrink-0"
             >
               {c.childName}
             </button>
@@ -374,18 +374,18 @@ const MonthlyReportScreen: React.FC = () => {
       )}
 
       <div>
-        {currentPdf?.status === 'loading' && <p role="status" className="mb-4 text-sm text-primary">Preparing your PDF…</p>}
+        {currentPdf?.status === 'loading' && <p role="status" className="mb-4 text-sm text-label">Preparing your PDF…</p>}
         {currentPdf?.status === 'error' && (
-          <p role="alert" className="mb-4 text-sm text-alert">Unable to prepare the PDF. Select Export PDF to try again.</p>
+          <p role="alert" className="mb-4 text-sm text-alert-text">Unable to prepare the PDF. Select Export PDF to try again.</p>
         )}
         {currentPdf?.status === 'ready' && (
           <FFCard className="mb-4 flex items-center justify-between gap-3 p-4">
-            <p role="status" className="text-sm text-primary">PDF ready. The link is valid for 15 minutes.</p>
+            <p role="status" className="text-sm text-label">PDF ready. The link is valid for 15 minutes.</p>
             <a
               href={currentPdf.result.downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white"
+              className="inline-flex min-h-12 items-center rounded-xl bg-tint px-4 text-sm font-semibold text-white"
             >
               Download PDF
             </a>

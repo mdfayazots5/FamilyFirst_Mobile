@@ -172,7 +172,7 @@ const RewardForm: React.FC<{ familyId: string; reward?: Reward }> = ({ familyId,
           </label>
         </FFFormCard>
       </fieldset>
-      {error ? <p role="alert" className="font-body text-sm text-alert">{error}</p> : null}
+      {error ? <p role="alert" className="font-body text-sm text-alert-text">{error}</p> : null}
       <div className="grid grid-cols-2 gap-2">
         <FFButton type="button" variant="outline" disabled={isSaving} onClick={() => navigate(back, { replace: true })}>Cancel</FFButton>
         <FFButton type="submit" isLoading={isSaving}>{reward ? 'Save reward' : 'Add reward'}</FFButton>

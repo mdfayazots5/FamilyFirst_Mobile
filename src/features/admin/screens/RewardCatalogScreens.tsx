@@ -137,7 +137,7 @@ function RewardForm({ reward }: { reward?: RewardCatalogItem }) {
           )}
         </FFFormCard>
       </fieldset>
-      {error && <p role="alert" className="text-sm text-alert">{error}</p>}
+      {error && <p role="alert" className="text-sm text-alert-text">{error}</p>}
       <div className="grid grid-cols-2 gap-2">
         <FFButton type="button" variant="outline" disabled={isSaving} onClick={() => navigate(back, { replace: true })}>Cancel</FFButton>
         <FFButton type="submit" isLoading={isSaving} aria-label="Save reward">Save reward</FFButton>

@@ -31,8 +31,8 @@ const ShareDocumentViewScreen: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-bg-cream">
-        <div className="bg-primary px-4 pt-12 pb-5">
+      <div className="min-h-screen bg-canvas">
+        <div className="bg-tint px-4 pt-12 pb-5">
           <div className="h-5 w-48 bg-white/20 rounded-full" />
         </div>
         <div className="px-4 pt-4 space-y-4">
@@ -40,7 +40,7 @@ const ShareDocumentViewScreen: React.FC = () => {
           <FFShimmer className="h-36 rounded-ff" />
         </div>
         <div className="text-center mt-4">
-          <p className="font-body text-sm text-gray-400">Loading secure document…</p>
+          <p className="font-body text-sm text-label-3">Loading secure document…</p>
         </div>
       </div>
     );
@@ -48,17 +48,17 @@ const ShareDocumentViewScreen: React.FC = () => {
 
   if (error || !doc) {
     return (
-      <div className="min-h-screen bg-bg-cream flex flex-col items-center justify-center px-8 gap-3">
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-8 gap-3">
         <div className="w-16 h-16 bg-alert/10 rounded-full flex items-center justify-center">
-          <AlertCircle className="w-8 h-8 text-alert" />
+          <AlertCircle className="w-8 h-8 text-alert-text" />
         </div>
-        <h2 className="font-display font-semibold text-base text-primary text-center">Link Unavailable</h2>
-        <p className="font-body text-sm text-gray-500 text-center">
+        <h2 className="font-display font-semibold text-base text-label text-center">Link Unavailable</h2>
+        <p className="font-body text-sm text-label-2 text-center">
           {error ?? 'This share link has expired or been revoked.'}
         </p>
-        <div className="flex items-center gap-2 bg-black/[0.03] border border-black/5 rounded-xl px-4 py-3">
-          <Lock className="w-4 h-4 text-gray-400 flex-shrink-0" />
-          <p className="font-body text-xs text-gray-500">Share links expire after 72 hours by default.</p>
+        <div className="flex items-center gap-2 bg-fill border border-separator rounded-xl px-4 py-3">
+          <Lock className="w-4 h-4 text-label-3 flex-shrink-0" />
+          <p className="font-body text-xs text-label-2">Share links expire after 72 hours by default.</p>
         </div>
       </div>
     );
@@ -70,11 +70,11 @@ const ShareDocumentViewScreen: React.FC = () => {
   const isImage = isImageFileUrl(doc.fileUrl);
 
   return (
-    <div className="min-h-screen bg-bg-cream pb-16 overflow-x-hidden">
+    <div className="min-h-screen bg-canvas pb-16 overflow-x-hidden">
       {/* Header */}
-      <div className="bg-primary px-4 pt-12 pb-5">
+      <div className="bg-tint px-4 pt-12 pb-5">
         <div className="flex items-center gap-2 mb-1">
-          <Shield className="w-4 h-4 text-accent" />
+          <Shield className="w-4 h-4 text-gold-text" />
           <span className="font-body text-xs text-white/60 font-semibold uppercase tracking-wide">Secure Shared Document</span>
         </div>
         <h1 className="font-display font-bold text-lg text-white break-words">{doc.documentName}</h1>
@@ -84,8 +84,8 @@ const ShareDocumentViewScreen: React.FC = () => {
       <main className="px-4 pt-4 pb-16 space-y-3">
         {/* Read-only notice */}
         <div className="flex items-center gap-2 bg-accent/10 border border-accent/20 rounded-xl px-4 py-3">
-          <Lock className="w-4 h-4 text-accent flex-shrink-0" />
-          <p className="font-body text-xs text-primary min-w-0 flex-1 break-words">
+          <Lock className="w-4 h-4 text-gold-text flex-shrink-0" />
+          <p className="font-body text-xs text-label min-w-0 flex-1 break-words">
             View-only access via secure link · No FamilyFirst account required
           </p>
         </div>
@@ -106,7 +106,7 @@ const ShareDocumentViewScreen: React.FC = () => {
           <MetaRow label="Uploaded" value={uploadDate} />
           {doc.expiryDate && (
             <div className="flex items-center justify-between">
-              <span className="font-body text-xs text-gray-400 flex items-center gap-1">
+              <span className="font-body text-xs text-label-3 flex items-center gap-1">
                 <Clock className="w-3 h-3" /> Expiry
               </span>
               <ExpiryBadge status={doc.expiryStatus} expiryDate={doc.expiryDate} />
@@ -114,10 +114,10 @@ const ShareDocumentViewScreen: React.FC = () => {
           )}
           {doc.tags.length > 0 && (
             <div className="flex items-start justify-between">
-              <span className="font-body text-xs text-gray-400 mt-0.5">Tags</span>
+              <span className="font-body text-xs text-label-3 mt-0.5">Tags</span>
               <div className="flex flex-wrap gap-1 justify-end max-w-[60%]">
                 {doc.tags.map(tag => (
-                  <span key={tag} className="font-body text-xs bg-black/5 text-gray-600 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <span key={tag} className="font-body text-xs bg-fill text-label-2 px-2 py-0.5 rounded-full flex items-center gap-1">
                     <Tag className="w-2.5 h-2.5" />{tag}
                   </span>
                 ))}
@@ -142,8 +142,8 @@ const ShareDocumentViewScreen: React.FC = () => {
 
         {/* Branding footer */}
         <div className="text-center pt-2">
-          <p className="font-body text-xs text-gray-400">
-            Shared securely via <span className="font-semibold text-primary">FamilyFirst</span>
+          <p className="font-body text-xs text-label-3">
+            Shared securely via <span className="font-semibold text-label">FamilyFirst</span>
           </p>
         </div>
       </main>
@@ -153,8 +153,8 @@ const ShareDocumentViewScreen: React.FC = () => {
 
 const MetaRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div className="flex items-start justify-between gap-3">
-    <span className="font-body text-xs text-gray-400 flex-shrink-0">{label}</span>
-    <span className="font-body text-sm text-primary text-right min-w-0 break-words">{value}</span>
+    <span className="font-body text-xs text-label-3 flex-shrink-0">{label}</span>
+    <span className="font-body text-sm text-label text-right min-w-0 break-words">{value}</span>
   </div>
 );
 

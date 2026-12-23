@@ -7,11 +7,11 @@ import FFCard from './FFCard';
  */
 
 /** Section / field label. */
-export const labelClass = 'block font-body text-[13px] font-semibold text-primary';
+export const labelClass = 'block font-body text-[13px] font-semibold text-label';
 /** A full-width field that sits under its label. */
-export const stackedFieldClass = 'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary';
+export const stackedFieldClass = 'mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label';
 /** A field that sits beside its label on one row (width set by the caller, e.g. w-16 or w-36). */
-export const inlineFieldClass = 'shrink-0 rounded-xl border border-primary/20 bg-white px-2 text-center font-body text-sm text-primary';
+export const inlineFieldClass = 'shrink-0 rounded-xl border border-tint-text/20 bg-surface px-2 text-center font-body text-sm text-label';
 
 /** The one card that holds a whole form. */
 export const FFFormCard: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
@@ -21,14 +21,14 @@ export const FFFormCard: React.FC<{ children: React.ReactNode; className?: strin
 /** A titled block inside the form card. */
 export const FFFormSection: React.FC<{ title?: React.ReactNode; hint?: React.ReactNode; children: React.ReactNode }> = ({ title, hint, children }) => (
   <div>
-    {title ? <p className={`${labelClass} mb-1`}>{title}{hint ? <span className="font-normal text-slate-600"> {hint}</span> : null}</p> : null}
+    {title ? <p className={`${labelClass} mb-1`}>{title}{hint ? <span className="font-normal text-label-2"> {hint}</span> : null}</p> : null}
     {children}
   </div>
 );
 
 /** Label on the left, control on the right, one row (min 44 px). */
 export const FFInlineField: React.FC<{ label: React.ReactNode; hint?: React.ReactNode; children: React.ReactNode }> = ({ label, hint, children }) => (
-  <label className="flex min-h-11 items-center justify-between gap-3 font-body text-[13px] leading-tight text-primary">
+  <label className="flex min-h-11 items-center justify-between gap-3 font-body text-[13px] leading-tight text-label">
     <span><span className="font-semibold">{label}</span>{hint ? <> {hint}</> : null}</span>
     {children}
   </label>
@@ -41,7 +41,7 @@ export const FFFieldGrid: React.FC<{ children: React.ReactNode; className?: stri
 
 /** One checkbox row for FFCheckGrid (the whole row is the tap target). */
 export const FFCheckRow: React.FC<{ checked: boolean; onChange: (checked: boolean) => void; children: React.ReactNode }> = ({ checked, onChange, children }) => (
-  <label className="flex min-h-11 items-center gap-2 font-body text-[13px] leading-tight text-primary">
+  <label className="flex min-h-11 items-center gap-2 font-body text-[13px] leading-tight text-label">
     <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={checked} onChange={(event) => onChange(event.target.checked)} />
     {children}
   </label>
@@ -54,7 +54,7 @@ export const FFCheckGrid: React.FC<{ children: React.ReactNode }> = ({ children 
 
 /** Result line under the form ("Saved." / the API reason). */
 export const FFFormMessage: React.FC<{ ok: boolean; children: React.ReactNode }> = ({ ok, children }) => (
-  <p role={ok ? 'status' : 'alert'} className={`font-body text-sm ${ok ? 'text-success' : 'text-alert'}`}>{children}</p>
+  <p role={ok ? 'status' : 'alert'} className={`font-body text-sm ${ok ? 'text-success-text' : 'text-alert-text'}`}>{children}</p>
 );
 
 /** A row with a label on the left and an on/off switch on the right. */
@@ -69,7 +69,7 @@ export const FFSwitchField: React.FC<{ label: React.ReactNode; hint?: React.Reac
 export const FFPill: React.FC<{ selected: boolean; onClick: () => void; children: React.ReactNode; tone?: 'primary' | 'accent' }> = ({ selected, onClick, children, tone = 'primary' }) => (
   <button type="button" aria-pressed={selected} onClick={onClick}
     className={`min-h-11 rounded-xl border px-1 font-body text-[13px] font-semibold leading-tight transition-colors ${
-      selected ? (tone === 'accent' ? 'border-accent bg-accent text-primary' : 'border-primary bg-primary text-white') : 'border-black/10 bg-white text-primary'
+      selected ? (tone === 'accent' ? 'border-accent bg-accent text-on-gold' : 'border-tint-text bg-tint text-white') : 'border-separator bg-surface text-label'
     }`}>
     {children}
   </button>

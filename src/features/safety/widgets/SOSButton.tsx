@@ -91,7 +91,7 @@ const SOSButton: React.FC = () => {
         </div>
         <button
           onClick={() => { setState('idle'); setHoldProgress(0); }}
-          className="text-xs text-gray-500 underline"
+          className="text-xs text-label-2 underline"
         >
           Dismiss
         </button>
@@ -108,7 +108,7 @@ const SOSButton: React.FC = () => {
         <p className="text-sm font-bold text-red-600">Sending alert…</p>
         <button
           onClick={cancelHold}
-          className="text-sm font-semibold text-gray-600 bg-white px-4 py-2 rounded-full shadow border border-gray-200"
+          className="text-sm font-semibold text-label-2 bg-surface px-4 py-2 rounded-full shadow border border-separator"
         >
           Cancel
         </button>
@@ -122,7 +122,7 @@ const SOSButton: React.FC = () => {
         {/* Progress ring */}
         {state === 'holding' && (
           <svg className="absolute -inset-2 w-[calc(100%+16px)] h-[calc(100%+16px)]" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="54" fill="none" stroke="#ef4444" strokeWidth="6"
+            <circle cx="60" cy="60" r="54" fill="none" stroke="var(--color-alert-text)" strokeWidth="6"
               strokeDasharray={`${(holdProgress / 100) * 339} 339`}
               strokeLinecap="round" transform="rotate(-90 60 60)" />
           </svg>
@@ -141,11 +141,11 @@ const SOSButton: React.FC = () => {
         </button>
       </div>
       {state === 'error' && (
-        <p role="alert" className="max-w-[16rem] text-sm font-semibold text-red-700 text-center bg-white rounded-xl px-3 py-2 shadow">
+        <p role="alert" className="max-w-[16rem] text-sm font-semibold text-red-700 text-center bg-surface rounded-xl px-3 py-2 shadow">
           The alert could not be sent. Hold the button again, or call a parent directly.
         </p>
       )}
-      <p className="text-xs text-gray-500 text-center">
+      <p className="text-xs text-label-2 text-center">
         {state === 'holding' ? 'Hold…' : state === 'error' ? 'Hold 2s to retry SOS' : 'Hold 2s for SOS'}
       </p>
     </div>

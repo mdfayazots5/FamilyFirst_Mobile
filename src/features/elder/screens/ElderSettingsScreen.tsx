@@ -30,8 +30,8 @@ const ElderSettingsScreen: React.FC = () => {
               onClick={() => navigate('/notifications/preferences')}
               className="p-4 shadow-card"
             >
-              <p className="font-display text-base font-semibold text-primary">Notifications</p>
-              <p className="mt-2 font-body text-sm text-slate-500">
+              <p className="font-display text-base font-semibold text-label">Notifications</p>
+              <p className="mt-2 font-body text-sm text-label-2">
                 Review reminder and alert preferences.
               </p>
             </FFCard>
@@ -43,10 +43,10 @@ const ElderSettingsScreen: React.FC = () => {
               className="p-4 shadow-card"
             >
               <div className="flex items-center gap-3">
-                <Phone size={18} className="text-alert" />
-                <p className="font-display text-base font-semibold text-primary">Emergency call</p>
+                <Phone size={18} className="text-alert-text" />
+                <p className="font-display text-base font-semibold text-label">Emergency call</p>
               </div>
-              <p className="mt-2 font-body text-sm text-slate-500">
+              <p className="mt-2 font-body text-sm text-label-2">
                 Start a phone call to emergency services.
               </p>
             </FFCard>

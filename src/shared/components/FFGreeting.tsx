@@ -14,16 +14,16 @@ interface FFGreetingProps {
 const FFGreeting: React.FC<FFGreetingProps> = ({ name, hint, salutation = 'Hi' }) => {
   // Inside the app shell the header already greets the user with the date (UX-06), so only the hint remains.
   const inShell = React.useContext(PageHeaderContext) !== null;
-  if (inShell) return hint ? <p className="font-body text-sm text-slate-600">{hint}</p> : null;
+  if (inShell) return hint ? <p className="font-body text-sm text-label-2">{hint}</p> : null;
   const today = new Date().toLocaleDateString(APP_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
   const firstName = name?.trim().split(/\s+/)[0];
   return (
     <div className="min-w-0">
-      <p className="truncate font-display text-lg font-bold text-primary">
+      <p className="truncate font-display text-lg font-bold text-label">
         {firstName ? `${salutation} ${firstName}` : salutation}
-        <span className="font-body text-sm font-semibold text-slate-600"> · {today}</span>
+        <span className="font-body text-sm font-semibold text-label-2"> · {today}</span>
       </p>
-      {hint ? <p className="mt-0.5 font-body text-sm text-slate-600">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 font-body text-sm text-label-2">{hint}</p> : null}
     </div>
   );
 };

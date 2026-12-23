@@ -21,7 +21,7 @@ import FFErrorState from '../../../shared/components/FFErrorState';
 import FFEmptyState from '../../../shared/components/FFEmptyState';
 
 const PILLAR_COLORS: Record<keyof PillarScores, string> = {
-  study:          'bg-primary',
+  study:          'bg-tint',
   cleanliness:    'bg-success',
   discipline:     'bg-accent',
   screenControl:  'bg-alert',
@@ -35,10 +35,10 @@ const pillarTotal = (p: PillarScores) => PILLAR_KEYS.reduce((sum, key) => sum + 
 const PillarRow = ({ label, value, colorClass }: { label: string; value: number; colorClass: string }) => (
   <div className="space-y-1.5">
     <div className="flex justify-between font-body text-xs">
-      <span className="text-gray-500">{label}</span>
-      <span className="font-numbers font-semibold text-primary">{value}/{PILLAR_MAX}</span>
+      <span className="text-label-2">{label}</span>
+      <span className="font-numbers font-semibold text-label">{value}/{PILLAR_MAX}</span>
     </div>
-    <div className="h-2 bg-black/5 rounded-full overflow-hidden">
+    <div className="h-2 bg-fill rounded-full overflow-hidden">
       <div className={`h-full ${colorClass} rounded-full`} style={{ width: `${(value / PILLAR_MAX) * 100}%` }} />
     </div>
   </div>
@@ -125,15 +125,15 @@ const ScoresReportsScreen: React.FC = () => {
       {/* Child selector: a compact segmented control (FF-126; was a navy band from the old header). */}
       {(children.data?.length ?? 0) > 1 ? (
       <div className="mb-4">
-        <div className="flex gap-1 rounded-ff bg-white p-1 shadow-card">
+        <div className="flex gap-1 rounded-ff bg-surface p-1 shadow-card">
           {(children.data ?? []).map(child => (
             <button
               key={child.id}
               onClick={() => setSelectedChildId(child.id)}
               className={`flex-1 min-h-11 rounded-ff-sm font-body text-sm font-semibold transition-colors ${
                 activeChild.id === child.id
-                  ? 'bg-primary text-white'
-                  : 'text-slate-600 hover:bg-primary/5'
+                  ? 'bg-tint text-white'
+                  : 'text-label-2 hover:bg-tint-text/5'
               }`}
             >
               {child.label}
@@ -160,17 +160,17 @@ const ScoresReportsScreen: React.FC = () => {
           <>
             {/* Score hero */}
             <FFCard className="p-4">
-              <p className="mb-2 font-display text-sm font-semibold text-primary">{activeChild.label}</p>
+              <p className="mb-2 font-display text-sm font-semibold text-label">{activeChild.label}</p>
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <p className="font-body text-xs text-slate-600 mb-1">Pillar total</p>
-                  <p className="ff-stat-value text-primary">
+                  <p className="font-body text-xs text-label-2 mb-1">Pillar total</p>
+                  <p className="ff-stat-value text-label">
                     {total}
-                    <span className="text-base text-slate-400">/{PILLAR_MAX * PILLAR_KEYS.length}</span>
+                    <span className="text-base text-label-3">/{PILLAR_MAX * PILLAR_KEYS.length}</span>
                   </p>
                 </div>
                 <div className={`flex items-center gap-2 px-3 py-2 rounded-ff ${
-                  trendPositive ? 'bg-success/5 text-success border border-success/20' : 'bg-alert/5 text-alert border border-alert/20'
+                  trendPositive ? 'bg-success/5 text-success-text border border-success/20' : 'bg-alert/5 text-alert-text border border-alert/20'
                 }`}>
                   {trendPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                   <span className="font-numbers text-sm font-bold">{trendPositive ? '+' : ''}{trend} pts</span>
@@ -178,7 +178,7 @@ const ScoresReportsScreen: React.FC = () => {
               </div>
 
               {/* Radar chart */}
-              <div className="bg-black/[0.02] rounded-ff p-3">
+              <div className="bg-fill rounded-ff p-3">
                 <ScoreRadarWidget data={latest.pillars} />
               </div>
             </FFCard>
@@ -195,11 +195,11 @@ const ScoresReportsScreen: React.FC = () => {
             {strongestPillar && (
               <FFCard variant="primary" className="p-4 text-white">
                 <div className="flex items-center gap-2 mb-3">
-                  <BarChart3 className="w-4 h-4 text-accent" />
+                  <BarChart3 className="w-4 h-4 text-gold-text" />
                   <p className="font-body text-xs text-white/60 font-medium">Period Insight</p>
                 </div>
                 <p className="font-body text-sm text-white/90 leading-relaxed">
-                  <span className="text-accent font-semibold">{activeChild.label}</span>'s strongest pillar is{' '}
+                  <span className="text-gold-text font-semibold">{activeChild.label}</span>'s strongest pillar is{' '}
                   <span className="font-semibold">{PILLAR_LABELS[strongestPillar]}</span> ({latest.pillars[strongestPillar]}/{PILLAR_MAX}).
                   The pillar total moved {trendPositive ? 'up' : 'down'} {Math.abs(trend)} points over this period.
                 </p>
@@ -217,7 +217,7 @@ const ScoresReportsScreen: React.FC = () => {
                     <ScoreTrendChart data={points} />
                   </div>
                 ) : (
-                  <p className="font-body text-sm text-slate-600">The trend line appears after two days of scores.</p>
+                  <p className="font-body text-sm text-label-2">The trend line appears after two days of scores.</p>
                 )}
               </FFCard>
             </div>

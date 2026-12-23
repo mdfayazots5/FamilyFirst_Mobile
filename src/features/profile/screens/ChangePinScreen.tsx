@@ -8,7 +8,7 @@ import FFButton from '../../../shared/components/FFButton';
 import FFPageHeader from '../../../shared/components/FFPageHeader';
 import { FFFormCard, FFFormMessage, labelClass } from '../../../shared/components/FFFormParts';
 
-const pinField = 'mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 text-center font-numbers text-lg tracking-[0.35em] text-primary outline-none focus:border-accent';
+const pinField = 'mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 text-center font-numbers text-lg tracking-[0.35em] text-label outline-none focus:border-accent';
 
 /**
  * Change your own PIN, for every role (FF-174, FF-054): /profile/pin. Current PIN + new PIN twice
@@ -56,7 +56,7 @@ const ChangePinScreen: React.FC = () => {
         <form onSubmit={(event) => void save(event)} noValidate aria-label="Change PIN" className="space-y-3">
           <fieldset disabled={isSaving}>
             <FFFormCard>
-              <p className="font-body text-xs text-slate-600">
+              <p className="font-body text-xs text-label-2">
                 Change the {PIN_LENGTH}-digit PIN you sign in with. You can change it once in 24 hours. Forgot it? Ask your family administrator to set a new one.
               </p>
               <div className="grid grid-cols-3 gap-2">

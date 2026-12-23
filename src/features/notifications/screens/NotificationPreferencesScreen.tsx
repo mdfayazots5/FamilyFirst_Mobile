@@ -278,10 +278,10 @@ const NotificationPreferencesScreen: React.FC = () => {
     const isEnabled = Boolean(state.prefs[key]);
 
     return (
-      <label key={title} className="flex min-h-12 items-center justify-between gap-3 border-b border-black/5 py-2 font-body text-primary last:border-b-0">
+      <label key={title} className="flex min-h-12 items-center justify-between gap-3 border-b border-separator py-2 font-body text-label last:border-b-0">
         <span className="min-w-0">
           <span className="block text-[13px] font-semibold leading-tight">{title}</span>
-          <span className="block text-xs leading-tight text-slate-600">{description}</span>
+          <span className="block text-xs leading-tight text-label-2">{description}</span>
         </span>
         <input
           type="checkbox"
@@ -329,14 +329,14 @@ const NotificationPreferencesScreen: React.FC = () => {
           <>
             {state.saveError ? (
               <FFCard variant="warm" className="p-3 shadow-card">
-                <p className="text-sm text-alert">{state.saveError}</p>
+                <p className="text-sm text-alert-text">{state.saveError}</p>
               </FFCard>
             ) : null}
 
             {state.saveSuccess ? (
               <FFCard variant="warm" className="p-3 shadow-card">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-success">Notification preferences saved.</p>
+                  <p className="text-sm text-success-text">Notification preferences saved.</p>
                   <FFButton
                     type="button"
                     variant="ghost"
@@ -371,7 +371,7 @@ const NotificationPreferencesScreen: React.FC = () => {
                 {state.prefs.quietHoursEnabled ? (
                   <div className="grid grid-cols-2 gap-3">
                     <label className="block">
-                      <span className="font-body text-[13px] font-semibold text-primary">Starts</span>
+                      <span className="font-body text-[13px] font-semibold text-label">Starts</span>
                       <input
                         type="time"
                         value={state.prefs.quietHoursStart}
@@ -382,11 +382,11 @@ const NotificationPreferencesScreen: React.FC = () => {
                             value: event.target.value,
                           })
                         }
-                        className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
+                        className="mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label outline-none transition-colors focus:border-tint-text"
                       />
                     </label>
                     <label className="block">
-                      <span className="font-body text-[13px] font-semibold text-primary">Ends</span>
+                      <span className="font-body text-[13px] font-semibold text-label">Ends</span>
                       <input
                         type="time"
                         value={state.prefs.quietHoursEnd}
@@ -397,7 +397,7 @@ const NotificationPreferencesScreen: React.FC = () => {
                             value: event.target.value,
                           })
                         }
-                        className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
+                        className="mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label outline-none transition-colors focus:border-tint-text"
                       />
                     </label>
                   </div>
@@ -417,7 +417,7 @@ const NotificationPreferencesScreen: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block">
-                    <span className="font-body text-[13px] font-semibold text-primary">
+                    <span className="font-body text-[13px] font-semibold text-label">
                       Morning digest
                     </span>
                     <input
@@ -430,12 +430,12 @@ const NotificationPreferencesScreen: React.FC = () => {
                           value: event.target.value,
                         })
                       }
-                      className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
+                      className="mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label outline-none transition-colors focus:border-tint-text"
                     />
                   </label>
 
                   <label className="block">
-                    <span className="font-body text-[13px] font-semibold text-primary">
+                    <span className="font-body text-[13px] font-semibold text-label">
                       Evening digest
                     </span>
                     <input
@@ -448,7 +448,7 @@ const NotificationPreferencesScreen: React.FC = () => {
                           value: event.target.value,
                         })
                       }
-                      className="mt-1 w-full rounded-xl border border-primary/20 bg-white px-3 font-body text-sm text-primary outline-none transition-colors focus:border-primary"
+                      className="mt-1 w-full rounded-xl border border-tint-text/20 bg-surface px-3 font-body text-sm text-label outline-none transition-colors focus:border-tint-text"
                     />
                   </label>
                 </div>

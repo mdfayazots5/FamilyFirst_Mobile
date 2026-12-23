@@ -144,7 +144,7 @@ const ElderHomeScreen: React.FC = () => {
           <>
             {state.status === 'error' ? (
               <FFCard className="border-alert/20 bg-alert/5 p-4 shadow-card">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
 

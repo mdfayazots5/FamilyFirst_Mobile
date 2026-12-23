@@ -102,16 +102,16 @@ const EmergencyFolderScreen: React.FC = () => {
 
         {selectedFile && (
           <FFCard className="p-4 space-y-3">
-            <h2 className="font-display font-semibold text-primary">{selectedFile.documentName}</h2>
+            <h2 className="font-display font-semibold text-label">{selectedFile.documentName}</h2>
             {preview === 'loading' ? <FFShimmer className="h-12" /> : preview === 'unavailable' ? (
-              <p className="text-sm text-primary">This file has no saved copy. Reconnect and reload the emergency folder.</p>
+              <p className="text-sm text-label">This file has no saved copy. Reconnect and reload the emergency folder.</p>
             ) : (
               <a
                 href={preview.url}
                 target={preview.canPreview ? '_blank' : undefined}
                 rel="noopener noreferrer"
                 download={preview.canPreview ? undefined : selectedFile.documentName}
-                className="inline-flex min-h-12 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white"
+                className="inline-flex min-h-12 items-center rounded-xl bg-tint px-4 text-sm font-semibold text-white"
               >
                 {preview.canPreview ? 'Open saved file' : 'Download saved file'}
               </a>
@@ -127,15 +127,15 @@ const EmergencyFolderScreen: React.FC = () => {
             <FFShimmer className="h-14 rounded-ff" />
           ) : contacts.length === 0 ? (
             <FFCard className="p-4">
-              <p className="font-body text-sm text-slate-500">No emergency contacts yet. A Family Admin can add up to three in Emergency Access settings.</p>
+              <p className="font-body text-sm text-label-2">No emergency contacts yet. A Family Admin can add up to three in Emergency Access settings.</p>
             </FFCard>
           ) : (
-            <FFCard className="divide-y divide-black/5 p-0">
+            <FFCard className="divide-y divide-separator p-0">
               {contacts.map((contact) => (
                 <a key={contact.phoneNumber} href={`tel:${contact.phoneNumber}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
                   <span className="min-w-0">
-                    <span className="block break-words font-body text-sm font-semibold text-primary">{contact.name}</span>
-                    <span className="block font-body text-xs text-slate-500">{contact.relationship} · {contact.phoneNumber}</span>
+                    <span className="block break-words font-body text-sm font-semibold text-label">{contact.name}</span>
+                    <span className="block font-body text-xs text-label-2">{contact.relationship} · {contact.phoneNumber}</span>
                   </span>
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-alert text-white" aria-hidden="true"><Phone className="h-4 w-4" /></span>
                 </a>
@@ -156,11 +156,11 @@ const EmergencyFolderScreen: React.FC = () => {
             <FFErrorState message="Unable to load priority documents." onRetry={() => setLoadAttempt(attempt => attempt + 1)} />
           ) : documents.length === 0 ? (
             <FFCard className="p-4 text-center">
-              <p className="font-body text-sm text-gray-400">No documents tagged as emergency priority.</p>
+              <p className="font-body text-sm text-label-3">No documents tagged as emergency priority.</p>
               {user && !fromCache && (
                 <button
                   onClick={() => navigate('/vault')}
-                  className="mt-3 flex items-center gap-1 font-body text-xs text-accent font-semibold mx-auto"
+                  className="mt-3 flex items-center gap-1 font-body text-xs text-gold-text font-semibold mx-auto"
                 >
                   Tag documents <ExternalLink className="w-3 h-3" />
                 </button>

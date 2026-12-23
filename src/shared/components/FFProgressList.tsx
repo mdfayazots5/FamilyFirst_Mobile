@@ -12,17 +12,17 @@ export interface FFProgressItem {
  * score (five 130 px cards for "0 out of 20").
  */
 const FFProgressList: React.FC<{ items: FFProgressItem[] }> = ({ items }) => (
-  <FFCard className="divide-y divide-black/5">
+  <FFCard className="divide-y divide-separator">
     {items.map((item) => {
       const percent = item.max > 0 ? Math.min(100, Math.round((item.value / item.max) * 100)) : 0;
       return (
         <div key={item.label} className="px-3 py-2.5">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="font-display text-sm font-semibold text-primary">{item.label}</span>
-            <span className="font-numbers text-sm font-bold text-primary">{item.value}/{item.max}</span>
+            <span className="font-display text-sm font-semibold text-label">{item.label}</span>
+            <span className="font-numbers text-sm font-bold text-label">{item.value}/{item.max}</span>
           </div>
           <div
-            className="mt-1.5 h-2 rounded-full bg-slate-100"
+            className="mt-1.5 h-2 rounded-full bg-fill"
             role="progressbar"
             aria-label={item.label}
             aria-valuemin={0}

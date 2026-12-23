@@ -78,7 +78,7 @@ const SafeZoneDetailScreen: React.FC = () => {
             {error ? <FFFormMessage ok={false}>{error}</FFFormMessage> : null}
             {confirmDelete ? (
               <FFCard className="space-y-2 border border-alert/20 bg-alert/5 p-3">
-                <p className="font-body text-sm text-primary">Delete the zone “{zone.zoneName}”?</p>
+                <p className="font-body text-sm text-label">Delete the zone “{zone.zoneName}”?</p>
                 <div className="grid grid-cols-2 gap-2">
                   <FFButton variant="outline" disabled={deleting} onClick={() => setConfirmDelete(false)}>Keep zone</FFButton>
                   <FFButton variant="alert" isLoading={deleting} onClick={() => void remove()}>Delete</FFButton>
@@ -87,7 +87,7 @@ const SafeZoneDetailScreen: React.FC = () => {
             ) : (
               <div className="space-y-2">
                 <FFButton className="w-full" icon={<Pencil className="h-4 w-4" />} onClick={() => navigate(`/safety/zones/edit/${zone.zoneId}`)}>Edit zone</FFButton>
-                <FFButton className="w-full text-alert" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmDelete(true); }}>Delete zone</FFButton>
+                <FFButton className="w-full text-alert-text" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmDelete(true); }}>Delete zone</FFButton>
               </div>
             )}
           </>

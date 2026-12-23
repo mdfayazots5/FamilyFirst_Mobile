@@ -36,17 +36,17 @@ const ScoreRadarWidget: React.FC<ScoreRadarWidgetProps> = ({ data }) => {
       <ResponsiveContainer width="100%" height="100%">
         {/* outerRadius 55% leaves room for the pillar names on a 360-400 px phone (they were clipped at 80%). */}
         <RadarChart cx="50%" cy="50%" outerRadius="48%" data={chartData}>
-          <PolarGrid stroke="#e5e7eb" />
+          <PolarGrid stroke="var(--color-separator)" />
           <PolarAngleAxis
             dataKey="subject"
-            tick={{ fill: '#9ca3af', fontSize: 10, fontWeight: 600 }}
+            tick={{ fill: 'var(--color-label-3)', fontSize: 10, fontWeight: 600 }}
           />
           <PolarRadiusAxis domain={[0, PILLAR_MAX]} tick={false} axisLine={false} />
           <Radar
             name="Score"
             dataKey="A"
-            stroke="#1A2E4A"
-            fill="#C8922A"
+            stroke="var(--color-tint-text)"
+            fill="var(--color-accent)"
             fillOpacity={0.4}
           />
         </RadarChart>

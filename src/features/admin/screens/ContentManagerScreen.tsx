@@ -61,7 +61,7 @@ const ContentManagerScreen: React.FC = () => {
       <main className="space-y-4 page-enter">
 
         {/* Summary hero */}
-        <div className="rounded-ff bg-gradient-to-br from-[#1A2E4A] to-[#243755] p-4">
+        <div className="rounded-ff bg-tint p-4">
           <p className="font-body text-white/70 text-xs">Content overview</p>
           <p className="font-display font-bold text-lg text-white mt-0.5">All content synced</p>
           <div className="flex items-center gap-3 mt-3">
@@ -86,8 +86,8 @@ const ContentManagerScreen: React.FC = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`flex-1 h-10 rounded-xl flex items-center justify-center gap-1.5 font-body font-semibold text-xs transition-all ${
                 activeTab === tab.id
-                  ? 'bg-primary text-white'
-                  : 'bg-white text-gray-400 border border-black/5'
+                  ? 'bg-tint text-white'
+                  : 'bg-surface text-label-3 border border-separator'
               }`}
             >
               {getTabIcon(tab.id, 'w-3.5 h-3.5')}
@@ -102,7 +102,7 @@ const ContentManagerScreen: React.FC = () => {
             icon={getTabIcon(activeTab)}
             title={activeLabel}
             rightAction={
-              <span className="font-body text-xs text-accent font-semibold">{filteredItems.length} items</span>
+              <span className="font-body text-xs text-gold-text font-semibold">{filteredItems.length} items</span>
             }
           />
 
@@ -125,7 +125,7 @@ const ContentManagerScreen: React.FC = () => {
               {filteredItems.map(item => (
                 <FFListRow
                   key={item.id}
-                  leading={<span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">{getTabIcon(item.type)}</span>}
+                  leading={<span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-gold-text">{getTabIcon(item.type)}</span>}
                   title={item.title}
                   subtitle={item.content}
                   badge={<FFBadge variant={item.status === 'active' ? 'success' : 'gray'}>{item.status === 'active' ? 'Live' : 'Draft'}</FFBadge>}
@@ -143,28 +143,28 @@ const ContentManagerScreen: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-primary/20 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-4"
+            className="fixed inset-0 bg-tint-text/20 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-4"
           >
             <motion.div
               initial={{ y: 40, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 40, opacity: 0 }}
-              className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-ff-lg shadow-elevated overflow-hidden"
+              className="bg-surface w-full max-w-lg rounded-t-3xl sm:rounded-ff-lg shadow-elevated overflow-hidden"
             >
               {/* Modal header */}
-              <div className="p-4 border-b border-black/5 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-ff-sm bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
+              <div className="p-4 border-b border-separator flex items-center gap-3">
+                <div className="w-10 h-10 rounded-ff-sm bg-accent/10 flex items-center justify-center text-gold-text flex-shrink-0">
                   {getTabIcon(activeTab)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-display font-semibold text-sm text-primary">
+                  <p className="font-display font-semibold text-sm text-label">
                     Edit {activeLabel}
                   </p>
-                  <p className="font-body text-xs text-gray-400">ID: {selectedItem.id}</p>
+                  <p className="font-body text-xs text-label-3">ID: {selectedItem.id}</p>
                 </div>
                 <button
                   onClick={() => setSelectedItem(null)}
-                  className="w-10 h-10 flex items-center justify-center text-gray-300 hover:text-primary transition-colors flex-shrink-0"
+                  className="w-10 h-10 flex items-center justify-center text-label-3 hover:text-label transition-colors flex-shrink-0"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
@@ -174,21 +174,21 @@ const ContentManagerScreen: React.FC = () => {
               {/* Modal body */}
               <div className="p-3 space-y-2">
                 <div className="space-y-1.5">
-                  <label className="font-body text-[13px] font-semibold text-primary">
+                  <label className="font-body text-[13px] font-semibold text-label">
                     Title
                   </label>
                   <input
                     type="text"
-                    className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary focus:outline-none focus:border-primary"
+                    className="w-full px-3 bg-surface border border-tint-text/20 rounded-xl font-body text-sm text-label focus:outline-none focus:border-tint-text"
                     defaultValue={selectedItem.title}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="font-body text-[13px] font-semibold text-primary">
+                  <label className="font-body text-[13px] font-semibold text-label">
                     Content
                   </label>
                   <textarea
-                    className="w-full px-3 bg-white border border-primary/20 rounded-xl font-body text-sm text-primary min-h-[88px] resize-none focus:outline-none focus:border-primary"
+                    className="w-full px-3 bg-surface border border-tint-text/20 rounded-xl font-body text-sm text-label min-h-[88px] resize-none focus:outline-none focus:border-tint-text"
                     defaultValue={selectedItem.content}
                   />
                 </div>

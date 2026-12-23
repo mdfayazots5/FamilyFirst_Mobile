@@ -65,7 +65,7 @@ export const EmergencyContactsScreen: React.FC = () => {
             {contacts.map((contact, index) => (
               <FFListRow
                 key={`${contact.phoneNumber}-${index}`}
-                leading={<span className="flex size-9 items-center justify-center rounded-xl bg-alert/10 text-alert"><Phone className="h-4 w-4" /></span>}
+                leading={<span className="flex size-9 items-center justify-center rounded-xl bg-alert/10 text-alert-text"><Phone className="h-4 w-4" /></span>}
                 title={contact.name}
                 subtitle={[contact.phoneNumber, contact.relationship].filter(Boolean).join(' · ')}
                 onClick={() => navigate(`${list}/${index}`)}
@@ -74,7 +74,7 @@ export const EmergencyContactsScreen: React.FC = () => {
           </FFListCard>
         ) : null}
         {!resource.isLoading && !resource.error && !canAdd ? (
-          <p className="font-body text-xs text-slate-600">You can add up to {MAX_CONTACTS} contacts. Remove one to add another.</p>
+          <p className="font-body text-xs text-label-2">You can add up to {MAX_CONTACTS} contacts. Remove one to add another.</p>
         ) : null}
       </main>
       {!resource.isLoading && !resource.error && canAdd ? <FFFab label="Add emergency contact" onClick={() => navigate(`${list}/new`)} /> : null}
@@ -120,7 +120,7 @@ export const EmergencyContactDetailScreen: React.FC = () => {
             {error ? <FFFormMessage ok={false}>{error}</FFFormMessage> : null}
             {confirmRemove ? (
               <FFCard className="space-y-2 border border-alert/20 bg-alert/5 p-3">
-                <p className="font-body text-sm text-primary">Remove {contact.name} from emergency contacts?</p>
+                <p className="font-body text-sm text-label">Remove {contact.name} from emergency contacts?</p>
                 <div className="grid grid-cols-2 gap-2">
                   <FFButton variant="outline" disabled={removing} onClick={() => setConfirmRemove(false)}>Keep</FFButton>
                   <FFButton variant="alert" isLoading={removing} onClick={() => void remove()}>Remove</FFButton>
@@ -129,7 +129,7 @@ export const EmergencyContactDetailScreen: React.FC = () => {
             ) : (
               <div className="space-y-2">
                 <FFButton className="w-full" icon={<Pencil className="h-4 w-4" />} onClick={() => navigate(`${list}/${position}/edit`)}>Edit contact</FFButton>
-                <FFButton className="w-full text-alert" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmRemove(true); }}>Remove contact</FFButton>
+                <FFButton className="w-full text-alert-text" variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={() => { setError(''); setConfirmRemove(true); }}>Remove contact</FFButton>
               </div>
             )}
           </>
@@ -176,7 +176,7 @@ const ContactForm: React.FC<{ contacts: EmergencyContact[]; position: number; sa
           <label className={labelClass}>Phone number
             <input type="tel" inputMode="tel" className={stackedFieldClass} value={draft.phoneNumber} onChange={set('phoneNumber')} />
           </label>
-          <label className={labelClass}>Relationship <span className="font-normal text-slate-600">(optional)</span>
+          <label className={labelClass}>Relationship <span className="font-normal text-label-2">(optional)</span>
             <input className={stackedFieldClass} value={draft.relationship ?? ''} onChange={set('relationship')} />
           </label>
         </FFFormCard>

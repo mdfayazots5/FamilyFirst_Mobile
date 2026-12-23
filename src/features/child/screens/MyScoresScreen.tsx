@@ -119,7 +119,7 @@ const MyScoresScreen: React.FC = () => {
           <>
             {state.status === 'error' ? (
               <FFCard className="shadow-card border-alert/20 bg-alert/5 p-4">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
 
@@ -129,7 +129,7 @@ const MyScoresScreen: React.FC = () => {
               <FFStatTile icon={<BarChart3 />} value={approved} label="Completed" />
               <FFStatTile icon={<Trophy />} value={screenData.child.streak} label={screenData.child.streak === 1 ? 'Day streak' : 'Days streak'} />
             </FFStatRow>
-            {pending > 0 ? <p className="font-body text-sm text-slate-600">{plural(pending, 'more task')} can still raise your score today.</p> : null}
+            {pending > 0 ? <p className="font-body text-sm text-label-2">{plural(pending, 'more task')} can still raise your score today.</p> : null}
 
             <section className="space-y-2">
               <FFSectionHeader icon={<Award />} title="Focus areas" />

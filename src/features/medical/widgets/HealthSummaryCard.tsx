@@ -19,7 +19,7 @@ const HealthSummaryCard: React.FC<HealthSummaryCardProps> = ({ summary, onClick 
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-4 w-full p-4 bg-white rounded-2xl shadow-sm border border-gray-100
+      className="flex items-center gap-4 w-full p-4 bg-surface rounded-2xl shadow-sm border border-separator
                  hover:shadow-md active:scale-[0.99] transition-all duration-150 text-left"
     >
       {/* Blood group badge */}
@@ -32,7 +32,7 @@ const HealthSummaryCard: React.FC<HealthSummaryCardProps> = ({ summary, onClick 
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p className="text-sm font-semibold text-[#1A2E4A]">{summary.memberName}</p>
+          <p className="text-sm font-semibold text-label">{summary.memberName}</p>
           {!summary.isProfileComplete && (
             <span className="text-xs bg-orange-50 text-orange-600 px-2 py-0.5 rounded-full">Incomplete</span>
           )}
@@ -51,7 +51,7 @@ const HealthSummaryCard: React.FC<HealthSummaryCardProps> = ({ summary, onClick 
           )}
           {nextVacc && (
             <span className={`flex items-center gap-1 text-xs ${
-              daysUntilVacc !== null && daysUntilVacc <= 14 ? 'text-amber-600' : 'text-gray-500'
+              daysUntilVacc !== null && daysUntilVacc <= 14 ? 'text-amber-600' : 'text-label-2'
             }`}>
               <Syringe className="w-3 h-3" />Vacc {nextVacc}
             </span>
@@ -59,7 +59,7 @@ const HealthSummaryCard: React.FC<HealthSummaryCardProps> = ({ summary, onClick 
         </div>
       </div>
 
-      <ChevronRight className="w-4 h-4 text-gray-300 flex-shrink-0" />
+      <ChevronRight className="w-4 h-4 text-label-3 flex-shrink-0" />
     </button>
   );
 };

@@ -176,7 +176,7 @@ const TaskDetailScreen: React.FC = () => {
           <>
             {state.status === 'error' ? (
               <FFCard className="shadow-card border-alert/20 bg-alert/5 p-4">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
 
@@ -200,7 +200,7 @@ const TaskDetailScreen: React.FC = () => {
             <section className="space-y-4">
               <FFSectionHeader icon={<Clock />} title="What to do" />
               <FFCard className="shadow-card p-4">
-                <p className="font-body text-sm leading-6 text-slate-600">
+                <p className="font-body text-sm leading-6 text-label-2">
                   Finish the task carefully, take a clear photo if needed, and send it for parent review.
                 </p>
               </FFCard>
@@ -209,7 +209,7 @@ const TaskDetailScreen: React.FC = () => {
             <section className="space-y-4">
               <FFSectionHeader icon={<Camera />} title="Photo proof" />
               <FFCard className="shadow-card p-4">
-                <div className="overflow-hidden rounded-ff border border-black/5 bg-slate-50">
+                <div className="overflow-hidden rounded-ff border border-separator bg-fill">
                   {capturedImage || task.photoUrl ? (
                     <img
                       src={capturedImage ?? task.photoUrl}
@@ -218,7 +218,7 @@ const TaskDetailScreen: React.FC = () => {
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="flex h-72 flex-col items-center justify-center gap-3 text-slate-400">
+                    <div className="flex h-72 flex-col items-center justify-center gap-3 text-label-3">
                       <ImagePlus size={36} />
                       <p className="font-body text-sm">Add a clear photo if this task needs proof.</p>
                     </div>
@@ -235,17 +235,17 @@ const TaskDetailScreen: React.FC = () => {
                     </FFButton>
                   </div>
                 ) : (
-                  <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-success/10 px-4 py-2 font-body text-sm text-success">
+                  <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-success/10 px-4 py-2 font-body text-sm text-success-text">
                     <CheckCircle2 size={16} />
                     This task has already been sent for review.
                   </div>
                 )}
 
                 {uploadProgress > 0 && uploadProgress < 100 ? (
-                  <p className="mt-3 font-body text-sm text-slate-500">Upload progress: {uploadProgress}%</p>
+                  <p className="mt-3 font-body text-sm text-label-2">Upload progress: {uploadProgress}%</p>
                 ) : null}
                 {submitError ? (
-                  <p role="alert" className="mt-3 font-body text-sm text-alert">
+                  <p role="alert" className="mt-3 font-body text-sm text-alert-text">
                     {submitError} Tap “Submit task” to try again.
                   </p>
                 ) : null}

@@ -36,7 +36,7 @@ export default function RewardCatalogScreen() {
             {catalog.data.map(reward => (
               <FFListRow
                 key={reward.id}
-                leading={<span aria-hidden="true" className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-primary"><RewardIcon code={reward.icon} /></span>}
+                leading={<span aria-hidden="true" className="flex size-9 items-center justify-center rounded-xl bg-accent/15 text-label"><RewardIcon code={reward.icon} /></span>}
                 title={reward.title}
                 subtitle={[rewardCategoryLabel(reward.category, categories), `${reward.cost.toLocaleString('en-IN')} coins`].filter(Boolean).join(' · ')}
                 badge={<FFBadge variant={reward.isEnabled ? 'success' : 'gray'} size="sm">{reward.isEnabled ? 'Available' : 'Disabled'}</FFBadge>}
@@ -45,7 +45,7 @@ export default function RewardCatalogScreen() {
             ))}
           </FFListCard>
         ) : (
-          <FFEmptyState icon={<ShoppingBag className="h-8 w-8 text-gray-400" />} title="No rewards yet"
+          <FFEmptyState icon={<ShoppingBag className="h-8 w-8 text-label-3" />} title="No rewards yet"
             message="Add a reward template for families to use." actionLabel="Add first reward" onAction={() => navigate('/admin/reward-catalog/new')} />
         )}
       </main>

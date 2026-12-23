@@ -139,7 +139,7 @@ const ChildHomeScreen: React.FC = () => {
           <>
             {state.status === 'error' ? (
               <FFCard className="shadow-card border-alert/20 bg-alert/5 p-4">
-                <p className="font-body text-sm text-alert">{state.error}</p>
+                <p className="font-body text-sm text-alert-text">{state.error}</p>
               </FFCard>
             ) : null}
 
@@ -162,7 +162,7 @@ const ChildHomeScreen: React.FC = () => {
                   {grouped.map(({ block, items }) =>
                     items.length > 0 ? (
                       <div key={block} className="space-y-3">
-                        <p className="font-body text-xs font-semibold uppercase tracking-wider text-slate-500">{block}</p>
+                        <p className="font-body text-xs font-semibold uppercase tracking-wider text-label-2">{block}</p>
                         <FFListCard>
                           {items.map((item) => (
                             <FFListRow
@@ -173,12 +173,12 @@ const ChildHomeScreen: React.FC = () => {
                                 <span
                                   className={`shrink-0 rounded-full px-3 py-1 font-body text-xs font-semibold ${
                                     item.status === 'approved'
-                                      ? 'bg-success/10 text-success'
+                                      ? 'bg-success/10 text-success-text'
                                       : item.status === 'submitted'
-                                        ? 'bg-accent/15 text-primary'
+                                        ? 'bg-accent/15 text-label'
                                         : item.status === 'flagged'
-                                          ? 'bg-alert/10 text-alert'
-                                          : 'bg-primary/5 text-primary'
+                                          ? 'bg-alert/10 text-alert-text'
+                                          : 'bg-tint-text/5 text-label'
                                   }`}
                                 >
                                   {COMPLETION_STATUS_LABEL[item.status]}
