@@ -199,3 +199,9 @@ input[type="checkbox"][role="switch"]::after {
 input[type="checkbox"][role="switch"]:checked { background: var(--color-primary, #1a2e4a); }
 input[type="checkbox"][role="switch"]:checked::after { transform: translateX(1.25rem); }
 input[type="checkbox"][role="switch"]:focus-visible { outline: 2px solid var(--color-accent, #c8922a); outline-offset: 2px; }
+
+/* A page with a floating add button keeps room under its last row, so the button never covers a badge or a Save
+   (FF-176; QA 2026-12-23: Reward Catalog and Calendar at 130% text). */
+body:has([data-fab]) {
+  padding-bottom: 5.5rem;
+}

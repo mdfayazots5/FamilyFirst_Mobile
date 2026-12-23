@@ -185,9 +185,12 @@ const FamilyCalendarScreen: React.FC = () => {
 
   const upcomingEvents = useMemo(() => {
     const today = toLocalIsoDate();
+    // One row per event (its next date): a weekly event used to fill the whole list with itself.
+    const seen = new Set<string>();
     return occurrences
       .filter((event) => eventDateKey(event) >= today)
       .sort((left, right) => left.startDateTime.localeCompare(right.startDateTime))
+      .filter((event) => (seen.has(event.id) ? false : (seen.add(event.id), true)))
       .slice(0, 3);
   }, [occurrences]);
 

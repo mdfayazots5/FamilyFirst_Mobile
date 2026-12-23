@@ -12,6 +12,7 @@ const FFFab: React.FC<{ label: string; onClick: () => void; extended?: boolean }
     onClick={onClick}
     aria-label={label}
     title={label}
+    data-fab
     style={{ bottom: 'calc(var(--ff-bottom-nav-height) + 1rem)' }}
     className={`fixed right-4 z-40 flex h-14 items-center justify-center gap-2 rounded-full bg-accent text-primary shadow-elevated transition-transform active:scale-95 md:bottom-6! ${extended ? 'px-5' : 'w-14'}`}
   >
